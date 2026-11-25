@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TRADER</title>
+<meta name="theme-color" content="#0d0f12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TRADER">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Same family as HQ: ink-black panels, one vermilion seal. Trading adds green/red for money and a mono face for numbers. */
+:root{color-scheme:dark;--bg:#0d0f12;--panel:#15181d;--panel2:#1b1f25;--line:#262b33;--ink:#ece9e3;--mute:#8d939c;--faint:#5c626b;--seal:#e4572e;--up:#46b37b;--dn:#e5534b;--warn:#e0b23f;--blue:#4f8fe8;--r:14px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(24px,3.4vw,34px)}h2{font-size:17px}h3{font-size:14px}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--seal);outline-offset:2px;border-radius:6px}
+.num{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topin{max-width:1320px;margin:auto;display:flex;align-items:center;gap:18px;padding:calc(10px + env(safe-area-inset-top)) max(3vw,14px) 10px}
+.brand{display:flex;align-items:center;gap:9px;font:700 15px "Inter Tight",sans-serif}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.nav a{flex:none;padding:8px 13px;border-radius:10px;color:var(--mute);font-weight:500;font-size:14px;display:flex;align-items:center;gap:6px}
+.nav a:hover{color:var(--ink);background:var(--panel)}
+.nav a.on{color:var(--ink);background:var(--panel2);box-shadow:inset 0 -2px 0 var(--seal)}
+.nav a.soon{opacity:.5}
+.badge{background:var(--seal);color:#fff;border-radius:99px;font-size:11px;padding:0 6px;line-height:17px;font-weight:600}
+.clock{color:var(--mute);font-size:13px;white-space:nowrap}
+main{max-width:1320px;margin:auto;padding:20px max(3vw,14px) 80px}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media(max-width:1050px){.c3{grid-column:span 6}.c4,.c5,.c6,.c7,.c8{grid-column:span 12}}
+@media(max-width:560px){.c3{grid-column:span 12}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card>header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.sub{color:var(--mute);font-size:13px}.faint{color:var(--faint)}
+.lab{color:var(--mute);font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.06em}
+.big{font:600 clamp(24px,2.6vw,32px)/1.1 "JetBrains Mono",monospace;font-variant-numeric:tabular-nums;margin-top:6px}
+.up{color:var(--up)}.dn{color:var(--dn)}.wn{color:var(--warn)}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.wrap{flex-wrap:wrap}.col{display:flex;flex-direction:column;gap:10px}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:2px 9px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.pill.g{color:var(--up);border-color:color-mix(in srgb,var(--up) 45%,transparent)}.pill.r{color:var(--dn);border-color:color-mix(in srgb,var(--dn) 45%,transparent)}.pill.y{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}.pill.s{color:#fff;background:var(--seal);border-color:var(--seal)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 14px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--faint)}.btn.pri{background:var(--seal);border-color:var(--seal);color:#fff}.btn.sm{min-height:30px;padding:0 10px;font-size:13px}.btn.ok{background:var(--up);border-color:var(--up);color:#0d0f12}
+input,select,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:15px;min-height:40px;width:100%}
+textarea{min-height:64px;resize:vertical;line-height:1.5}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute)}
+select.sc-g{background:color-mix(in srgb,var(--up) 22%,var(--panel2));border-color:var(--up);color:#d9f5e6}
+select.sc-y{background:color-mix(in srgb,var(--warn) 22%,var(--panel2));border-color:var(--warn);color:#fbefc9}
+select.sc-r{background:color-mix(in srgb,var(--dn) 22%,var(--panel2));border-color:var(--dn);color:#fbdcda}
+.gauge{display:flex;flex-direction:column;gap:8px}
+.gbar{height:10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);position:relative;overflow:hidden}
+.gbar i{position:absolute;top:0;bottom:0;border-radius:99px}
+.gmid{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--faint)}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;font-weight:500;color:var(--mute);font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--panel)}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl tr.click{cursor:pointer}.tbl tr.click:hover td{background:var(--panel2)}
+.tbl .r{text-align:right}
+.scroll{overflow:auto;max-height:70vh;border-radius:10px}
+.srow{display:grid;grid-template-columns:80px 1fr 56px;align-items:center;gap:10px;padding:5px 0;font-size:13px}
+.strack{position:relative;height:18px;background:var(--panel2);border-radius:6px;border:1px solid var(--line)}
+.strack i{position:absolute;top:2px;bottom:2px;border-radius:4px;opacity:.85}
+.nowline{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--seal);border-radius:2px}
+.open{color:var(--up);font-weight:600}
+.dim{position:fixed;inset:0;background:#000a;z-index:40;display:none}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(620px,100%);background:var(--panel);border-left:1px solid var(--line);z-index:41;transform:translateX(100%);transition:.25s;overflow:auto;padding:20px 20px 60px}
+.drawer.wide{width:min(860px,100%)}
+.drawer.on{transform:none}.dim.on{display:block}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.fg{grid-template-columns:1fr}}
+.seg{display:inline-flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{padding:5px 11px;border-radius:7px;font-size:13px;color:var(--mute)}.seg button.on{background:var(--panel);color:var(--ink)}
+.out{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.out .num{font-size:18px}
+.ev{display:grid;grid-template-columns:76px 1fr auto;gap:10px;align-items:center;padding:8px 2px;border-top:1px solid var(--line);font-size:13.5px}
+.ev:first-child{border-top:0}.ev.past{opacity:.45}.ev.today b{color:var(--seal)}
+.jrow{display:flex;align-items:center;gap:12px;padding:11px 6px;border-top:1px solid var(--line);cursor:pointer;border-radius:8px}
+.jrow:first-child{border-top:0}.jrow:hover{background:var(--panel2)}
+.jdot{width:10px;height:10px;border-radius:50%;flex:none}
+.chk{display:flex;align-items:center;gap:10px;padding:7px 2px;cursor:pointer;font-size:14px}
+.box{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--faint);display:grid;place-items:center;flex:none}
+.box.on{background:var(--up);border-color:var(--up)}
+.box.on::after{content:"";width:5px;height:10px;border:solid #0d0f12;border-width:0 2.3px 2.3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.chk.on span{color:var(--faint);text-decoration:line-through}
+.auto{background:color-mix(in srgb,var(--blue) 8%,var(--panel2));border:1px solid color-mix(in srgb,var(--blue) 30%,var(--line));border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.auto>.lab{color:#8fb6f0;margin-bottom:8px;display:block}
+.callout{border-left:2px solid var(--seal);padding:8px 12px;color:var(--mute);font-style:italic;font-size:13.5px;background:var(--panel2);border-radius:0 10px 10px 0}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.mini .out{padding:8px 10px}.mini .num{font-size:16px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:60;font-size:14px}
+.empty{color:var(--faint);font-size:14px;padding:6px 0}
+</style>
+</head>
+<body>
+<div class="top"><div class="topin">
+  <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#e4572e"/><path d="M6 15l4-4 3 3 5-6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>TRADER</div>
+  <nav class="nav" id="nav"></nav>
+  <div class="clock num" id="clock"></div>
+</div></div>
+<main id="main"></main>
+<div class="dim" id="dim" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer"></aside>
+<div id="toastBox"></div>
+<script>
+const TRADER_VERSION='trader-v1';
+const KEY='trader_data_v1';
+const TZ='Europe/London';
+
+/* ---------- storage ---------- */
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+/* Empty start. Your data comes from the private TRADER-sync repo (Settings → Sync) or a backup file. */
+const EMPTY=()=>({v:1,accounts:[],capital:[],systems:[],trades:[],journal:[],check:{},calc:{asset:'BTC',entry:'',sl:'',qty:''},startedAt:''});
+let S;try{S=JSON.parse(ls.get(KEY)||'null')}catch(e){S=null}
+if(!S)S=EMPTY();
+const RISK_NEW=['3 | Risk rules followed','1.5 | Risk rules unintentionally broken','0 | Risk rules broken'];
+function migrate(){
+  const e=EMPTY();for(const k in e)if(S[k]==null)S[k]=e[k];
+  if(!S.v)S.v=1;
+  /* v1: risk management wording → followed / unintentionally broken / broken (matched by score) */
+  S.trades.forEach(t=>{if(t.risk&&!RISK_NEW.includes(t.risk)){const n=parseFloat(t.risk);t.risk=n>=3?RISK_NEW[0]:n>0?RISK_NEW[1]:RISK_NEW[2]}});
+  if(!S.startedAt)S.startedAt=today();
+}
+const save=()=>{if(!ls.set(KEY,JSON.stringify(S)))toast('Could not save on this device — storage full?')};
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt$=(n,d=2)=>n==null||isNaN(n)?'—':(n<0?'-$':'$')+Math.abs(n).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtR=n=>(n>0?'+':'')+(n||0).toFixed(2)+'R';
+const cls=n=>n>0?'up':n<0?'dn':'';
+const asDate=s=>new Date(!s?Date.now():s.length<=10?s+'T12:00:00Z':s.replace(' ','T'));
+const ld=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:TZ});
+const lt=d=>new Date(d).toLocaleTimeString('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const today=()=>ld(new Date());
+const nowL=()=>today()+' '+lt(new Date());
+const addD=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const dow=s=>(new Date(s+'T12:00:00Z').getUTCDay()+6)%7; // Mon=0
+const monday=s=>addD(s,-dow(s));
+const lastOfMonth=ym=>{const d=new Date(ym+'-01T12:00:00Z');d.setUTCMonth(d.getUTCMonth()+1);d.setUTCDate(0);return d.toISOString().slice(0,10)};
+const nice=(s,o)=>new Date(s+'T12:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',...(o||{weekday:'short',day:'numeric',month:'short'})});
+const monthName=ym=>new Date(ym+'-15T12:00:00Z').toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'});
+function toast(m){$('#toastBox').innerHTML=`<div class="toast">${esc(m)}</div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toastBox').innerHTML='',2600)}
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* ---------- trading maths ---------- */
+function retired(name){const s=S.systems.find(x=>x.name===name);return s&&s.status==='Retired'}
+function acct(){return S.accounts[0]||{start:0,name:'Account'}}
+function trades(){
+  const ts=[...S.trades].sort((a,b)=>asDate(a.close)-asDate(b.close));
+  const ev=[...ts.map(t=>({k:'t',t,at:asDate(t.close)})),...S.capital.map(c=>({k:'c',c,at:asDate(c.date)}))].sort((a,b)=>a.at-b.at);
+  let bal=acct().start;
+  for(const e of ev){
+    if(e.k==='c'){bal+=e.c.amount;continue}
+    const t=e.t,p=t.pnl||0;
+    const bo=t.balOpen!=null&&t.balOpen!==''?+t.balOpen:(t.cumBal!=null?t.cumBal-p:bal);
+    t._bo=bo;t.R=bo?p/bo*100:0;bal+=p;t._bal=bal;t._d=ld(asDate(t.close));
+  }
+  return ts;
+}
+function balanceNow(){return acct().start+S.trades.reduce((a,t)=>a+(t.pnl||0),0)+S.capital.reduce((a,c)=>a+c.amount,0)}
+function stats(list){
+  const n=list.length,w=list.filter(t=>t.result==='Win').length,l=list.filter(t=>t.result==='Loss').length;
+  const tot=list.reduce((a,t)=>a+t.R,0),wins=list.filter(t=>t.R>0),loss=list.filter(t=>t.R<0);
+  const gw=wins.reduce((a,t)=>a+t.R,0),gl=-loss.reduce((a,t)=>a+t.R,0);
+  return{n,w,l,be:n-w-l,tot,ev:n?tot/n:0,wr:n?w/n*100:0,pf:gl?gw/gl:0,pnl:list.reduce((a,t)=>a+(t.pnl||0),0)}
+}
+const inRange=(list,a,b)=>list.filter(t=>t._d>=a&&t._d<=b);
+const MET=[['risk','Risk management',3],['mgmt','Trade management',2],['psych','Psychology',2],['plan','Plan followed',2],['prep','Preparation',1]];
+const MCOL=['#e8913a','#4f8fe8','#9a7be0','#46b37b','#b48a64'];
+function perf(list){
+  const parts=MET.map(([k,name,max])=>{const v=list.map(t=>t[k]?parseFloat(t[k]):null).filter(x=>x!=null&&!isNaN(x));return{name,val:v.length?v.reduce((a,b)=>a+b,0)/v.length/max*100:null}});
+  const ok=parts.filter(o=>o.val!=null);return{parts,all:ok.length?ok.reduce((a,o)=>a+o.val,0)/ok.length:null}
+}
+function ruleBreaks(list){return list.filter(t=>MET.some(([k])=>t[k]&&parseFloat(t[k])===0))}
+
+/* ---------- red folder news (ForexFactory weekly feed, cached 1h) ---------- */
+let NEWS={state:'idle',items:[]};
+try{const c=JSON.parse(ls.get('trader_ff')||'null');if(c){NEWS.items=c.items;NEWS.at=c.at;NEWS.state='ok'}}catch(e){}
+async function loadNews(force){
+  if(NEWS.state==='loading')return;
+  if(!force&&NEWS.at&&Date.now()-NEWS.at<3600e3&&NEWS.wk===monday(today()))return;
+  NEWS.state='loading';
+  try{const r=await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json?t='+Math.floor(Date.now()/3600e3),{cache:'no-store'});if(!r.ok)throw 0;
+    const all=await r.json();NEWS.items=all.filter(e=>e.impact==='High'&&e.country==='USD').map(e=>({t:e.title,at:e.date,f:e.forecast,p:e.previous}));
+    NEWS.at=Date.now();NEWS.wk=monday(today());NEWS.state='ok';ls.set('trader_ff',JSON.stringify({items:NEWS.items,at:NEWS.at}))}
+  catch(e){NEWS.state=NEWS.items.length?'ok':'fail'}
+  const el=$('#news');if(el)el.innerHTML=newsHTML();
+}
+function newsOn(day){return NEWS.items.filter(e=>ld(e.at)===day)}
+function newsHTML(day){
+  if(NEWS.state==='fail')return `<div class="empty">Couldn't load the calendar right now.</div><a class="btn sm" href="https://www.forexfactory.com/calendar?impact=red&currency=usd" target="_blank" rel="noopener">Open ForexFactory</a>`;
+  if(!NEWS.items.length)return `<div class="empty">${NEWS.state==='loading'?'Loading…':'No red-folder USD events this week.'}</div>`;
+  const t=today(),list=day?newsOn(day):NEWS.items;
+  if(!list.length)return `<div class="empty">No red-folder news ${day===t?'today':'that day'}.</div>`;
+  return list.map(e=>{const d=ld(e.at),u=new Date(e.at);
+    return `<div class="ev ${d<t?'past':d===t?'today':''}"><span class="num sub">${day?'':nice(d,{weekday:'short'})+' '}${u.toISOString().slice(11,16)}</span><b style="font-weight:500">${esc(e.t)}</b><span class="sub num" title="Forecast / previous">${esc(e.f||'')}${e.p?' <span class="faint">/ '+esc(e.p)+'</span>':''}</span></div>`}).join('')
+}
+
+/* ---------- journal ---------- */
+const T={
+ mma:{name:'MMA',color:'#e8913a',open:'00:00',due:'13:00',fields:[['bias','Bias','sel',['Bullish','Bearish','Range / neutral']],['overnight','Overnight action'],['position','Current position'],['daily','HTF · Daily'],['h4','HTF · 4H'],['h1','LTF · 1H'],['m15','LTF · 15m'],['thesis',"Today's thesis"],['levels','Key levels'],['ifthen','If / Then plan'],['charts','Chart links (BTC / ETH / SOL)']]},
+ eod:{name:'EOD Review',color:'#9a7be0',open:'16:00',due:'23:59',fields:[['played','Did my thesis play out?','sel',['Yes','Partly','No']],['rules','Rules followed today?','sel',['Yes','No']],['mood','Emotional state','sel',['Calm','Focused','Patient','Frustrated','Anxious','FOMO','Overconfident','Tired']],['session','Session action'],['position','Current position'],['missed','Missed setups'],['mistakes','Mistakes?'],['lesson','Lesson of the day'],['focus',"Tomorrow's focus"],['charts','Charts']]},
+ wa:{name:'Weekly Analysis',color:'#4f8fe8',open:'00:00',due:'13:00',fields:[['bias','Weekly bias','sel',['Bullish','Bearish','Range / neutral']],['recap',"Last week's recap"],['structure','Current structure'],['thesis',"This week's thesis"],['levels','Key levels'],['calendar','Economic calendar notes'],['charts','Charts']]},
+ wr:{name:'Weekly Recap',color:'#46b37b',open:'12:00',due:'23:59',fields:[['emotion','Emotional state'],['wrong','What went wrong (any mistakes?)'],['well','What went well (what are you proud of?)'],['lesson','Biggest lesson'],['focus',"Next week's primary focus"]]},
+ ma:{name:'Monthly Analysis',color:'#4f8fe8',open:'00:00',due:'23:59',fields:[['bias','Monthly bias','sel',['Bullish','Bearish','Range / neutral']],['recap',"Last month's recap"],['structure','HTF structure (1W / 1D)'],['thesis',"This month's thesis"],['levels','Key levels'],['charts','Charts']]},
+ mr:{name:'Monthly Recap',color:'#46b37b',open:'12:00',due:'23:59',fields:[['emotion','Emotional state'],['wrong','What went wrong (any mistakes?)'],['well','What went well (what are you proud of?)'],['lesson','Biggest lesson'],['rating','Process rating /10','sel',['1','2','3','4','5','6','7','8','9','10']],['focus',"Next month's primary focus"]]}
+};
+/* range a..b each entry covers */
+function span(j){if(j.kind==='mma'||j.kind==='eod')return[j.date,j.date];if(j.kind==='wa')return[j.date,addD(j.date,6)];if(j.kind==='wr')return[addD(j.date,-6),j.date];const ym=j.date.slice(0,7);return[ym+'-01',lastOfMonth(ym)]}
+function title(j){const k=T[j.kind];if(j.kind==='mma'||j.kind==='eod')return k.name;const[a,b]=span(j);if(j.kind[0]==='m')return k.name+' · '+monthName(j.date.slice(0,7));return k.name+' · '+nice(a,{day:'numeric',month:'short'})+' – '+nice(b,{day:'numeric',month:'short'})}
+function status(j){if(j.done)return'done';const n=nowL(),k=T[j.kind];if(n<j.date+' '+k.open)return'upcoming';if(n<=j.date+' '+k.due)return'due';return'missed'}
+const STAT={done:['Done','g'],due:['Due','s'],missed:['Missed','r'],upcoming:['Upcoming','']};
+function autoJournal(){
+  const t=today(),start=S.startedAt||t,have=new Set(S.journal.map(j=>j.id));let added=0;
+  const add=(id,kind,date)=>{if(!have.has(id)){S.journal.push({id,kind,date,f:{},done:false});have.add(id);added++}};
+  for(let d=start;d<=t;d=addD(d,1)){
+    add('mma-'+d,'mma',d);add('eod-'+d,'eod',d);
+    if(dow(d)===0)add('wa-'+monday(d),'wa',monday(d));
+    if(dow(d)===6)add('wr-'+d,'wr',d);
+    const ym=d.slice(0,7);if(d.endsWith('-01'))add('ma-'+ym,'ma',ym+'-01');
+    if(d===lastOfMonth(ym))add('mr-'+ym,'mr',d);
+  }
+  return added;
+}
+function dueCount(){return S.journal.filter(j=>{const s=status(j);return s==='due'||(s==='missed'&&j.date>=addD(today(),-1))}).length}
+const CHECK=[['Morning',[['mma','MMA done','auto'],['lesson','DL, TOTD, daily lesson'],['gm','GM in chats'],['levels','Marked key levels']]],['Trading',[['logged','All trades logged'],['rules','Rules followed']]],['Evening',[['eod','EOD review done','auto'],['levels2','Marked key levels'],['open','Open trades checked']]]];
+function checkVal(d,k){if(k==='mma'||k==='eod'){const j=S.journal.find(x=>x.id===k+'-'+d);return!!(j&&j.done)}return!!(S.check[d]&&S.check[d][k])}
+function toggleCheck(d,k){if(k==='mma'||k==='eod'){openJ(k+'-'+d);return}(S.check[d]??={})[k]=!checkVal(d,k);commit()}
+function checklistHTML(d){const all=CHECK.flatMap(g=>g[1]),done=all.filter(([k])=>checkVal(d,k)).length;
+  return `<div class="row between" style="margin-bottom:6px"><span class="sub">${done}/${all.length} done</span><div class="gbar" style="width:120px"><i style="left:0;width:${done/all.length*100}%;background:var(--up)"></i></div></div>`+
+  CHECK.map(([g,items])=>`<div class="lab" style="margin-top:10px">${g}</div>`+items.map(([k,n,a])=>`<div class="chk ${checkVal(d,k)?'on':''}" onclick="toggleCheck('${d}','${k}')"><span class="box ${checkVal(d,k)?'on':''}"></span><span>${n}</span>${a?'<span class="pill" style="margin-left:auto">opens note</span>':''}</div>`).join('')).join('')}
+
+/* ---------- nav ---------- */
+const PAGES=[['dash','Dashboard'],['journal','Journal'],['log','Trade Log'],['accounts','Accounts'],['playbook','Playbook'],['backtest','Backtesting'],['sa','Scenario analysis'],['reports','Reports'],['goals','Goals & Belt'],['settings','Settings']];
+const READY=['dash','journal','log','accounts','settings'];
+const page=()=>location.hash.slice(1)||'dash';
+function nav(){const dc=dueCount();$('#nav').innerHTML=PAGES.map(([id,n])=>`<a href="#${id}" class="${page()===id?'on':''} ${READY.includes(id)?'':'soon'}">${n}${id==='journal'&&dc?`<span class="badge">${dc}</span>`:''}</a>`).join('')}
+function tick(){$('#clock').textContent=new Date().toISOString().slice(11,16)+' UTC';const s=$('#sess');if(s)s.innerHTML=sessions()}
+
+/* ---------- widgets ---------- */
+function gauge(label,val,limit){
+  const pct=Math.min(Math.abs(val)/limit,1)*50,neg=val<0,left=neg?50-pct:50;
+  const col=neg?(Math.abs(val)>=limit*.66?'var(--dn)':'var(--warn)'):'var(--up)',room=limit+Math.min(val,0);
+  return `<div class="gauge"><div class="row between"><span class="lab">${label}</span><span class="num ${cls(val)}">${fmtR(val)}</span></div>
+  <div class="gbar"><i style="left:${left}%;width:${pct}%;background:${col}"></i><span class="gmid"></span></div>
+  <div class="row between sub"><span>Limit -${limit}R</span><span>${room<=0?'<b class="dn">STOP — limit hit</b>':room.toFixed(2)+'R room left'}</span></div></div>`}
+function donut(parts,size=110,w=14){
+  const tot=parts.reduce((a,p)=>a+Math.abs(p.v),0)||1;let a=-Math.PI/2;const r=size/2-w/2-2,cx=size/2;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="#1b1f25" stroke-width="${w}"/>`+parts.filter(p=>p.v).map(p=>{const s=Math.abs(p.v)/tot*Math.PI*2;const x1=cx+r*Math.cos(a),y1=cx+r*Math.sin(a);a+=s;const x2=cx+r*Math.cos(a-0.0001),y2=cx+r*Math.sin(a-0.0001);
+  return `<path d="M${x1} ${y1}A${r} ${r} 0 ${s>Math.PI?1:0} 1 ${x2} ${y2}" fill="none" stroke="${p.c}" stroke-width="${w}"/>`}).join('')+`</svg>`}
+function equity(list){
+  const W=760,H=200,pts=[];let b=acct().start;
+  const ev=[...list.map(t=>({at:asDate(t.close),d:t.pnl||0})),...S.capital.map(c=>({at:asDate(c.date),d:c.amount,cap:1}))].sort((a,b)=>a.at-b.at);
+  if(ev.length<2)return '<div class="empty">Not enough data yet.</div>';
+  pts.push({at:ev[0].at,b});for(const e of ev){b+=e.d;pts.push({at:e.at,b,cap:e.cap})}
+  const t0=+pts[0].at,t1=+pts.at(-1).at,lo=Math.min(...pts.map(p=>p.b))*.95,hi=Math.max(...pts.map(p=>p.b))*1.03;
+  const X=t=>8+(t-t0)/((t1-t0)||1)*(W-16),Y=v=>H-22-(v-lo)/((hi-lo)||1)*(H-34);
+  const d=pts.map((p,i)=>(i?'L':'M')+X(+p.at).toFixed(1)+' '+Y(p.b).toFixed(1)).join('');
+  const months=[];const m=new Date(pts[0].at);m.setUTCDate(1);m.setUTCMonth(m.getUTCMonth()+1);while(+m<t1){months.push(+m);m.setUTCMonth(m.getUTCMonth()+1)}
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block"><defs><linearGradient id="eg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e4572e" stop-opacity=".28"/><stop offset="1" stop-color="#e4572e" stop-opacity="0"/></linearGradient></defs>
+  ${months.map(t=>`<line x1="${X(t)}" x2="${X(t)}" y1="6" y2="${H-22}" stroke="#262b33"/><text x="${X(t)+4}" y="${H-6}" font-size="11" fill="#5c626b">${new Date(t).toLocaleDateString('en-GB',{month:'short'})}</text>`).join('')}
+  <path d="${d}L${X(t1)} ${H-22}L${X(t0)} ${H-22}Z" fill="url(#eg)"/><path d="${d}" fill="none" stroke="#e4572e" stroke-width="2" stroke-linejoin="round"/>
+  ${pts.filter(p=>p.cap).map(p=>`<circle cx="${X(+p.at)}" cy="${Y(p.b)}" r="3" fill="#4f8fe8"/>`).join('')}<circle cx="${X(t1)}" cy="${Y(pts.at(-1).b)}" r="4" fill="#e4572e"/></svg>`}
+const SESS=[['Sydney','Australia/Sydney',7,16,'#9a7be0'],['Tokyo','Asia/Tokyo',9,18,'#e5534b'],['London','Europe/London',8,17,'#4f8fe8'],['New York','America/New_York',8,17,'#46b37b']];
+function utcHour(zone,h){const now=new Date();const p=new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'numeric',hourCycle:'h23',minute:'numeric'}).formatToParts(now);
+  const lh=+p.find(x=>x.type==='hour').value+(+p.find(x=>x.type==='minute').value)/60,uh=now.getUTCHours()+now.getUTCMinutes()/60;let off=lh-uh;if(off>12)off-=24;if(off<-12)off+=24;return((h-off)%24+24)%24}
+function sessions(){const n=new Date(),uh=n.getUTCHours()+n.getUTCMinutes()/60;
+  return SESS.map(([name,z,o,c,col])=>{const a=utcHour(z,o),b=utcHour(z,c),segs=a<b?[[a,b]]:[[a,24],[0,b]],isOpen=segs.some(([s,e])=>uh>=s&&uh<e);
+    const hh=x=>String(Math.floor(x)).padStart(2,'0')+':'+String(Math.round(x%1*60)).padStart(2,'0');
+    return `<div class="srow"><span>${name}</span><div class="strack">${segs.map(([s,e])=>`<i style="left:${s/24*100}%;width:${(e-s)/24*100}%;background:${col}"></i>`).join('')}<span class="nowline" style="left:${uh/24*100}%"></span></div><span class="num sub ${isOpen?'open':''}">${isOpen?'OPEN':hh(a)}</span></div>`}).join('')+
+  `<div class="row between sub num" style="padding-left:90px;padding-right:66px;font-size:11px"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`}
+function calc(){const c=S.calc,bal=balanceNow(),e=+c.entry,s=+c.sl,dist=Math.abs(e-s),risk=bal*0.01,full=dist?risk/dist:0,sug=full*0.95,exp=sug*dist,act=c.qty?c.qty*dist:null,dir=e&&s?(s>e?'Short':'Long'):'—';return{bal,risk,full,sug,exp,act,dir,dist}}
+function calcHTML(){const c=S.calc,r=calc();
+  return `<div class="fg"><label class="f">Asset<select onchange="S.calc.asset=this.value;save()">${['BTC','ETH','SOL','XRP','HYPE','GOLD','XMR','ZEC'].map(a=>`<option ${a===c.asset?'selected':''}>${a}</option>`).join('')}</select></label>
+  <label class="f">Account<select><option>${esc(acct().name)} · ${fmt$(r.bal)}</option></select></label>
+  <label class="f">Entry<input type="number" step="any" inputmode="decimal" value="${c.entry}" oninput="S.calc.entry=this.value;save();upCalc()"></label>
+  <label class="f">Stop loss<input type="number" step="any" inputmode="decimal" value="${c.sl}" oninput="S.calc.sl=this.value;save();upCalc()"></label></div>
+  <div id="calcout" style="margin-top:12px">${calcOut(r)}</div>
+  <label class="f" style="margin-top:10px">Size I actually entered (optional)<input type="number" step="any" inputmode="decimal" value="${c.qty}" oninput="S.calc.qty=this.value?+this.value:'';save();upCalc()"></label>`}
+function calcOut(r){return `<div class="fg"><div class="out"><div class="lab">Suggested size</div><div class="num" style="color:var(--seal)">${r.sug?+r.sug.toPrecision(4):'—'}</div><div class="sub">95% of 1%-risk size</div></div>
+<div class="out"><div class="lab">Expected loss</div><div class="num dn">${fmt$(-r.exp)}</div><div class="sub">${r.dir} · 1% = ${fmt$(r.risk)}</div></div></div>
+${r.act!=null?`<div class="out" style="margin-top:10px"><div class="row between"><span class="lab">Actual risk</span><span class="num ${r.act>r.risk?'dn':''}">${fmt$(r.act)} · ${(r.act/r.bal*100).toFixed(2)}R</span></div></div>`:''}`}
+function upCalc(){const o=$('#calcout');if(o)o.innerHTML=calcOut(calc())}
+function wlPie(st){return `<div class="row" style="gap:14px;margin-top:6px"><div style="position:relative">${donut([{v:st.w,c:'#46b37b'},{v:st.be,c:'#8d939c'},{v:st.l,c:'#e5534b'}],76,11)}<div class="num" style="position:absolute;inset:0;display:grid;place-items:center;font-size:14px">${st.wr.toFixed(0)}%</div></div>
+<div class="col" style="gap:3px;font-size:13px"><span><span class="up">●</span> Win <b class="num">${st.w}</b> <span class="faint">${st.n?(st.w/st.n*100).toFixed(0):0}%</span></span><span><span class="sub">●</span> BE <b class="num">${st.be}</b> <span class="faint">${st.n?(st.be/st.n*100).toFixed(0):0}%</span></span><span><span class="dn">●</span> Loss <b class="num">${st.l}</b> <span class="faint">${st.n?(st.l/st.n*100).toFixed(0):0}%</span></span></div></div>`}
+function statStrip(list){const st=stats(list),pf=perf(list);
+  return `<div class="mini"><div class="out"><div class="lab">Trades</div><div class="num">${st.n}</div></div><div class="out"><div class="lab">Total R</div><div class="num ${cls(st.tot)}">${fmtR(st.tot)}</div></div><div class="out"><div class="lab">P&L</div><div class="num ${cls(st.pnl)}">${fmt$(st.pnl)}</div></div><div class="out"><div class="lab">Win / BE / Loss</div><div class="num">${st.w}/${st.be}/${st.l}</div></div><div class="out"><div class="lab">EV</div><div class="num ${cls(st.ev)}">${fmtR(st.ev)}</div></div><div class="out"><div class="lab">Process</div><div class="num">${pf.all==null?'—':Math.round(pf.all)}</div></div></div>`}
+
+/* ---------- pages ---------- */
+function dash(){
+  const all=trades(),live=all.filter(t=>!retired(t.system)),st=stats(live),bal=balanceNow(),pf=perf(live),t=today();
+  const dR=inRange(live,t,t).reduce((a,x)=>a+x.R,0),wR=inRange(live,monday(t),t).reduce((a,x)=>a+x.R,0),mR=inRange(live,t.slice(0,7)+'-01',t).reduce((a,x)=>a+x.R,0);
+  const bySys=S.systems.filter(s=>s.status!=='Retired').map(s=>({s,st:stats(live.filter(x=>x.system===s.name))})).filter(x=>x.st.n);
+  const funded=acct().start+S.capital.filter(c=>c.type!=='Adjustment').reduce((a,c)=>a+c.amount,0);
+  const todayJ=S.journal.filter(j=>j.date===t||(span(j)[0]<=t&&span(j)[1]>=t&&status(j)!=='upcoming'&&!j.done));
+  return `<div class="hero"><div><div class="sub">${nice(t,{weekday:'long',day:'numeric',month:'long'})}</div><h1>Trading desk</h1></div>
+  <div class="row wrap"><button class="btn" onclick="openJ('mma-${t}')">MMA</button><button class="btn" onclick="openJ('eod-${t}')">EOD</button><button class="btn pri" onclick="openTrade()">+ Log trade</button></div></div>
+  <div class="grid">
+   <div class="card c3"><div class="lab">Balance · ${esc(acct().name)}</div><div class="big">${fmt$(bal)}</div><div class="sub">Trading P&L <span class="${cls(bal-funded)}">${fmt$(bal-funded)}</span></div></div>
+   <div class="card c3"><div class="lab">Total R</div><div class="big ${cls(st.tot)}">${fmtR(st.tot)}</div><div class="sub">${st.n} trades · retired systems left out</div></div>
+   <div class="card c3"><div class="lab">EV per trade</div><div class="big ${cls(st.ev)}">${fmtR(st.ev)}</div><div class="sub">Profit factor ${st.pf.toFixed(2)}</div></div>
+   <div class="card c3"><div class="lab">Win rate</div>${wlPie(st)}</div>
+   <div class="card c4"><header><h2>Loss limits</h2><span class="sub">1R = 1% of account</span></header><div class="col" style="gap:16px">${gauge('Today',dR,3)}${gauge('This week',wR,6)}${gauge('This month',mR,12)}</div></div>
+   <div class="card c8"><header><h2>Equity</h2><span class="sub"><span style="color:#4f8fe8">●</span> deposits & adjustments</span></header>${equity(all)}</div>
+   <div class="card c4"><header><h2>Risk calculator</h2><span class="sub">live balance</span></header>${calcHTML()}</div>
+   <div class="card c4"><header><h2>Market sessions</h2><span class="sub">UTC</span></header><div id="sess">${sessions()}</div>
+     <h2 style="margin:20px 0 8px">Red folder this week</h2><div class="sub" style="margin:-6px 0 6px">USD high impact · times UTC</div><div id="news">${newsHTML()}</div></div>
+   <div class="card c4"><header><h2>Today</h2><a class="sub" href="#journal">Journal →</a></header>
+     ${todayJ.map(j=>jrow(j)).join('')||'<div class="empty">Nothing due.</div>'}
+     <div style="margin-top:10px">${checklistHTML(t)}</div></div>
+   <div class="card c5"><header><h2>Performance score</h2><span class="sub">process, not P&L</span></header>
+     <div class="row" style="gap:16px"><div style="position:relative">${donut(pf.parts.map((p,i)=>({v:p.val||0,c:MCOL[i]})))}<div class="num" style="position:absolute;inset:0;display:grid;place-items:center;font-size:20px">${pf.all==null?'—':Math.round(pf.all)}</div></div>
+     <div style="flex:1" class="col">${pf.parts.map((p,i)=>`<div class="row between" style="font-size:13px"><span><span style="color:${MCOL[i]}">●</span> ${p.name}</span><span class="num">${p.val==null?'—':Math.round(p.val)}</span></div>`).join('')}</div></div></div>
+   <div class="card c7"><header><h2>By system</h2><span class="sub">all time</span></header>
+     <table class="tbl"><tr><th>System</th><th class="r">Trades</th><th class="r">Win %</th><th class="r">EV</th><th class="r">Total R</th></tr>
+     ${bySys.map(({s,st})=>`<tr class="click" onclick="F.sys='${esc(s.name)}';location.hash='log'"><td>${esc(s.name)} ${s.status==='Testing'?'<span class="pill">testing</span>':''}</td><td class="r num">${st.n}</td><td class="r num">${st.wr.toFixed(0)}%</td><td class="r num ${cls(st.ev)}">${fmtR(st.ev)}</td><td class="r num ${cls(st.tot)}">${fmtR(st.tot)}</td></tr>`).join('')}</table></div>
+  </div>`}
+function jrow(j){const s=status(j),[lab,c]=STAT[s];
+  return `<div class="jrow" onclick="openJ('${j.id}')"><span class="jdot" style="background:${T[j.kind].color}"></span><div style="flex:1"><div>${esc(title(j))}</div><div class="sub">${nice(j.date)}${j.f.thesis?' · '+esc(j.f.thesis.slice(0,60)):''}</div></div><span class="pill ${c}">${lab}${s==='done'&&j.late?' late':''}</span></div>`}
+let JF={per:'today',month:''};
+function journalPage(){
+  const t=today();let a,b,lab;
+  if(JF.per==='today'){a=b=t;lab='Today'}else if(JF.per==='week'){a=monday(t);b=addD(a,6);lab='This week'}else if(JF.per==='month'){a=t.slice(0,7)+'-01';b=lastOfMonth(t.slice(0,7));lab='This month'}
+  else{const ym=JF.month||t.slice(0,7);a=ym+'-01';b=lastOfMonth(ym);lab=monthName(ym)}
+  const ents=S.journal.filter(j=>j.date>=a&&j.date<=b).sort((x,y)=>y.date.localeCompare(x.date)||'wr wa mr ma eod mma'.indexOf(x.kind)-'wr wa mr ma eod mma'.indexOf(y.kind));
+  const tr=inRange(trades(),a,b).reverse();
+  const done=ents.filter(j=>j.done).length,past=ents.filter(j=>status(j)!=='upcoming').length;
+  return `<div class="hero"><div><div class="sub">${lab} · ${done}/${past} notes done</div><h1>Journal</h1></div>
+  <div class="row wrap"><div class="seg">${[['today','Today'],['week','This week'],['month','This month']].map(([k,n])=>`<button class="${JF.per===k?'on':''}" onclick="JF.per='${k}';render()">${n}</button>`).join('')}</div>
+  <input type="month" style="width:auto" value="${JF.per==='pick'?JF.month:''}" onchange="JF.per='pick';JF.month=this.value;render()" title="Pick a month"></div></div>
+  <div class="grid">
+   <div class="card ${JF.per==='today'?'c8':'c12'}"><header><h2>Notes</h2><span class="sub">auto-created · due times London</span></header>${ents.map(jrow).join('')||'<div class="empty">No notes in this period.</div>'}</div>
+   ${JF.per==='today'?`<div class="card c4"><header><h2>Daily checklist</h2></header>${checklistHTML(t)}</div>`:''}
+   <div class="card c12"><header><h2>Trades · ${lab}</h2><span class="sub">${tr.length} trades</span></header>${statStrip(tr)}<div style="margin-top:12px">${tr.length?table(tr):''}</div></div>
+  </div>`}
+function table(list){
+  return `<div class="scroll"><table class="tbl"><tr><th>Closed</th><th>Asset</th><th>Dir</th><th>System</th><th>Session</th><th>Exit</th><th class="r">P&L</th><th class="r">R</th><th>Result</th></tr>
+  ${list.map(t=>`<tr class="click" onclick="openTrade('${t.id}')"><td class="num sub">${asDate(t.close).toLocaleDateString('en-GB',{day:'2-digit',month:'short',timeZone:TZ})}</td><td><b>${esc(t.asset)}</b></td><td>${t.sl>t.entry?'<span class="dn">Short</span>':'<span class="up">Long</span>'}</td><td>${esc(t.system||'—')}</td><td class="sub">${esc(t.session||'—')}</td><td class="sub">${esc(t.exitType||'—')}</td><td class="r num ${cls(t.pnl)}">${fmt$(t.pnl)}</td><td class="r num ${cls(t.R)}">${fmtR(t.R)}</td><td><span class="pill ${t.result==='Win'?'g':t.result==='Loss'?'r':''}">${t.result||'—'}</span></td></tr>`).join('')}</table></div>`}
+let F={sys:'',res:'',per:'all'};
+function logPage(){
+  let l=trades().reverse();const t=today();
+  if(F.sys)l=l.filter(x=>x.system===F.sys);if(F.res)l=l.filter(x=>x.result===F.res);
+  if(F.per==='w')l=inRange(l,monday(t),t);if(F.per==='m')l=inRange(l,t.slice(0,7)+'-01',t);if(F.per==='y')l=l.filter(x=>x._d.slice(0,4)===t.slice(0,4));
+  const st=stats(l);
+  return `<div class="hero"><div><div class="sub">${l.length} trades · ${fmtR(st.tot)} · EV ${fmtR(st.ev)} · ${st.wr.toFixed(1)}% win</div><h1>Trade Log</h1></div>
+  <div class="row wrap"><select style="width:auto" onchange="F.sys=this.value;render()"><option value="">All systems</option>${S.systems.map(s=>`<option ${F.sys===s.name?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
+  <select style="width:auto" onchange="F.res=this.value;render()"><option value="">All results</option>${['Win','Loss','Breakeven'].map(r=>`<option ${F.res===r?'selected':''}>${r}</option>`).join('')}</select>
+  <div class="seg">${[['all','All'],['y','Year'],['m','Month'],['w','Week']].map(([k,n])=>`<button class="${F.per===k?'on':''}" onclick="F.per='${k}';render()">${n}</button>`).join('')}</div>
+  <button class="btn pri" onclick="openTrade()">+ Log trade</button></div></div>
+  <div class="card">${l.length?table(l):'<div class="empty">No trades.</div>'}</div>`}
+function accountsPage(){const bal=balanceNow();
+  return `<div class="hero"><div><div class="sub">Starting ${fmt$(acct().start)} · now ${fmt$(bal)}</div><h1>Accounts</h1></div><button class="btn pri" onclick="openCap()">+ Capital entry</button></div>
+  <div class="grid">${S.accounts.map(a=>`<div class="card c4"><div class="lab">${esc(a.name)}</div><div class="big">${fmt$(bal)}</div><div class="sub"><span class="pill g">${esc(a.status||'Active')}</span> · Hyperliquid</div></div>`).join('')}
+  <div class="card c8"><header><h2>Capital log</h2><span class="sub">deposits, withdrawals, funding</span></header>
+  <table class="tbl"><tr><th>Date</th><th>Entry</th><th>Type</th><th class="r">Amount</th></tr>
+  ${[...S.capital].sort((a,b)=>b.date.localeCompare(a.date)).map(c=>`<tr class="click" onclick="openCap('${c.id}')"><td class="num sub">${c.date.slice(0,10)}</td><td>${esc(c.entry)}</td><td><span class="pill">${c.type}</span></td><td class="r num ${cls(c.amount)}">${fmt$(c.amount)}</td></tr>`).join('')}</table></div></div>`}
+function settingsPage(){const on=!!ls.get(SY.TK);
+  return `<div class="hero"><div><div class="sub">${TRADER_VERSION}</div><h1>Settings</h1></div></div><div class="grid">
+  <div class="card c12"><header><h2>Sync</h2><span class="sub">${on?(syncState.msg||('On'+(syncState.last?' · last synced '+syncState.last:''))):'Off'}</span></header>
+   <p class="sub" style="margin-top:0">Keeps TRADER the same on your phone, computer and Muse, through your private TRADER-sync repo.${on?'':' Paste your GitHub token for TRADER-sync to load your data.'}</p>
+   ${on?`<div class="row wrap"><button class="btn pri" onclick="syncNow()">Sync now</button><button class="btn" onclick="ls.del(SY.TK);ls.del(SY.BASE);toast('Sync turned off');render()">Remove token</button></div>`:
+   `<div class="row wrap"><input type="password" id="tok" placeholder="Paste your TRADER-sync token" autocomplete="off" style="flex:1 1 260px"><button class="btn pri" onclick="const v=$('#tok').value.trim();if(v){ls.set(SY.TK,v);toast('Token saved');syncNow()}">Connect</button></div>`}</div>
+  <div class="card c12"><header><h2>Backup</h2></header><div class="row wrap"><button class="btn" onclick="backup()">Save backup file</button><label class="btn">Restore from file<input type="file" accept=".json" hidden onchange="restore(this.files[0])"></label></div></div></div>`}
+function soon(name){return `<div class="hero"><h1>${name}</h1></div><div class="card"><p class="sub" style="margin:0">Comes across from Notion in the next step.</p></div>`}
+
+/* ---------- journal editor ---------- */
+function prev(kind,date){return S.journal.filter(j=>j.kind===kind&&j.date<date).sort((a,b)=>b.date.localeCompare(a.date))[0]}
+function autoPanel(j){
+  const[a,b]=span(j),all=trades(),tr=inRange(all,a,b),k=j.kind;
+  const tbl=tr.length?`<div style="margin-top:10px">${table(tr)}</div>`:'<div class="empty">No trades in this period.</div>';
+  if(k==='mma'){const y=prev('eod',j.date),wa=S.journal.find(x=>x.id==='wa-'+monday(j.date)),room=3+Math.min(0,inRange(all,j.date,j.date).reduce((s,x)=>s+x.R,0)),wRoom=6+Math.min(0,inRange(all,monday(j.date),j.date).reduce((s,x)=>s+x.R,0));
+    return `<div class="auto"><span class="lab">Filled in for you</span><div class="col" style="gap:8px;font-size:14px">
+    ${y&&y.f.focus?`<div><span class="sub">Yesterday's focus:</span> ${esc(y.f.focus)}</div>`:''}
+    ${wa&&wa.f.levels?`<div><span class="sub">This week's key levels:</span> ${esc(wa.f.levels)}</div>`:''}
+    ${wa&&wa.f.thesis?`<div><span class="sub">Weekly thesis:</span> ${esc(wa.f.thesis)}</div>`:''}
+    <div><span class="sub">Risk room today:</span> <b class="num">${Math.min(room,wRoom).toFixed(2)}R</b> <span class="faint">(${fmt$(balanceNow()*Math.min(room,wRoom)/100)} · day ${room.toFixed(2)}R / week ${wRoom.toFixed(2)}R)</span></div>
+    <div><div class="sub">Red-folder news today:</div>${newsHTML(j.date)}</div></div></div>`}
+  if(k==='eod'){const m=S.journal.find(x=>x.id==='mma-'+j.date),st=stats(tr),dR=st.tot;
+    return `<div class="auto"><span class="lab">Filled in for you</span>
+    ${m&&(m.f.thesis||m.f.bias)?`<div style="font-size:14px;margin-bottom:8px"><span class="sub">This morning's thesis${m.f.bias?' ('+esc(m.f.bias)+')':''}:</span> ${esc(m.f.thesis||'—')}</div>`:'<div class="sub" style="margin-bottom:8px">No MMA thesis written this morning.</div>'}
+    <div class="row wrap" style="gap:8px"><span class="pill ${dR<0?'r':dR>0?'g':''} num">Day ${fmtR(dR)}</span><span class="pill num">${st.n} trades</span>${dR<=-3?'<span class="pill r">Daily limit hit</span>':''}${ruleBreaks(tr).length?`<span class="pill r">${ruleBreaks(tr).length} rule break${ruleBreaks(tr).length>1?'s':''}</span>`:''}</div>${tbl}</div>`}
+  if(k==='wa'||k==='ma'){const pa=k==='wa'?addD(a,-7):addD(a,-1).slice(0,7)+'-01',pb=addD(a,-1),pt=inRange(all,pa,pb);
+    return `<div class="auto"><span class="lab">Last ${k==='wa'?'week':'month'} in numbers</span>${statStrip(pt)}
+    ${k==='wa'&&monday(today())===a?`<div class="sub" style="margin-top:12px">Red-folder news this week (UTC)</div>${newsHTML()}`:''}</div>`}
+  /* recaps */
+  const pk=prev(k,j.date),st=stats(tr),days={};tr.forEach(t=>days[t._d]=(days[t._d]||0)+t.R);
+  const worst=Object.entries(days).sort((x,y)=>x[1]-y[1])[0],lim=k==='wr'?6:12;
+  const notes=S.journal.filter(x=>(x.kind==='mma'||x.kind==='eod')&&x.date>=a&&x.date<=b&&status(x)!=='upcoming'),nd=notes.filter(x=>x.done).length;
+  const bySys=[...new Set(tr.map(t=>t.system||'—'))].map(s=>({s,st:stats(tr.filter(t=>(t.system||'—')===s))}));
+  const weeks=k==='mr'?[...new Set(tr.map(t=>monday(t._d)))].sort().map(w=>({w,r:inRange(tr,w,addD(w,6)).reduce((s,x)=>s+x.R,0)})):[];
+  const pf=perf(tr);
+  return `<div class="auto"><span class="lab">Filled in for you</span>${statStrip(tr)}
+   <div class="row wrap" style="gap:8px;margin-top:10px"><span class="pill ${st.tot<=-lim?'r':'g'}">${k==='wr'?'Week':'Month'} ${fmtR(st.tot)} vs -${lim}R limit</span>${worst?`<span class="pill ${worst[1]<=-3?'r':''}">Worst day ${nice(worst[0],{weekday:'short',day:'numeric'})} ${fmtR(worst[1])}</span>`:''}<span class="pill ${ruleBreaks(tr).length?'r':'g'}">${ruleBreaks(tr).length} rule breaks</span><span class="pill">${nd}/${notes.length} MMAs & EODs done</span></div>
+   ${bySys.length?`<table class="tbl" style="margin-top:10px"><tr><th>System</th><th class="r">Trades</th><th class="r">Win %</th><th class="r">Total R</th></tr>${bySys.map(({s,st})=>`<tr><td>${esc(s)}</td><td class="r num">${st.n}</td><td class="r num">${st.wr.toFixed(0)}%</td><td class="r num ${cls(st.tot)}">${fmtR(st.tot)}</td></tr>`).join('')}</table>`:''}
+   ${weeks.length?`<div class="row wrap" style="gap:8px;margin-top:10px">${weeks.map(x=>`<span class="pill num ${x.r<0?'r':'g'}">wk ${nice(x.w,{day:'numeric',month:'short'})} ${fmtR(x.r)}</span>`).join('')}</div>`:''}
+   ${pf.all!=null?`<div class="row wrap" style="gap:8px;margin-top:10px">${pf.parts.map((p,i)=>p.val==null?'':`<span class="pill"><span style="color:${MCOL[i]}">●</span>${p.name} ${Math.round(p.val)}</span>`).join('')}</div>`:''}
+   ${tbl}</div>
+   ${pk&&pk.f.focus?`<div class="out" style="margin-bottom:14px"><div class="sub">Last ${k==='wr'?'week':'month'}'s focus</div><div style="margin:4px 0 8px">${esc(pk.f.focus)}</div><div class="seg">${['Hit','Partly','Missed'].map(o=>`<button class="${j.f.prevHit===o?'on':''}" onclick="setF('${j.id}','prevHit','${o}');openJ('${j.id}')">${o}</button>`).join('')}</div></div>`:''}`}
+function openJ(id){
+  autoJournal();const j=S.journal.find(x=>x.id===id);if(!j)return;const k=T[j.kind],s=status(j);
+  const fld=([key,lab,type,opts])=>type==='sel'?`<label class="f">${lab}<select onchange="setF('${j.id}','${key}',this.value)"><option value=""></option>${opts.map(o=>`<option ${j.f[key]===o?'selected':''}>${o}</option>`).join('')}</select></label>`
+    :`<label class="f">${lab}<textarea rows="2" oninput="setF('${j.id}','${key}',this.value)">${esc(j.f[key]||'')}</textarea></label>`;
+  const sels=k.fields.filter(f=>f[2]==='sel'),txt=k.fields.filter(f=>f[2]!=='sel');
+  $('#drawer').className='drawer wide';
+  $('#drawer').innerHTML=`<div class="row between" style="margin-bottom:4px"><h2>${esc(title(j))}</h2><button class="btn sm" onclick="closeDrawer()">Close</button></div>
+  <div class="row wrap" style="margin-bottom:14px"><span class="sub">${nice(j.date,{weekday:'long',day:'numeric',month:'long'})} · due ${k.due} London</span><span class="pill ${STAT[s][1]}">${STAT[s][0]}</span></div>
+  ${autoPanel(j)}
+  ${sels.length?`<div class="fg" style="margin-bottom:10px">${sels.map(fld).join('')}</div>`:''}
+  <div class="col">${txt.map(fld).join('')}</div>
+  ${j.kind==='mma'?`<div class="callout" style="margin-top:14px">I'm a WINNER, but I respect that I can lose a lot of money today. Today's #1 priority is to not lose more than my defined maximum risk. My only job is to manage risk and let profits take care of themselves. One day can't make me rich, but one day CAN make me poor. One day at a time.</div>`:''}
+  <div class="row" style="margin-top:18px">${j.done?`<button class="btn" onclick="markJ('${j.id}',false)">Reopen</button><span class="sub">Done ${j.doneAt?esc(j.doneAt):''}</span>`:`<button class="btn ok" onclick="markJ('${j.id}',true)">Mark done</button><span class="sub">Saves as you type</span>`}</div>`;
+  $('#drawer').classList.add('on');$('#dim').classList.add('on')}
+let typeT=null;
+function setF(id,k,v){const j=S.journal.find(x=>x.id===id);j.f[k]=v;save();clearTimeout(typeT);typeT=setTimeout(syncSoon,1500)}
+function markJ(id,on){const j=S.journal.find(x=>x.id===id);j.done=on;if(on){j.late=status({...j,done:false})==='missed';j.doneAt=nowL()}else{delete j.doneAt;delete j.late}commit(on?'Done':'Reopened');openJ(id)}
+
+/* ---------- trade + capital drawers ---------- */
+const SEL={result:['Win','Loss','Breakeven'],exitType:['TP','SL','Early invalidation'],session:['Asia','London','New York'],order:['Market','Limit'],type:['Intraday','Swing'],
+risk:RISK_NEW,mgmt:['2 | Managed correctly','1 | Unintentional management error','0 | Poor trade handling'],psych:['2 | Decisions followed process','1 | Emotional decision','0 | Traded emotionally throughout'],plan:['2 | Traded planned setup exactly','1 | Deviated due to market shift','0 | Traded outside of plan'],prep:['1 | Full pre-market done','0.5 | Rushed or partial prep','0 | No preparation']};
+function scCls(k,v){if(!v||!MET.some(m=>m[0]===k))return'';const i=SEL[k].indexOf(v);return['sc-g','sc-y','sc-r'][i]||''}
+function openTrade(id){
+  trades();const c=calc();
+  const t=id?S.trades.find(x=>x.id===id):{id:uid('t'),asset:S.calc.asset,entry:S.calc.entry,sl:S.calc.sl,size:c.sug?+c.sug.toPrecision(4):'',system:(S.systems.find(s=>s.status==='Active')||{}).name,order:'Limit',news:[]};
+  const sel=(k,lab)=>`<label class="f">${lab}<select data-k="${k}" class="${scCls(k,t[k])}" onchange="this.className=scCls('${k}',this.value)"><option value=""></option>${SEL[k].map(o=>`<option ${t[k]===o?'selected':''}>${o}</option>`).join('')}</select></label>`;
+  const inp=(k,lab,type='number')=>`<label class="f">${lab}<input data-k="${k}" type="${type}" step="any" ${type==='number'?'inputmode="decimal"':''} value="${esc(type==='datetime-local'&&t[k]?toLocalInput(t[k]):t[k]??'')}"></label>`;
+  $('#drawer').className='drawer';
+  $('#drawer').innerHTML=`<div class="row between" style="margin-bottom:14px"><h2>${id?esc(t.asset)+' trade':'Log trade'}</h2><button class="btn sm" onclick="closeDrawer()">Close</button></div>
+  ${id?`<div class="row wrap" style="margin-bottom:14px"><span class="pill ${t.R>0?'g':t.R<0?'r':''} num">${fmtR(t.R)}</span><span class="pill num">Bal at open ${fmt$(t._bo)}</span>${t.fees!=null?`<span class="pill num">Fees ${fmt$(t.fees)}</span>`:''}</div>`:''}
+  <div class="fg">${inp('asset','Asset','text')}<label class="f">System<select data-k="system">${S.systems.map(s=>`<option ${t.system===s.name?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
+  ${inp('open','Opened (London)','datetime-local')}${inp('close','Closed (London)','datetime-local')}${inp('entry','Entry price')}${inp('sl','SL price')}${inp('tp','TP price')}${inp('exit','Exit price')}${inp('size','Position size')}${inp('pnl','P&L ($, from Hyperliquid)')}
+  ${sel('result','Result')}${sel('exitType','Exit')}${sel('session','Session')}${sel('order','Order type')}${sel('type','Trade type')}${inp('balOpen','Balance at open (only if needed)')}</div>
+  <h3 style="margin:18px 0 8px">Scores</h3><div class="fg">${sel('risk','Risk management')}${sel('mgmt','Trade management')}${sel('psych','Psychology')}${sel('plan','Plan followed')}${sel('prep','Preparation')}</div>
+  <label class="f" style="margin-top:12px">Notes<textarea data-k="notes" rows="4">${esc(t.notes||'')}</textarea></label>
+  <div class="row" style="margin-top:18px"><button class="btn pri" onclick="saveTrade('${t.id}')">Save</button>${id?`<button class="btn" style="margin-left:auto" onclick="delTrade('${t.id}')">Delete</button>`:''}</div>`;
+  $('#drawer').classList.add('on');$('#dim').classList.add('on')}
+function toLocalInput(s){const d=asDate(s);return ld(d)+'T'+lt(d)}
+function fromLocalInput(v){ /* London wall time → UTC string */
+  const guess=new Date(v+':00Z');const off=(()=>{const p=lt(guess).split(':');let diff=(+p[0]*60+ +p[1])-(guess.getUTCHours()*60+guess.getUTCMinutes());if(diff>720)diff-=1440;if(diff<-720)diff+=1440;return diff})();
+  return new Date(guess-off*60000).toISOString().slice(0,16).replace('T',' ')+':00Z'}
+function saveTrade(id){
+  let t=S.trades.find(x=>x.id===id),isNew=!t;if(!t)t={id,news:[]};const oldPnl=t.pnl;
+  document.querySelectorAll('#drawer [data-k]').forEach(el=>{const k=el.dataset.k;let v=el.value;if(el.type==='number')v=v===''?null:+v;else if(el.type==='datetime-local')v=v?fromLocalInput(v):'';t[k]=v});
+  if(!t.close)t.close=new Date().toISOString().slice(0,16).replace('T',' ')+':00Z';
+  if(t.cumBal!=null&&t.pnl!==oldPnl)t.cumBal=null; /* Notion's balance chain only holds while P&L is untouched */
+  t.day=asDate(t.close).toLocaleDateString('en-GB',{weekday:'long',timeZone:TZ});
+  if(isNew)S.trades.push(t);closeDrawer();commit('Trade saved')}
+function delTrade(id){if(!confirm('Delete this trade?'))return;S.trades=S.trades.filter(x=>x.id!==id);closeDrawer();commit('Deleted')}
+function openCap(id){const c=id?S.capital.find(x=>x.id===id):{id:uid('c'),date:today(),type:'Deposit',amount:'',entry:'',note:''};
+  $('#drawer').className='drawer';
+  $('#drawer').innerHTML=`<div class="row between" style="margin-bottom:14px"><h2>Capital entry</h2><button class="btn sm" onclick="closeDrawer()">Close</button></div>
+  <div class="fg"><label class="f">Date<input data-k="date" type="date" value="${c.date.slice(0,10)}"></label><label class="f">Type<select data-k="type">${['Deposit','Withdrawal','Adjustment'].map(o=>`<option ${c.type===o?'selected':''}>${o}</option>`).join('')}</select></label>
+  <label class="f">Entry<input data-k="entry" type="text" value="${esc(c.entry)}"></label><label class="f">Amount ($, minus for money out)<input data-k="amount" type="number" step="any" value="${c.amount}"></label></div>
+  <label class="f" style="margin-top:10px">Note<textarea data-k="note">${esc(c.note||'')}</textarea></label>
+  <div class="row" style="margin-top:18px"><button class="btn pri" onclick="saveCap('${c.id}')">Save</button></div>`;
+  $('#drawer').classList.add('on');$('#dim').classList.add('on')}
+function saveCap(id){let c=S.capital.find(x=>x.id===id);if(!c){c={id,account:(acct().id||'')};S.capital.push(c)}
+  document.querySelectorAll('#drawer [data-k]').forEach(el=>{c[el.dataset.k]=el.type==='number'?+el.value:el.value});closeDrawer();commit('Saved')}
+function closeDrawer(){$('#drawer').classList.remove('on');$('#dim').classList.remove('on');if(page()==='journal'||page()==='dash')render()}
+
+/* ---------- backup ---------- */
+function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='trader-backup-'+today()+'.json';a.click()}
+function restore(f){if(!f)return;f.text().then(t=>{const d=JSON.parse(t);const x=d.data||d;if(!x.trades)throw 0;if(!confirm('Replace data on this device with this backup?'))return;ls.set('trader_pre_restore',JSON.stringify(S));S=x;migrate();commit('Restored')}).catch(()=>toast('That file is not a TRADER backup'))}
+
+/* ---------- sync with the private TRADER-sync repo (same as HQ) ---------- */
+const SY={owner:'baileywalsh-maker',repo:'TRADER-sync',file:'trader-sync.json',TK:'trader_sync_token',BASE:'trader_sync_base'};
+const b64e=t=>btoa(unescape(encodeURIComponent(t))),b64d=b=>decodeURIComponent(escape(atob(b.replace(/\s/g,''))));
+const api=p=>`https://api.github.com/repos/${SY.owner}/${SY.repo}/contents/${p}`;
+const hdr=x=>({Authorization:'Bearer '+ls.get(SY.TK),Accept:'application/vnd.github+json',...(x||{})});
+let syncState={busy:false,msg:'',last:''};
+async function ghGet(p){const r=await fetch(api(p)+'?t='+Date.now(),{headers:hdr(),cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw new Error('GitHub said '+r.status);const j=await r.json();
+  if(!j.content&&j.size){const raw=await fetch(api(p)+'?r='+Date.now(),{headers:hdr({Accept:'application/vnd.github.raw+json'}),cache:'no-store'});return{sha:j.sha,text:await raw.text()}}
+  return{sha:j.sha,text:b64d(j.content||'')}}
+async function ghPut(p,text,sha,msg){const r=await fetch(api(p),{method:'PUT',headers:hdr({'Content-Type':'application/json'}),body:JSON.stringify({message:msg||'app sync',content:b64e(text),sha:sha||undefined})});if(r.status===409||r.status===422)return'conflict';if(!r.ok)throw new Error('GitHub said '+r.status);return(await r.json()).content.sha}
+function merge3(b,l,r){const js=JSON.stringify,B=new Map((b||[]).map(x=>[x.id,x])),L=new Map((l||[]).map(x=>[x.id,x])),R=new Map((r||[]).map(x=>[x.id,x]));
+  const ids=[...L.keys(),...[...R.keys()].filter(k=>!L.has(k))],out=[];
+  for(const id of ids){const bx=B.get(id),lx=L.get(id),rx=R.get(id);
+    if(lx&&rx)out.push(js(lx)!==js(bx)?lx:rx);else if(lx){if(!bx||js(lx)!==js(bx))out.push(lx)}else if(!bx||js(rx)!==js(bx))out.push(rx)}
+  return out}
+const toArr=o=>Object.entries(o||{}).map(([id,v])=>({id,...v})),toObj=a=>Object.fromEntries(a.map(({id,...v})=>[id,v]));
+function mergeAll(b,l,r){const o={...r,...l};
+  ['accounts','capital','systems','trades','journal'].forEach(k=>o[k]=merge3(b&&b[k],l[k],r[k]));
+  o.check=toObj(merge3(toArr(b&&b.check),toArr(l.check),toArr(r.check)));
+  o.startedAt=[l.startedAt,r.startedAt].filter(Boolean).sort()[0]||'';o.v=Math.max(l.v||0,r.v||0);return o}
+async function syncNow(quiet){
+  if(!ls.get(SY.TK)||syncState.busy)return;syncState.busy=true;syncState.msg='Syncing…';if(!quiet)render();
+  try{
+    const chk=await fetch(`https://api.github.com/repos/${SY.owner}/${SY.repo}`,{headers:hdr(),cache:'no-store'});
+    if(chk.status===401)throw new Error('the token was not accepted. Check you copied all of it.');
+    if(chk.status===404)throw new Error("the token can't see TRADER-sync. Edit the token on GitHub: Repository access → TRADER-sync, and Contents → Read and write.");
+    if(!chk.ok)throw new Error('GitHub said '+chk.status);
+    const perm=(await chk.json()).permissions;if(perm&&!perm.push)throw new Error('the token can read TRADER-sync but not save to it. Set Contents → Read and write.');
+    for(let tries=0;tries<2;tries++){
+      const rem=await ghGet(SY.file),base=JSON.parse(ls.get(SY.BASE)||'null');let next;
+      if(rem){const R=JSON.parse(rem.text).data;if(!base){ls.set('trader_pre_sync_backup',JSON.stringify(S));next=R}else next=mergeAll(base,S,R)}else next=S;
+      next.calc=S.calc;S=next;migrate();autoJournal();save();
+      if(rem&&JSON.stringify(JSON.parse(rem.text).data)===JSON.stringify(S)){ls.set(SY.BASE,JSON.stringify(S));break}
+      const res=await ghPut(SY.file,JSON.stringify({__traderSync:1,updatedAt:new Date().toISOString(),updatedBy:'app',data:S}),rem&&rem.sha);if(res==='conflict')continue;
+      ls.set(SY.BASE,JSON.stringify(S));break}
+    syncState.msg='';syncState.last=lt(new Date());
+  }catch(e){syncState.msg='Sync failed: '+e.message;toast('Sync failed: '+e.message)}
+  syncState.busy=false;if(!$('#drawer').classList.contains('on'))render()}
+let syncT=null;const syncSoon=()=>{if(!ls.get(SY.TK))return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(true),2500)};
+function commit(msg){save();syncSoon();render();if(msg)toast(msg)}
+
+/* ---------- boot ---------- */
+function render(){autoJournal();nav();const p=page();
+  $('#main').innerHTML=p==='dash'?dash():p==='journal'?journalPage():p==='log'?logPage():p==='accounts'?accountsPage():p==='settings'?settingsPage():soon(PAGES.find(x=>x[0]===p)?.[1]||'');tick()}
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+migrate();if(autoJournal())save();render();loadNews();
+if(!S.trades.length&&!ls.get(SY.TK)&&page()!=='settings')toast('No data yet — connect sync in Settings');
+setInterval(()=>{tick();if(autoJournal()){save();syncSoon()}nav()},30000);
+syncNow(true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){syncNow(true);loadNews()}});
+setInterval(()=>syncNow(true),300000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

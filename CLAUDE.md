@@ -1,0 +1,26 @@
+# TRADER — notes for Claude
+
+Bailey's replacement for his Notion trading workspace ("My Workspace"). Single-file app on GitHub Pages.
+Pages: Dashboard, Journal, Trade Log, Accounts, Settings (Playbook, Backtesting, Scenario analysis, Reports, Goals & Belt still to come).
+Data lives in the browser (localStorage key `trader_data_v1`) and syncs with the private `TRADER-sync` repo (`trader-sync.json`).
+
+## Rules (same as HQ / Jot / COACH / Ledger)
+- **Never wipe or break saved data.** Keep the storage key. Data changes go in `migrate()` as steps that only add or fix.
+- Version lives in TWO places: `TRADER_VERSION` in index.html and `const CACHE` on line 1 of sw.js. Bump both every push.
+- Before any change: `git pull`, read recent commits (Muse may edit too). Pull again right before pushing.
+- Run `node tests/run.mjs` before every push. Commit message = the version, e.g. `trader-v2`.
+- Repo is PUBLIC: never commit data, backups, keys or exports. Data only ever goes in TRADER-sync.
+- Bailey wants a short dot-point summary of changes + a demo/visual for big changes.
+
+## How the maths works (keep exactly)
+- R = P&L ÷ balance at open × 100 (1R = 1% of the account). Balance at open = `balOpen` if set, else Notion's `cumBal − pnl` (imported trades), else the running balance (start + capital log + P&L in time order).
+- Totals on the dashboard leave out systems with status Retired (matches Notion's Total R view).
+- Risk calculator: suggested size = 95% of the 1%-risk size from the live balance; expected loss = suggested size × |entry − SL|.
+- Loss limits: −3R day, −6R week (Mon–Sun), −12R month, London dates.
+- Performance score = average of each score ÷ its max (Risk /3, Trade mgmt /2, Psychology /2, Plan /2, Prep /1).
+
+## Journal
+- Auto-created from `startedAt` with fixed ids so devices never duplicate: `mma-YYYY-MM-DD`, `eod-…`, `wa-<Monday>`, `wr-<Sunday>`, `ma-YYYY-MM`, `mr-YYYY-MM`.
+- Due times (London): MMA 13:00, EOD 23:59 (opens 16:00), Weekly Analysis Monday 13:00, Weekly Recap Sunday 23:59, Monthly Analysis 1st, Monthly Recap last day.
+- Trades/stats in each note are worked out live from the trade log, never copied in.
+- News: ForexFactory weekly feed (nfs.faireconomy.media/ff_calendar_thisweek.json), USD high impact, cached 1h.
