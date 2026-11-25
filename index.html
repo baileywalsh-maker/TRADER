@@ -10,6 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="TRADER">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -98,6 +100,19 @@ select.sc-r{background:color-mix(in srgb,var(--dn) 22%,var(--panel2));border-col
 .mini .out{padding:8px 10px}.mini .num{font-size:16px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:60;font-size:14px}
 .empty{color:var(--faint);font-size:14px;padding:6px 0}
+.md{font-size:14.5px;line-height:1.65}.md p{margin:0 0 10px}.md .mh{margin:18px 0 8px}.md hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.md blockquote{margin:8px 0;padding:6px 12px;border-left:2px solid var(--faint);color:var(--ink);background:var(--panel2);border-radius:0 8px 8px 0}
+.md .callout2{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}.md .callout2 .callout2{background:var(--panel)}
+.md .li2{position:relative;margin:3px 0}.md .bul{position:absolute;margin-left:-14px;color:var(--faint)}
+.mdimg{max-width:100%;border-radius:10px;margin:8px 0;display:block;cursor:zoom-in;background:var(--panel2);min-height:40px}
+.plink{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px;padding:0;text-align:left}.plink:hover{color:var(--seal)}
+.lk{color:#8fb6f0;text-decoration:underline;text-underline-offset:3px;word-break:break-all}
+code{font-family:"JetBrains Mono",monospace;font-size:13px;background:var(--panel2);padding:1px 5px;border-radius:5px}
+.tbl.mt td,.tbl.mt th{white-space:normal;min-width:90px;max-width:340px;vertical-align:top}
+.gtask{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}.gtask.on input.bare{color:var(--faint);text-decoration:line-through}
+input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%}input.bare:focus{outline:none;border-bottom:1px solid var(--faint)}
+.ghost{color:var(--mute);font-size:13px;padding:4px 6px;border-radius:7px}.ghost:hover{color:var(--ink);background:var(--panel2)}
+.qn{width:64px;min-height:30px;padding:3px 6px;font-size:13px;text-align:center}
 </style>
 </head>
 <body>
@@ -111,14 +126,14 @@ select.sc-r{background:color-mix(in srgb,var(--dn) 22%,var(--panel2));border-col
 <aside class="drawer" id="drawer"></aside>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v1';
+const TRADER_VERSION='trader-v2';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
 /* ---------- storage ---------- */
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 /* Empty start. Your data comes from the private TRADER-sync repo (Settings → Sync) or a backup file. */
-const EMPTY=()=>({v:1,accounts:[],capital:[],systems:[],trades:[],journal:[],check:{},calc:{asset:'BTC',entry:'',sl:'',qty:''},startedAt:''});
+const EMPTY=()=>({v:1,accounts:[],capital:[],systems:[],trades:[],journal:[],check:{},calc:{asset:'BTC',entry:'',sl:'',qty:''},startedAt:'',pageEdits:{},gc:[],belts:[]});
 let S;try{S=JSON.parse(ls.get(KEY)||'null')}catch(e){S=null}
 if(!S)S=EMPTY();
 const RISK_NEW=['3 | Risk rules followed','1.5 | Risk rules unintentionally broken','0 | Risk rules broken'];
@@ -128,6 +143,8 @@ function migrate(){
   /* v1: risk management wording → followed / unintentionally broken / broken (matched by score) */
   S.trades.forEach(t=>{if(t.risk&&!RISK_NEW.includes(t.risk)){const n=parseFloat(t.risk);t.risk=n>=3?RISK_NEW[0]:n>0?RISK_NEW[1]:RISK_NEW[2]}});
   if(!S.startedAt)S.startedAt=today();
+  /* v2: TRW belt dates from the old belt widget */
+  if(!S.belts.length)S.belts=[{id:'b-white',name:'White',from:'2024-08-26'},{id:'b-blue',name:'Blue',from:'2024-10-03'},{id:'b-purple',name:'Purple',from:'2026-02-19'}];
 }
 const save=()=>{if(!ls.set(KEY,JSON.stringify(S)))toast('Could not save on this device — storage full?')};
 
@@ -183,27 +200,10 @@ function perf(list){
 function ruleBreaks(list){return list.filter(t=>MET.some(([k])=>t[k]&&parseFloat(t[k])===0))}
 
 /* ---------- red folder news (ForexFactory weekly feed, cached 1h) ---------- */
-let NEWS={state:'idle',items:[]};
-try{const c=JSON.parse(ls.get('trader_ff')||'null');if(c){NEWS.items=c.items;NEWS.at=c.at;NEWS.state='ok'}}catch(e){}
-async function loadNews(force){
-  if(NEWS.state==='loading')return;
-  if(!force&&NEWS.at&&Date.now()-NEWS.at<3600e3&&NEWS.wk===monday(today()))return;
-  NEWS.state='loading';
-  try{const r=await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json?t='+Math.floor(Date.now()/3600e3),{cache:'no-store'});if(!r.ok)throw 0;
-    const all=await r.json();NEWS.items=all.filter(e=>e.impact==='High'&&e.country==='USD').map(e=>({t:e.title,at:e.date,f:e.forecast,p:e.previous}));
-    NEWS.at=Date.now();NEWS.wk=monday(today());NEWS.state='ok';ls.set('trader_ff',JSON.stringify({items:NEWS.items,at:NEWS.at}))}
-  catch(e){NEWS.state=NEWS.items.length?'ok':'fail'}
-  const el=$('#news');if(el)el.innerHTML=newsHTML();
-}
-function newsOn(day){return NEWS.items.filter(e=>ld(e.at)===day)}
-function newsHTML(day){
-  if(NEWS.state==='fail')return `<div class="empty">Couldn't load the calendar right now.</div><a class="btn sm" href="https://www.forexfactory.com/calendar?impact=red&currency=usd" target="_blank" rel="noopener">Open ForexFactory</a>`;
-  if(!NEWS.items.length)return `<div class="empty">${NEWS.state==='loading'?'Loading…':'No red-folder USD events this week.'}</div>`;
-  const t=today(),list=day?newsOn(day):NEWS.items;
-  if(!list.length)return `<div class="empty">No red-folder news ${day===t?'today':'that day'}.</div>`;
-  return list.map(e=>{const d=ld(e.at),u=new Date(e.at);
-    return `<div class="ev ${d<t?'past':d===t?'today':''}"><span class="num sub">${day?'':nice(d,{weekday:'short'})+' '}${u.toISOString().slice(11,16)}</span><b style="font-weight:500">${esc(e.t)}</b><span class="sub num" title="Forecast / previous">${esc(e.f||'')}${e.p?' <span class="faint">/ '+esc(e.p)+'</span>':''}</span></div>`}).join('')
-}
+/* Red-folder news: link to ForexFactory (Bailey chose the link over an auto feed, 25 Nov 2026) */
+const FF='https://www.forexfactory.com/calendar?impact=red&currency=usd';
+function loadNews(){}
+function newsHTML(day){return `<a class="btn sm" href="${FF}${day?'&day='+new Date(day+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}).replace(' ','').toLowerCase()+'.'+day.slice(0,4):''}" target="_blank" rel="noopener">📅 Red folder ${day?'news that day':'this week'} ↗</a>`}
 
 /* ---------- journal ---------- */
 const T={
@@ -212,11 +212,13 @@ const T={
  wa:{name:'Weekly Analysis',color:'#4f8fe8',open:'00:00',due:'13:00',fields:[['bias','Weekly bias','sel',['Bullish','Bearish','Range / neutral']],['recap',"Last week's recap"],['structure','Current structure'],['thesis',"This week's thesis"],['levels','Key levels'],['calendar','Economic calendar notes'],['charts','Charts']]},
  wr:{name:'Weekly Recap',color:'#46b37b',open:'12:00',due:'23:59',fields:[['emotion','Emotional state'],['wrong','What went wrong (any mistakes?)'],['well','What went well (what are you proud of?)'],['lesson','Biggest lesson'],['focus',"Next week's primary focus"]]},
  ma:{name:'Monthly Analysis',color:'#4f8fe8',open:'00:00',due:'23:59',fields:[['bias','Monthly bias','sel',['Bullish','Bearish','Range / neutral']],['recap',"Last month's recap"],['structure','HTF structure (1W / 1D)'],['thesis',"This month's thesis"],['levels','Key levels'],['charts','Charts']]},
+ tr:{name:'Trade Recap',color:'#e5534b',open:'00:00',due:'23:59',fields:[['notes','Notes']]},
+ ls:{name:'Live Session',color:'#e8913a',open:'00:00',due:'23:59',fields:[['notes','Notes']]},
  mr:{name:'Monthly Recap',color:'#46b37b',open:'12:00',due:'23:59',fields:[['emotion','Emotional state'],['wrong','What went wrong (any mistakes?)'],['well','What went well (what are you proud of?)'],['lesson','Biggest lesson'],['rating','Process rating /10','sel',['1','2','3','4','5','6','7','8','9','10']],['focus',"Next month's primary focus"]]}
 };
 /* range a..b each entry covers */
-function span(j){if(j.kind==='mma'||j.kind==='eod')return[j.date,j.date];if(j.kind==='wa')return[j.date,addD(j.date,6)];if(j.kind==='wr')return[addD(j.date,-6),j.date];const ym=j.date.slice(0,7);return[ym+'-01',lastOfMonth(ym)]}
-function title(j){const k=T[j.kind];if(j.kind==='mma'||j.kind==='eod')return k.name;const[a,b]=span(j);if(j.kind[0]==='m')return k.name+' · '+monthName(j.date.slice(0,7));return k.name+' · '+nice(a,{day:'numeric',month:'short'})+' – '+nice(b,{day:'numeric',month:'short'})}
+function span(j){if(['mma','eod','tr','ls'].includes(j.kind))return[j.date,j.date];if(j.kind==='wa')return[j.date,addD(j.date,6)];if(j.kind==='wr')return[addD(j.date,-6),j.date];const ym=j.date.slice(0,7);return[ym+'-01',lastOfMonth(ym)]}
+function title(j){const k=T[j.kind];if(['mma','eod','tr','ls'].includes(j.kind))return k.name;const[a,b]=span(j);if(j.kind[0]==='m')return k.name+' · '+monthName(j.date.slice(0,7));return k.name+' · '+nice(a,{day:'numeric',month:'short'})+' – '+nice(b,{day:'numeric',month:'short'})}
 function status(j){if(j.done)return'done';const n=nowL(),k=T[j.kind];if(n<j.date+' '+k.open)return'upcoming';if(n<=j.date+' '+k.due)return'due';return'missed'}
 const STAT={done:['Done','g'],due:['Due','s'],missed:['Missed','r'],upcoming:['Upcoming','']};
 function autoJournal(){
@@ -240,8 +242,8 @@ function checklistHTML(d){const all=CHECK.flatMap(g=>g[1]),done=all.filter(([k])
   CHECK.map(([g,items])=>`<div class="lab" style="margin-top:10px">${g}</div>`+items.map(([k,n,a])=>`<div class="chk ${checkVal(d,k)?'on':''}" onclick="toggleCheck('${d}','${k}')"><span class="box ${checkVal(d,k)?'on':''}"></span><span>${n}</span>${a?'<span class="pill" style="margin-left:auto">opens note</span>':''}</div>`).join('')).join('')}
 
 /* ---------- nav ---------- */
-const PAGES=[['dash','Dashboard'],['journal','Journal'],['log','Trade Log'],['accounts','Accounts'],['playbook','Playbook'],['backtest','Backtesting'],['sa','Scenario analysis'],['reports','Reports'],['goals','Goals & Belt'],['settings','Settings']];
-const READY=['dash','journal','log','accounts','settings'];
+const PAGES=[['dash','Dashboard'],['journal','Journal'],['log','Trade Log'],['accounts','Accounts'],['playbook','Playbook'],['backtest','Backtesting'],['sa','Scenario analysis'],['reports','Reports'],['library','Library'],['goals','Goals & Belt'],['settings','Settings']];
+const READY=PAGES.map(p=>p[0]);
 const page=()=>location.hash.slice(1)||'dash';
 function nav(){const dc=dueCount();$('#nav').innerHTML=PAGES.map(([id,n])=>`<a href="#${id}" class="${page()===id?'on':''} ${READY.includes(id)?'':'soon'}">${n}${id==='journal'&&dc?`<span class="badge">${dc}</span>`:''}</a>`).join('')}
 function tick(){$('#clock').textContent=new Date().toISOString().slice(11,16)+' UTC';const s=$('#sess');if(s)s.innerHTML=sessions()}
@@ -290,8 +292,8 @@ function calcOut(r){return `<div class="fg"><div class="out"><div class="lab">Su
 <div class="out"><div class="lab">Expected loss</div><div class="num dn">${fmt$(-r.exp)}</div><div class="sub">${r.dir} · 1% = ${fmt$(r.risk)}</div></div></div>
 ${r.act!=null?`<div class="out" style="margin-top:10px"><div class="row between"><span class="lab">Actual risk</span><span class="num ${r.act>r.risk?'dn':''}">${fmt$(r.act)} · ${(r.act/r.bal*100).toFixed(2)}R</span></div></div>`:''}`}
 function upCalc(){const o=$('#calcout');if(o)o.innerHTML=calcOut(calc())}
-function wlPie(st){return `<div class="row" style="gap:14px;margin-top:6px"><div style="position:relative">${donut([{v:st.w,c:'#46b37b'},{v:st.be,c:'#8d939c'},{v:st.l,c:'#e5534b'}],76,11)}<div class="num" style="position:absolute;inset:0;display:grid;place-items:center;font-size:14px">${st.wr.toFixed(0)}%</div></div>
-<div class="col" style="gap:3px;font-size:13px"><span><span class="up">●</span> Win <b class="num">${st.w}</b> <span class="faint">${st.n?(st.w/st.n*100).toFixed(0):0}%</span></span><span><span class="sub">●</span> BE <b class="num">${st.be}</b> <span class="faint">${st.n?(st.be/st.n*100).toFixed(0):0}%</span></span><span><span class="dn">●</span> Loss <b class="num">${st.l}</b> <span class="faint">${st.n?(st.l/st.n*100).toFixed(0):0}%</span></span></div></div>`}
+function wlPie(st){return `<div class="row" style="gap:14px;margin-top:6px"><div style="position:relative">${donut([{v:st.w,c:'#46b37b'},{v:st.be,c:'#8d939c'},{v:st.l,c:'#e5534b'}],76,11)}<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.05"><span><b class="num" style="font-size:14px">${st.wr.toFixed(0)}%</b><br><span class="faint" style="font-size:9px">with BE</span></span></div></div>
+<div class="col" style="gap:3px;font-size:13px"><span class="sub" style="font-size:12px">Without BE <b class="num" style="color:var(--ink);font-size:15px">${st.w+st.l?(st.w/(st.w+st.l)*100).toFixed(1):0}%</b></span><span><span class="up">●</span> Win <b class="num">${st.w}</b> <span class="faint">${st.n?(st.w/st.n*100).toFixed(0):0}%</span></span><span><span class="sub">●</span> BE <b class="num">${st.be}</b> <span class="faint">${st.n?(st.be/st.n*100).toFixed(0):0}%</span></span><span><span class="dn">●</span> Loss <b class="num">${st.l}</b> <span class="faint">${st.n?(st.l/st.n*100).toFixed(0):0}%</span></span></div></div>`}
 function statStrip(list){const st=stats(list),pf=perf(list);
   return `<div class="mini"><div class="out"><div class="lab">Trades</div><div class="num">${st.n}</div></div><div class="out"><div class="lab">Total R</div><div class="num ${cls(st.tot)}">${fmtR(st.tot)}</div></div><div class="out"><div class="lab">P&L</div><div class="num ${cls(st.pnl)}">${fmt$(st.pnl)}</div></div><div class="out"><div class="lab">Win / BE / Loss</div><div class="num">${st.w}/${st.be}/${st.l}</div></div><div class="out"><div class="lab">EV</div><div class="num ${cls(st.ev)}">${fmtR(st.ev)}</div></div><div class="out"><div class="lab">Process</div><div class="num">${pf.all==null?'—':Math.round(pf.all)}</div></div></div>`}
 
@@ -313,7 +315,7 @@ function dash(){
    <div class="card c8"><header><h2>Equity</h2><span class="sub"><span style="color:#4f8fe8">●</span> deposits & adjustments</span></header>${equity(all)}</div>
    <div class="card c4"><header><h2>Risk calculator</h2><span class="sub">live balance</span></header>${calcHTML()}</div>
    <div class="card c4"><header><h2>Market sessions</h2><span class="sub">UTC</span></header><div id="sess">${sessions()}</div>
-     <h2 style="margin:20px 0 8px">Red folder this week</h2><div class="sub" style="margin:-6px 0 6px">USD high impact · times UTC</div><div id="news">${newsHTML()}</div></div>
+     <div style="margin-top:16px">${newsHTML()}</div></div>
    <div class="card c4"><header><h2>Today</h2><a class="sub" href="#journal">Journal →</a></header>
      ${todayJ.map(j=>jrow(j)).join('')||'<div class="empty">Nothing due.</div>'}
      <div style="margin-top:10px">${checklistHTML(t)}</div></div>
@@ -383,14 +385,14 @@ function autoPanel(j){
     ${wa&&wa.f.levels?`<div><span class="sub">This week's key levels:</span> ${esc(wa.f.levels)}</div>`:''}
     ${wa&&wa.f.thesis?`<div><span class="sub">Weekly thesis:</span> ${esc(wa.f.thesis)}</div>`:''}
     <div><span class="sub">Risk room today:</span> <b class="num">${Math.min(room,wRoom).toFixed(2)}R</b> <span class="faint">(${fmt$(balanceNow()*Math.min(room,wRoom)/100)} · day ${room.toFixed(2)}R / week ${wRoom.toFixed(2)}R)</span></div>
-    <div><div class="sub">Red-folder news today:</div>${newsHTML(j.date)}</div></div></div>`}
+    <div>${newsHTML(j.date)}</div></div></div>`}
   if(k==='eod'){const m=S.journal.find(x=>x.id==='mma-'+j.date),st=stats(tr),dR=st.tot;
     return `<div class="auto"><span class="lab">Filled in for you</span>
     ${m&&(m.f.thesis||m.f.bias)?`<div style="font-size:14px;margin-bottom:8px"><span class="sub">This morning's thesis${m.f.bias?' ('+esc(m.f.bias)+')':''}:</span> ${esc(m.f.thesis||'—')}</div>`:'<div class="sub" style="margin-bottom:8px">No MMA thesis written this morning.</div>'}
     <div class="row wrap" style="gap:8px"><span class="pill ${dR<0?'r':dR>0?'g':''} num">Day ${fmtR(dR)}</span><span class="pill num">${st.n} trades</span>${dR<=-3?'<span class="pill r">Daily limit hit</span>':''}${ruleBreaks(tr).length?`<span class="pill r">${ruleBreaks(tr).length} rule break${ruleBreaks(tr).length>1?'s':''}</span>`:''}</div>${tbl}</div>`}
   if(k==='wa'||k==='ma'){const pa=k==='wa'?addD(a,-7):addD(a,-1).slice(0,7)+'-01',pb=addD(a,-1),pt=inRange(all,pa,pb);
     return `<div class="auto"><span class="lab">Last ${k==='wa'?'week':'month'} in numbers</span>${statStrip(pt)}
-    ${k==='wa'&&monday(today())===a?`<div class="sub" style="margin-top:12px">Red-folder news this week (UTC)</div>${newsHTML()}`:''}</div>`}
+    ${k==='wa'?`<div style="margin-top:12px">${newsHTML()}</div>`:''}</div>`}
   /* recaps */
   const pk=prev(k,j.date),st=stats(tr),days={};tr.forEach(t=>days[t._d]=(days[t._d]||0)+t.R);
   const worst=Object.entries(days).sort((x,y)=>x[1]-y[1])[0],lim=k==='wr'?6:12;
@@ -414,11 +416,12 @@ function openJ(id){
   $('#drawer').innerHTML=`<div class="row between" style="margin-bottom:4px"><h2>${esc(title(j))}</h2><button class="btn sm" onclick="closeDrawer()">Close</button></div>
   <div class="row wrap" style="margin-bottom:14px"><span class="sub">${nice(j.date,{weekday:'long',day:'numeric',month:'long'})} · due ${k.due} London</span><span class="pill ${STAT[s][1]}">${STAT[s][0]}</span></div>
   ${autoPanel(j)}
+  ${j.page?`<div class="card" style="margin-bottom:14px"><header><h2>From Notion</h2><button class="btn sm" onclick="openPage('${j.page}')">Open / edit</button></header><div class="md">${pageOf(j.page)?mdHTML(pageOf(j.page).md):'<div class="empty">Loads once sync is connected.</div>'}</div></div><div class="lab" style="margin-bottom:8px">Add more</div>`:''}
   ${sels.length?`<div class="fg" style="margin-bottom:10px">${sels.map(fld).join('')}</div>`:''}
   <div class="col">${txt.map(fld).join('')}</div>
   ${j.kind==='mma'?`<div class="callout" style="margin-top:14px">I'm a WINNER, but I respect that I can lose a lot of money today. Today's #1 priority is to not lose more than my defined maximum risk. My only job is to manage risk and let profits take care of themselves. One day can't make me rich, but one day CAN make me poor. One day at a time.</div>`:''}
   <div class="row" style="margin-top:18px">${j.done?`<button class="btn" onclick="markJ('${j.id}',false)">Reopen</button><span class="sub">Done ${j.doneAt?esc(j.doneAt):''}</span>`:`<button class="btn ok" onclick="markJ('${j.id}',true)">Mark done</button><span class="sub">Saves as you type</span>`}</div>`;
-  $('#drawer').classList.add('on');$('#dim').classList.add('on')}
+  $('#drawer').classList.add('on');$('#dim').classList.add('on');hydrateImgs($('#drawer'))}
 let typeT=null;
 function setF(id,k,v){const j=S.journal.find(x=>x.id===id);j.f[k]=v;save();clearTimeout(typeT);typeT=setTimeout(syncSoon,1500)}
 function markJ(id,on){const j=S.journal.find(x=>x.id===id);j.done=on;if(on){j.late=status({...j,done:false})==='missed';j.doneAt=nowL()}else{delete j.doneAt;delete j.late}commit(on?'Done':'Reopened');openJ(id)}
@@ -440,8 +443,9 @@ function openTrade(id){
   ${sel('result','Result')}${sel('exitType','Exit')}${sel('session','Session')}${sel('order','Order type')}${sel('type','Trade type')}${inp('balOpen','Balance at open (only if needed)')}</div>
   <h3 style="margin:18px 0 8px">Scores</h3><div class="fg">${sel('risk','Risk management')}${sel('mgmt','Trade management')}${sel('psych','Psychology')}${sel('plan','Plan followed')}${sel('prep','Preparation')}</div>
   <label class="f" style="margin-top:12px">Notes<textarea data-k="notes" rows="4">${esc(t.notes||'')}</textarea></label>
+  ${pageOf(t.id)&&pageOf(t.id).md?`<div class="card" style="margin-top:12px"><header><h2>Trade notes from Notion</h2><button class="btn sm" onclick="openPage('${t.id}')">Open / edit</button></header><div class="md">${mdHTML(pageOf(t.id).md)}</div></div>`:''}
   <div class="row" style="margin-top:18px"><button class="btn pri" onclick="saveTrade('${t.id}')">Save</button>${id?`<button class="btn" style="margin-left:auto" onclick="delTrade('${t.id}')">Delete</button>`:''}</div>`;
-  $('#drawer').classList.add('on');$('#dim').classList.add('on')}
+  $('#drawer').classList.add('on');$('#dim').classList.add('on');hydrateImgs($('#drawer'))}
 function toLocalInput(s){const d=asDate(s);return ld(d)+'T'+lt(d)}
 function fromLocalInput(v){ /* London wall time → UTC string */
   const guess=new Date(v+':00Z');const off=(()=>{const p=lt(guess).split(':');let diff=(+p[0]*60+ +p[1])-(guess.getUTCHours()*60+guess.getUTCMinutes());if(diff>720)diff-=1440;if(diff<-720)diff+=1440;return diff})();
@@ -464,7 +468,147 @@ function openCap(id){const c=id?S.capital.find(x=>x.id===id):{id:uid('c'),date:t
   $('#drawer').classList.add('on');$('#dim').classList.add('on')}
 function saveCap(id){let c=S.capital.find(x=>x.id===id);if(!c){c={id,account:(acct().id||'')};S.capital.push(c)}
   document.querySelectorAll('#drawer [data-k]').forEach(el=>{c[el.dataset.k]=el.type==='number'?+el.value:el.value});closeDrawer();commit('Saved')}
-function closeDrawer(){$('#drawer').classList.remove('on');$('#dim').classList.remove('on');if(page()==='journal'||page()==='dash')render()}
+function closeDrawer(){$('#drawer').classList.remove('on');$('#dim').classList.remove('on');STACK=[];EDIT=null;if(['journal','dash','goals'].includes(page()))render()}
+
+/* ---------- Notion pages (from TRADER-sync: trader-pages.json + img/) ---------- */
+const ROOTS={playbook:'7bd6605257458256955801fb6e39aa35',backtest:'35e66052574581c3ac82c46e2b0b774e',sa:'3946605257458080ac03f0ddf5b9f360'};
+const LIB=[['Learning Center','8ed6605257458220b9fa0159b10bdf71'],['Business Plan','355660525745826a81a801aee8de1e97'],['Checklists','93166052574583f7af9e81d3134538f6']];
+let NP=null;ls.del('trader_pages');
+async function syncPages(){const f='trader-pages.json',r=await fetch(api(f),{headers:hdr(),cache:'no-store'});if(!r.ok)return;const j=await r.json();
+  if(j.sha===ls.get('trader_pages_sha')&&NP)return;
+  const raw=await fetch(api(f)+'?r='+Date.now(),{headers:hdr({Accept:'application/vnd.github.raw+json'}),cache:'no-store'});if(!raw.ok)return;
+  const t=await raw.text();NP=JSON.parse(t);try{const c=await caches.open('trader-pages');await c.put('./pages.json',new Response(t));ls.set('trader_pages_sha',j.sha)}catch(e){}}
+/* pages are ~5MB, too big for localStorage, so they live in the browser's cache store */
+(async()=>{try{if(NP)return;const c=await caches.open('trader-pages'),r=await c.match('./pages.json');if(r&&!NP){NP=await r.json();if(!$('#drawer').classList.contains('on'))render()}}catch(e){}})();
+const IMG={};
+async function loadImg(n,el){try{if(!IMG[n]){const r=await fetch(api('img/'+n),{headers:hdr({Accept:'application/vnd.github.raw+json'})});if(!r.ok)throw 0;IMG[n]=URL.createObjectURL(await r.blob())}el.src=IMG[n]}catch(e){el.alt='Image needs sync'}}
+function hydrateImgs(root){(root||document).querySelectorAll('img[data-img]').forEach(el=>{if(!el.src)loadImg(el.dataset.img,el)})}
+function inline(t){if(/^-?\d+\.\d{4,}$/.test(String(t).trim()))t=String(+(+t).toFixed(2));t=esc(t);
+  t=t.replace(/!\[([^\]]*)\]\(#i:([\w.-]+)\)/g,(m,a,n)=>`<img data-img="${n}" alt="${a}" class="mdimg" onclick="window.open(this.src)">`);
+  t=t.replace(/\[([^\]]+)\]\(#p:([0-9a-f]{32})\)/g,(m,a,id)=>`<button class="plink" onclick="openPage('${id}')">${a}</button>`);
+  t=t.replace(/\[([^\]]+)\]\(#t:([0-9a-f]{32})\)/g,(m,a,id)=>`<button class="plink" onclick="openTable('${id}')">${a==='Untitled'?((NP&&NP.tables[id]&&NP.tables[id].title!=='Untitled')?NP.tables[id].title:'Table'):a} ▦</button>`);
+  t=t.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,(m,a,u)=>`<a class="lk" href="${u}" target="_blank" rel="noopener">${a}</a>`);
+  t=t.replace(/(^|[\s(])(https?:\/\/[^\s<]+)/g,(m,s,u)=>`${s}<a class="lk" href="${u}" target="_blank" rel="noopener">${u.length>48?u.slice(0,46)+'…':u}</a>`);
+  t=t.replace(/\*\*\*([^*]+)\*\*\*/g,'<b><i>$1</i></b>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*{4}/g,'').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<i>$2</i>').replace(/`([^`]+)`/g,'<code>$1</code>');
+  return t}
+function mdHTML(src){
+  src=(src||'').replace(/<img [^>]*>/g,'').replace(/<\/?u>/g,'').replace(/<br\s*\/?>/g,'\n').replace(/<\/?(span|div|p)[^>]*>/g,'');
+  const L=src.split('\n'),o=[];let i=0;
+  while(i<L.length){let l=L[i];
+    if(/^\s*$/.test(l)){i++;continue}
+    if(/^<\/?aside>/.test(l.trim())){o.push(l.trim()==='<aside>'?'<div class="callout2">':'</div>');i++;continue}
+    if(/^---+$/.test(l.trim())){o.push('<hr>');i++;continue}
+    if(/^>/.test(l)){const q=[];while(i<L.length&&/^>/.test(L[i]))q.push(L[i++].replace(/^>\s?/,''));const tx=q.filter(x=>x.trim());if(tx.length)o.push(`<blockquote>${tx.map(inline).join('<br>')}</blockquote>`);continue}
+    let h=l.match(/^(#{1,4})\s+(.*)/);if(h){const n=Math.min(4,h[1].length+1);o.push(`<h${n} class="mh">${inline(h[2])}</h${n}>`);i++;continue}
+    if(/^\|/.test(l)){const rows=[];while(i<L.length&&/^\|/.test(L[i])){if(!/^\|[\s:|-]+\|$/.test(L[i]))rows.push(L[i].split('|').slice(1,-1).map(c=>inline(c.trim())));i++}
+      o.push(`<div class="scroll"><table class="tbl mt">${rows.map((r,j)=>`<tr>${r.map(c=>j?`<td>${c}</td>`:`<th>${c}</th>`).join('')}</tr>`).join('')}</table></div>`);continue}
+    if(/^\s*([-*]|\d+\.)\s/.test(l)){const items=[];while(i<L.length&&(/^\s*([-*]|\d+\.)\s/.test(L[i])||(/^\s{2,}\S/.test(L[i])&&items.length))){const m=L[i].match(/^(\s*)([-*]|\d+\.)\s+(.*)/);
+        if(m)items.push({d:Math.floor(m[1].length/4),n:/\d/.test(m[2]),t:m[3]});else items[items.length-1].t+=' '+L[i].trim();i++}
+      o.push(items.map(it=>`<div class="li2" style="padding-left:${it.d*18+18}px"><span class="bul">${it.n?'›':'•'}</span>${inline(it.t.replace(/^\[ \]\s*/,'☐ ').replace(/^\[x\]\s*/i,'☑ '))}</div>`).join(''));continue}
+    const para=[];while(i<L.length&&!/^\s*$/.test(L[i])&&!/^(#{1,4}\s|\||>|\s*([-*]|\d+\.)\s|---+$|<\/?aside>)/.test(L[i]))para.push(L[i++]);
+    if(para.length)o.push(`<p>${para.map(inline).join('<br>')}</p>`);else i++}
+  return o.join('')}
+function pageOf(id){const p=NP&&NP.pages[id],e=S.pageEdits[id];if(!p&&!e)return null;return{...(p||{title:'',props:[],md:''}),...(e||{})}}
+let STACK=[],EDIT=null;
+function showDrawer(html,wide){$('#drawer').className='drawer'+(wide?' wide':'');$('#drawer').innerHTML=html;$('#drawer').classList.add('on');$('#dim').classList.add('on');hydrateImgs($('#drawer'));$('#drawer').scrollTop=0}
+const backBar=()=>`<div class="row between" style="margin-bottom:10px">${STACK.length>1?'<button class="btn sm" onclick="goBack()">‹ Back</button>':'<span></span>'}<button class="btn sm" onclick="closeDrawer()">Close</button></div>`;
+function goBack(){STACK.pop();const t=STACK.pop();if(!t)return closeDrawer();t.k==='p'?openPage(t.id):openTable(t.id)}
+function openPage(id,keep){if(!keep&&!$('#drawer').classList.contains('on'))STACK=[];STACK.push({k:'p',id});const p=pageOf(id);
+  if(!p)return showDrawer(backBar()+`<div class="empty">${NP?'This page wasn\'t in the Notion export.':'Pages load once sync is connected (Settings → Sync).'}</div>`,1);
+  showDrawer(backBar()+(EDIT===id?`<input type="text" id="pgT" value="${esc(p.title)}" style="font:700 22px 'Inter Tight',sans-serif;margin-bottom:8px"><textarea id="pgM" style="min-height:60vh;font-size:14px;font-family:'JetBrains Mono',monospace">${esc(p.md)}</textarea><div class="sub" style="margin:6px 0">Links to other pages look like [Name](#p:…) — leave those as they are.</div><button class="btn pri" onclick="savePage('${id}')">Done editing</button>`
+   :`<div class="row between"><h1 style="font-size:26px">${esc(p.title)}</h1><button class="btn sm" onclick="EDIT='${id}';STACK.pop();openPage('${id}',1)">Edit</button></div>${(p.props||[]).length?`<div class="row wrap" style="gap:6px;margin:10px 0">${p.props.filter(([k])=>!/^(Is |Helper|Current Balance)/.test(k)).map(([k,v])=>`<span class="pill">${esc(k)}: ${esc(v)}</span>`).join('')}</div>`:''}<div class="md">${mdHTML(p.md)||'<div class="empty">Empty page.</div>'}</div>`),1)}
+function savePage(id){S.pageEdits[id]={title:$('#pgT').value,md:$('#pgM').value,at:new Date().toISOString()};EDIT=null;save();syncSoon();STACK.pop();openPage(id,1);toast('Saved')}
+function openTable(id){if(!$('#drawer').classList.contains('on'))STACK=[];STACK.push({k:'t',id});const t=NP&&NP.tables[id];
+  showDrawer(backBar()+(t?`<h1 style="font-size:24px;margin-bottom:10px">${esc(t.title==='Untitled'?'Table':t.title)} <span class="sub">${t.rows.length} rows</span></h1>
+   <div class="scroll" style="max-height:78vh"><table class="tbl mt"><tr>${t.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${t.rows.map((r,i)=>`<tr>${r.map((c,j)=>`<td>${j===0&&t.links[i]?`<button class="plink" onclick="openPage('${t.links[i]}',1)">${esc(c||'Untitled')}</button>`:inline(c)}</td>`).join('')}</tr>`).join('')}</table></div>`
+   :'<div class="empty">Tables load once sync is connected.</div>'),1)}
+function tableInline(id){const t=NP&&NP.tables[id];if(!t)return '';
+  return `<div class="card" style="margin-top:14px"><header><h2>${esc(t.title==='Untitled'?'Table':t.title)}</h2><button class="btn sm" onclick="openTable('${id}')">Full table</button></header><div class="scroll"><table class="tbl mt"><tr>${t.cols.slice(0,6).map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${t.rows.map((r,i)=>`<tr>${r.slice(0,6).map((c,j)=>`<td>${j===0&&t.links[i]?`<button class="plink" onclick="openPage('${t.links[i]}')"><b>${esc(c||'Untitled')}</b></button>`:inline(c)}</td>`).join('')}</tr>`).join('')}</table></div></div>`}
+function rootPage(id,title){const p=pageOf(id),tids=p?[...new Set([...p.md.matchAll(/\(#t:([0-9a-f]{32})\)/g)].map(m=>m[1]))]:[];
+  return `<div class="hero"><h1>${title}</h1>${p?`<button class="btn sm" onclick="openPage('${id}')">Edit page</button>`:''}</div>${tids.map(tableInline).join('')}<div class="card md" style="margin-top:14px">${p?mdHTML(p.md):`<div class="empty">${ls.get(SY.TK)?'Loading your Notion pages…':'Connect sync in Settings to load this page.'}</div>`}</div>`}
+function libraryPage(){return `<div class="hero"><h1>Library</h1></div><div class="grid">${LIB.map(([n,id])=>`<div class="card c4"><header><h2>${n}</h2><button class="btn sm" onclick="openPage('${id}')">Open</button></header><div class="sub">${pageOf(id)?esc((pageOf(id).md.replace(/[#*>\[\]()|<\/a-z>-]+/g,' ').replace(/\s+/g,' ').trim()).slice(0,140))+'…':'Loads with sync'}</div></div>`).join('')}</div>`}
+
+/* ---------- Reports (worked out live, replaces Notion report views) ---------- */
+let RF='all';
+function reportsPage(){
+  let all=trades().filter(t=>!retired(t.system));const t=today();
+  if(RF==='y')all=all.filter(x=>x._d.slice(0,4)===t.slice(0,4));if(RF==='m')all=inRange(all,t.slice(0,7)+'-01',t);if(RF==='3m')all=inRange(all,addD(t,-91),t);
+  const grp=(f,order)=>{const m={};all.forEach(x=>{const k=f(x)||'—';(m[k]??=[]).push(x)});return(order||Object.keys(m).sort()).filter(k=>m[k]).map(k=>[k,stats(m[k])])};
+  const tblR=(title,rows)=>`<div class="card c6"><header><h2>${title}</h2></header><table class="tbl"><tr><th></th><th class="r">Trades</th><th class="r">Win %</th><th class="r">No-BE win %</th><th class="r">EV</th><th class="r">Total R</th></tr>${rows.map(([k,s])=>`<tr><td>${esc(k)}</td><td class="r num">${s.n}</td><td class="r num">${s.wr.toFixed(0)}%</td><td class="r num">${s.w+s.l?(s.w/(s.w+s.l)*100).toFixed(0):0}%</td><td class="r num ${cls(s.ev)}">${fmtR(s.ev)}</td><td class="r num ${cls(s.tot)}">${fmtR(s.tot)}</td></tr>`).join('')}</table></div>`;
+  const st=stats(all),pf=perf(all);
+  return `<div class="hero"><div><div class="sub">Retired systems left out</div><h1>Reports</h1></div><div class="seg">${[['all','All'],['y','Year'],['3m','3 months'],['m','Month']].map(([k,n])=>`<button class="${RF===k?'on':''}" onclick="RF='${k}';render()">${n}</button>`).join('')}</div></div>
+  <div class="card" style="margin-bottom:14px">${statStrip(all)}</div><div class="grid">
+  ${tblR('By system',grp(x=>x.system))}${tblR('By direction',grp(x=>x.sl>x.entry?'Short':'Long'))}
+  ${tblR('By day of week',grp(x=>x.day,['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']))}${tblR('By month',grp(x=>x._d.slice(0,7)).reverse().map(([k,s])=>[monthName(k),s]))}
+  ${tblR('By session',grp(x=>x.session))}${tblR('By asset',grp(x=>x.asset))}
+  <div class="card c6"><header><h2>Performance score</h2><span class="num">${pf.all==null?'—':Math.round(pf.all)}/100</span></header>${pf.parts.map((p,i)=>`<div style="margin:8px 0"><div class="row between" style="font-size:13px"><span>${p.name}</span><span class="num">${p.val==null?'—':Math.round(p.val)}</span></div><div class="gbar"><i style="left:0;width:${p.val||0}%;background:${MCOL[i]}"></i></div></div>`).join('')}</div>
+  ${tblR('By exit',grp(x=>x.exitType))}</div>`}
+
+/* ---------- Goal Crushers (rebuilt from the GitHub widget, same scoring) + TRW belt ---------- */
+const TIERS=[{key:'focus',label:'Focus',share:.55,c:'#c8912a'},{key:'progress',label:'Progress',share:.30,c:'#3da882'},{key:'maintain',label:'Maintenance',share:.15,c:'#3a7fc1'}];
+const RT=[{label:'7+',pct:70,c:'#3DA882'},{label:'8+',pct:80,c:'#3A7FC1'},{label:'9+',pct:90,c:'#C8912A'},{label:'10',pct:100,c:'#C0442A'}];
+const RQ=[['focus','How did the Focus tasks go?'],['progress','How did the Progress tasks go?'],['maintain','How did the Maintenance tasks go?'],['well','What went well?'],['improve','What needs improving next week?']];
+function gcPoints(w){let total=0;const bd={};const act=TIERS.filter(t=>(w.tasks[t.key]||[]).length),as=act.reduce((s,t)=>s+t.share,0)||1;
+  TIERS.forEach(t=>{const ts=w.tasks[t.key]||[],tt=ts.length?t.share/as*10:0,per=ts.length?tt/ts.length:0;let e=0;ts.forEach(x=>{e+=(x.type==='done'?((+x.done||0)>=1?1:0):Math.min((+x.done||0)/(+x.target||1),1))*per});bd[t.key]={earned:e,total:tt,per};total+=e});
+  return{total:Math.min(total,10),bd}}
+function gcWeeks(){return[...S.gc].sort((a,b)=>(b.weekNumber-a.weekNumber)||String(b.weekStart).localeCompare(a.weekStart))}
+function gcCur(){return gcWeeks().find(w=>!w.archived)}
+function gcImport(st,src){if(!st||!st.current)return 0;const have=new Set(S.gc.map(w=>w.id));let n=0;
+  const add=(w,arch)=>{if(!w)return;const id='gw'+w.weekNumber+'-'+(w.weekStart||'');if(have.has(id))return;S.gc.push({...w,id,archived:arch,tasks:{focus:[],progress:[],maintain:[],...(w.tasks||{})},rewards:w.rewards||{},review:w.review||{}});have.add(id);n++};
+  add(st.current,false);add(st.previous,true);(st.history||[]).forEach(w=>add(w,true));
+  const cur=S.gc.filter(w=>!w.archived).sort((a,b)=>b.weekNumber-a.weekNumber);cur.slice(1).forEach(w=>w.archived=true);
+  if(n){S.gcImported=src;commit(`Imported ${n} Goal Crushers weeks`)}else toast('Nothing new to import');return n}
+function gcTryLocal(){try{const r=localStorage.getItem('gc_v3');if(r)return gcImport(JSON.parse(r),'this browser')}catch(e){}toast('No Goal Crushers data saved in this browser — use the file from the widget\'s Backup button');return 0}
+function gcPaste(){const t=prompt('Paste the Goal Crushers backup text');if(!t)return;try{const d=JSON.parse(t);gcImport(d.gc_v3||d,'paste')}catch(e){toast('That text is not a Goal Crushers backup')}}
+function gcFile(f){if(!f)return;f.text().then(t=>{const d=JSON.parse(t);gcImport(d.gc_v3||d,'file')}).catch(()=>toast('That file is not a Goal Crushers backup'))}
+let GT='current',GOPEN=null;
+function gcTask(w,t,tier,editable){const isD=t.type==='done'&&(+t.done||0)>=1,bd=gcPoints(w).bd[tier.key];
+  return `<div class="gtask ${isD?'on':''}"><div class="row" style="gap:8px">${t.type==='done'?`<span class="box ${isD?'on':''}" ${editable?`onclick="gcSet('${w.id}','${tier.key}','${t.id}','done',${isD?0:1})"`:''} style="cursor:pointer"></span>`:''}
+   <input class="bare" value="${esc(t.name||'')}" placeholder="Describe task specifically…" ${editable?`oninput="gcSet('${w.id}','${tier.key}','${t.id}','name',this.value,1)"`:'readonly'}>
+   <span class="num sub" style="font-size:11px">${((t.type==='done'?(isD?1:0):Math.min((+t.done||0)/(+t.target||1),1))*bd.per).toFixed(2)}pt</span>
+   ${editable?`<button class="ghost" title="Switch type" onclick="gcType('${w.id}','${tier.key}','${t.id}')">${t.type==='done'?'#':'✓'}</button><button class="ghost" title="Delete" onclick="gcDel('${w.id}','${tier.key}','${t.id}')">✕</button>`:''}</div>
+   ${t.type==='qty'?`<div class="row" style="gap:8px;margin-top:6px"><div class="gbar" style="flex:1"><i style="left:0;width:${Math.min((+t.done||0)/(+t.target||1),1)*100}%;background:${tier.c}"></i></div><input type="number" class="qn" value="${t.done||0}" ${editable?`onchange="gcSet('${w.id}','${tier.key}','${t.id}','done',Math.max(0,+this.value||0))"`:'readonly'}><span class="sub">/</span><input type="number" class="qn" value="${t.target||1}" ${editable?`onchange="gcSet('${w.id}','${tier.key}','${t.id}','target',Math.max(1,+this.value||1))"`:'readonly'}></div>`:''}</div>`}
+function gcWeekHTML(w,editable){if(!w)return '<div class="empty">No week here yet.</div>';const{total,bd}=gcPoints(w),pct=total*10,bc=pct>=70?'#3DA882':pct>=50?'#C8912A':'#C0442A';
+  const msg=total>=10?'Perfect week. Claim your top reward.':total>=9?'Outstanding — 9+ reward unlocked.':total>=8?'8+ reward unlocked. Push for 9.':total>=7?'Reward unlocked. Push for 8.':(7-total).toFixed(1)+'pt to unlock your first reward.';
+  const reviewed=RQ.some(([k])=>(w.review||{})[k]&&w.review[k].trim());
+  return `<div class="grid"><div class="col c8" style="gap:14px">
+   <div class="card"><div class="lab">${editable?"This week's focus":'Focus'}</div><input class="bare" style="font-size:17px;margin-top:4px" value="${esc(w.focus||'')}" placeholder="What are you zeroing in on this week?" ${editable?`oninput="gcW('${w.id}','focus',this.value)"`:'readonly'}></div>
+   ${TIERS.map(t=>`<div class="card" style="border-top:2px solid ${t.c}"><header><h2>${t.label}</h2><span class="sub num">${bd[t.key].total.toFixed(1)}pt${(w.tasks[t.key]||[]).length?' · '+bd[t.key].per.toFixed(1)+' each':''}</span></header>
+     ${(w.tasks[t.key]||[]).map(x=>gcTask(w,x,t,editable)).join('')||'<div class="empty">No tasks.</div>'}
+     ${editable?`<button class="ghost" style="margin-top:6px" onclick="gcAdd('${w.id}','${t.key}')">+ Add ${t.label.toLowerCase()} task</button>`:''}</div>`).join('')}</div>
+   <div class="col c4" style="gap:14px"><div class="card"><div class="lab">Score</div><div class="row between"><div class="big">${total.toFixed(1)}<span class="sub" style="font-size:16px"> / 10</span></div><span class="num" style="color:${bc}">${pct.toFixed(0)}%</span></div><div class="gbar" style="margin:10px 0"><i style="left:0;width:${pct}%;background:${bc}"></i></div><div class="sub">${msg}</div></div>
+   <div class="card"><div class="lab" style="margin-bottom:8px">Rewards</div>${RT.map(r=>`<div class="row" style="gap:8px;margin:6px 0;padding:6px 8px;border-radius:9px;background:${r.c}1f;${pct>=r.pct?'outline:1.5px solid '+r.c:''}"><b style="color:${r.c};width:28px">${r.label}</b><input class="bare" value="${esc((w.rewards||{})[r.label]||'')}" placeholder="Reward…" ${editable?`oninput="gcR('${w.id}','${r.label}',this.value)"`:'readonly'}></div>`).join('')}</div>
+   <div class="row wrap"><button class="btn ${reviewed?'':'pri'}" onclick="gcReview('${w.id}')">${reviewed?'✓ Reviewed':'✎ Review week'}</button>${editable?`<button class="btn" onclick="gcNew()">New week ↻</button>`:''}</div></div></div>`}
+function goalsPage(){const ws=gcWeeks(),cur=gcCur(),prev=ws.filter(w=>w.archived)[0],hist=ws.filter(w=>w.archived).slice(1);
+  if(!S.gc.length)return `<div class="hero"><h1>Goals & Belt</h1></div><div class="grid"><div class="card c8"><header><h2>Goal Crushers</h2></header><p class="sub" style="margin-top:0">Bring your weeks across from the old widget so nothing's lost.</p>
+   <div class="col"><p class="sub" style="margin:0">Open <a class="lk" href="https://www.notion.so/3f06605257458113ad96f7def6244156" target="_blank" rel="noopener">Goal Crushers in Notion</a> and press <b>Move to TRADER ↗</b> at the top of the widget. Your weeks land here automatically.</p><div class="row wrap"><button class="btn" onclick="gcTryLocal()">Import from this browser</button><label class="btn">Import backup file<input type="file" accept=".json" hidden onchange="gcFile(this.files[0])"></label><button class="btn" onclick="gcPaste()">Paste backup</button><button class="btn" onclick="gcStart()">Start fresh at week 1</button></div></div></div>${beltCard()}</div>`;
+  return `<div class="hero"><div><div class="sub">Week ${cur?cur.weekNumber:'—'}${cur&&cur.weekStart?' · w/c '+nice(cur.weekStart,{day:'numeric',month:'short'}):''}</div><h1>Goals & Belt</h1></div>
+   <div class="seg">${[['current','Current week'],['prev','Previous week'],['hist','History'],['belt','Belt']].map(([k,n])=>`<button class="${GT===k?'on':''}" onclick="GT='${k}';render()">${n}</button>`).join('')}</div></div>
+   ${GT==='current'?gcWeekHTML(cur,1):GT==='prev'?gcWeekHTML(prev,1):GT==='belt'?`<div class="grid">${beltCard()}</div>`:
+   `<div class="card">${hist.length?hist.map(w=>{const sc=w.finalScore??gcPoints(w).total;return `<div class="jrow" onclick="GOPEN=GOPEN==='${w.id}'?null:'${w.id}';render()"><span class="jdot" style="background:${sc>=7?'#3DA882':sc>=5?'#C8912A':'#C0442A'}"></span><div style="flex:1"><div>Week ${w.weekNumber}</div><div class="sub">${w.weekStart?'w/c '+nice(w.weekStart,{day:'numeric',month:'short',year:'numeric'}):''}${w.focus?' · '+esc(w.focus):''}</div></div><b class="num">${(+sc).toFixed(1)}</b></div>${GOPEN===w.id?`<div style="padding:4px 6px 14px 28px">${RQ.map(([k,q])=>(w.review||{})[k]?`<div class="sub" style="margin-top:8px">${q}</div><div>${esc(w.review[k])}</div>`:'').join('')||'<div class="empty">No review.</div>'}<div class="row" style="margin-top:10px"><button class="btn sm" onclick="event.stopPropagation();GT='week:${w.id}';render()">Open week</button></div></div>`:''}`}).join(''):'<div class="empty">No completed weeks yet.</div>'}</div>`}
+   ${GT.startsWith('week:')?gcWeekHTML(S.gc.find(w=>w.id===GT.slice(5)),1):''}`}
+function gcFind(id){return S.gc.find(w=>w.id===id)}
+let gcT=null;const gcSave=quiet=>{save();clearTimeout(gcT);gcT=setTimeout(syncSoon,1200);if(!quiet)render()};
+function gcW(id,k,v){gcFind(id)[k]=v;gcSave(1)}
+function gcR(id,k,v){(gcFind(id).rewards??={})[k]=v;gcSave(1)}
+function gcSet(id,tier,tid,k,v,quiet){const t=gcFind(id).tasks[tier].find(x=>String(x.id)===String(tid));t[k]=v;gcSave(quiet)}
+function gcAdd(id,tier){gcFind(id).tasks[tier].push({id:Date.now()+Math.random(),name:'',type:'done',done:0,target:1});gcSave()}
+function gcDel(id,tier,tid){const w=gcFind(id);w.tasks[tier]=w.tasks[tier].filter(x=>String(x.id)!==String(tid));gcSave()}
+function gcType(id,tier,tid){const t=gcFind(id).tasks[tier].find(x=>String(x.id)===String(tid));t.type=t.type==='done'?'qty':'done';t.done=0;t.target=t.type==='qty'?20:1;gcSave()}
+function gcStart(){S.gc.push({id:'gw1-'+monday(today()),weekNumber:1,weekStart:monday(today()),focus:'',tasks:{focus:[],progress:[],maintain:[]},rewards:{},review:{},archived:false});gcSave()}
+function gcNew(){const c=gcCur();if(!c)return gcStart();const reviewed=RQ.some(([k])=>(c.review||{})[k]&&c.review[k].trim());
+  if(!confirm(reviewed?'Start a new week? This week saves to history.':`You haven't reviewed week ${c.weekNumber} yet. Start a new week anyway?`))return;
+  c.archived=true;c.finalScore=+gcPoints(c).total.toFixed(2);const n=c.weekNumber+1,ws=monday(today());
+  S.gc.push({id:'gw'+n+'-'+ws,weekNumber:n,weekStart:ws,focus:'',tasks:{focus:[],progress:[],maintain:[]},rewards:{},review:{},archived:false});GT='current';commit('Week '+n+' started')}
+function gcReview(id){const w=gcFind(id);w.review??={};
+  showDrawer(`<div class="row between" style="margin-bottom:14px"><h2>Week ${w.weekNumber} review</h2><button class="btn sm" onclick="closeDrawer()">Done</button></div><div class="col">${RQ.map(([k,q])=>`<label class="f">${q}<textarea rows="3" oninput="gcFind('${id}').review['${k}']=this.value;gcSave(1)">${esc(w.review[k]||'')}</textarea></label>`).join('')}</div>`)}
+function beltCard(){const b=[...S.belts].sort((x,y)=>x.from.localeCompare(y.from)),t=today(),days=(a,z)=>Math.max(0,Math.round((new Date(z+'T12:00:00Z')-new Date(a+'T12:00:00Z'))/864e5));
+  const tot=b.length?days(b[0].from,t):0,COL={White:'#9aa0a8',Blue:'#4f8fe8',Purple:'#9a7be0',Brown:'#a0703c',Black:'#2b2b2b'};
+  return `<div class="card c4"><header><h2>TRW belt</h2><span class="sub">${tot.toLocaleString()} days in TRW</span></header>
+  ${b.map((x,i)=>{const end=b[i+1]?b[i+1].from:t,d=days(x.from,end),c=COL[x.name]||'#8d939c';return `<div style="margin:12px 0"><div class="row between"><span><span style="color:${c}">●</span> <b>${esc(x.name)}</b> ${!b[i+1]?'<span class="pill g">current</span>':''}</span><span class="num">${d} days</span></div>
+   <div class="sub">${nice(x.from,{day:'numeric',month:'short',year:'numeric'})} → ${b[i+1]?nice(end,{day:'numeric',month:'short',year:'numeric'}):'now'} · ${tot?Math.round(d/tot*100):0}%</div><div class="gbar" style="margin-top:6px"><i style="left:0;width:${tot?d/tot*100:0}%;background:${c}"></i></div></div>`}).join('')}
+  <button class="ghost" onclick="beltAdd()">+ New belt</button></div>`}
+function beltAdd(){const n=prompt('Belt name (e.g. Brown)');if(!n)return;const d=prompt('Date you got it (YYYY-MM-DD)',today());if(!/^\d{4}-\d\d-\d\d$/.test(d||''))return toast('Use YYYY-MM-DD');S.belts.push({id:uid('b'),name:n.trim(),from:d});commit('Belt added')}
 
 /* ---------- backup ---------- */
 function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='trader-backup-'+today()+'.json';a.click()}
@@ -487,7 +631,8 @@ function merge3(b,l,r){const js=JSON.stringify,B=new Map((b||[]).map(x=>[x.id,x]
   return out}
 const toArr=o=>Object.entries(o||{}).map(([id,v])=>({id,...v})),toObj=a=>Object.fromEntries(a.map(({id,...v})=>[id,v]));
 function mergeAll(b,l,r){const o={...r,...l};
-  ['accounts','capital','systems','trades','journal'].forEach(k=>o[k]=merge3(b&&b[k],l[k],r[k]));
+  ['accounts','capital','systems','trades','journal','gc','belts'].forEach(k=>o[k]=merge3(b&&b[k],l[k]||[],r[k]||[]));
+  o.pageEdits=toObj(merge3(toArr(b&&b.pageEdits),toArr(l.pageEdits),toArr(r.pageEdits)));
   o.check=toObj(merge3(toArr(b&&b.check),toArr(l.check),toArr(r.check)));
   o.startedAt=[l.startedAt,r.startedAt].filter(Boolean).sort()[0]||'';o.v=Math.max(l.v||0,r.v||0);return o}
 async function syncNow(quiet){
@@ -505,6 +650,7 @@ async function syncNow(quiet){
       if(rem&&JSON.stringify(JSON.parse(rem.text).data)===JSON.stringify(S)){ls.set(SY.BASE,JSON.stringify(S));break}
       const res=await ghPut(SY.file,JSON.stringify({__traderSync:1,updatedAt:new Date().toISOString(),updatedBy:'app',data:S}),rem&&rem.sha);if(res==='conflict')continue;
       ls.set(SY.BASE,JSON.stringify(S));break}
+    try{await syncPages()}catch(e){}
     syncState.msg='';syncState.last=lt(new Date());
   }catch(e){syncState.msg='Sync failed: '+e.message;toast('Sync failed: '+e.message)}
   syncState.busy=false;if(!$('#drawer').classList.contains('on'))render()}
@@ -513,13 +659,16 @@ function commit(msg){save();syncSoon();render();if(msg)toast(msg)}
 
 /* ---------- boot ---------- */
 function render(){autoJournal();nav();const p=page();
-  $('#main').innerHTML=p==='dash'?dash():p==='journal'?journalPage():p==='log'?logPage():p==='accounts'?accountsPage():p==='settings'?settingsPage():soon(PAGES.find(x=>x[0]===p)?.[1]||'');tick()}
+  $('#main').innerHTML=p==='dash'?dash():p==='journal'?journalPage():p==='log'?logPage():p==='accounts'?accountsPage():p==='settings'?settingsPage():p==='reports'?reportsPage():p==='library'?libraryPage():p==='goals'?goalsPage():ROOTS[p]?rootPage(ROOTS[p],PAGES.find(x=>x[0]===p)[1]):soon('');hydrateImgs($('#main'));tick()}
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
-migrate();if(autoJournal())save();render();loadNews();
+migrate();if(autoJournal())save();
+if(location.hash.startsWith('#gcimport=')){try{const d=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(location.hash.slice(10))))));history.replaceState(null,'','#goals');gcImport(d.gc_v3||d,'widget')}catch(e){history.replaceState(null,'','#goals');toast('Could not read the Goal Crushers data')}}
+render();
+try{if(!S.gc.length&&localStorage.getItem('gc_v3'))setTimeout(()=>{if(!S.gc.length)gcTryLocal()},4000)}catch(e){}
 if(!S.trades.length&&!ls.get(SY.TK)&&page()!=='settings')toast('No data yet — connect sync in Settings');
 setInterval(()=>{tick();if(autoJournal()){save();syncSoon()}nav()},30000);
 syncNow(true);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){syncNow(true);loadNews()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncNow(true)});
 setInterval(()=>syncNow(true),300000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
