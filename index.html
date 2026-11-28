@@ -99,6 +99,7 @@ select.sc-r{background:color-mix(in srgb,var(--dn) 22%,var(--panel2));border-col
 .mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
 .mini .out{padding:8px 10px}.mini .num{font-size:16px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:60;font-size:14px}
+.eqtip{position:absolute;pointer-events:none;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:160px;box-shadow:0 6px 20px #0008;font-size:13px}
 .empty{color:var(--faint);font-size:14px;padding:6px 0}
 .md{font-size:14.5px;line-height:1.65}.md p{margin:0 0 10px}.md .mh{margin:18px 0 8px}.md hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 .md blockquote{margin:8px 0;padding:6px 12px;border-left:2px solid var(--faint);color:var(--ink);background:var(--panel2);border-radius:0 8px 8px 0}
@@ -126,7 +127,7 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <aside class="drawer" id="drawer"></aside>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v2';
+const TRADER_VERSION='trader-v3';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -207,11 +208,11 @@ function newsHTML(day){return `<a class="btn sm" href="${FF}${day?'&day='+new Da
 
 /* ---------- journal ---------- */
 const T={
- mma:{name:'MMA',color:'#e8913a',open:'00:00',due:'13:00',fields:[['bias','Bias','sel',['Bullish','Bearish','Range / neutral']],['overnight','Overnight action'],['position','Current position'],['daily','HTF · Daily'],['h4','HTF · 4H'],['h1','LTF · 1H'],['m15','LTF · 15m'],['thesis',"Today's thesis"],['levels','Key levels'],['ifthen','If / Then plan'],['charts','Chart links (BTC / ETH / SOL)']]},
- eod:{name:'EOD Review',color:'#9a7be0',open:'16:00',due:'23:59',fields:[['played','Did my thesis play out?','sel',['Yes','Partly','No']],['rules','Rules followed today?','sel',['Yes','No']],['mood','Emotional state','sel',['Calm','Focused','Patient','Frustrated','Anxious','FOMO','Overconfident','Tired']],['session','Session action'],['position','Current position'],['missed','Missed setups'],['mistakes','Mistakes?'],['lesson','Lesson of the day'],['focus',"Tomorrow's focus"],['charts','Charts']]},
- wa:{name:'Weekly Analysis',color:'#4f8fe8',open:'00:00',due:'13:00',fields:[['bias','Weekly bias','sel',['Bullish','Bearish','Range / neutral']],['recap',"Last week's recap"],['structure','Current structure'],['thesis',"This week's thesis"],['levels','Key levels'],['calendar','Economic calendar notes'],['charts','Charts']]},
+ mma:{name:'MMA',color:'#e8913a',open:'00:00',due:'13:00',fields:[['bias','Bias','sel',['Bullish','Bearish','Range / neutral']],['overnight','Overnight action'],['position','Current position'],['daily','HTF · Daily'],['h4','HTF · 4H'],['h1','LTF · 1H'],['m15','LTF · 15m'],['thesis',"Today's thesis"],['levels','Key levels'],['ifthen','If / Then plan'],['cBTC','BTC chart link','link'],['cETH','ETH chart link','link'],['cSOL','SOL chart link','link']]},
+ eod:{name:'EOD Review',color:'#9a7be0',open:'16:00',due:'23:59',fields:[['played','Did my thesis play out?','sel',['Yes','Partly','No']],['rules','Rules followed today?','sel',['Yes','No']],['mood','Emotional state','sel',['Calm','Focused','Patient','Frustrated','Anxious','FOMO','Overconfident','Tired']],['session','Session action'],['position','Current position'],['missed','Missed setups'],['mistakes','Mistakes?'],['lesson','Lesson of the day'],['focus',"Tomorrow's focus"],['cBTC','BTC chart link','link'],['cETH','ETH chart link','link'],['cSOL','SOL chart link','link']]},
+ wa:{name:'Weekly Analysis',color:'#4f8fe8',open:'00:00',due:'13:00',fields:[['bias','Weekly bias','sel',['Bullish','Bearish','Range / neutral']],['recap',"Last week's recap"],['structure','Current structure'],['thesis',"This week's thesis"],['levels','Key levels'],['calendar','Economic calendar notes'],['cBTC','BTC chart link','link'],['cETH','ETH chart link','link'],['cSOL','SOL chart link','link']]},
  wr:{name:'Weekly Recap',color:'#46b37b',open:'12:00',due:'23:59',fields:[['emotion','Emotional state'],['wrong','What went wrong (any mistakes?)'],['well','What went well (what are you proud of?)'],['lesson','Biggest lesson'],['focus',"Next week's primary focus"]]},
- ma:{name:'Monthly Analysis',color:'#4f8fe8',open:'00:00',due:'23:59',fields:[['bias','Monthly bias','sel',['Bullish','Bearish','Range / neutral']],['recap',"Last month's recap"],['structure','HTF structure (1W / 1D)'],['thesis',"This month's thesis"],['levels','Key levels'],['charts','Charts']]},
+ ma:{name:'Monthly Analysis',color:'#4f8fe8',open:'00:00',due:'23:59',fields:[['bias','Monthly bias','sel',['Bullish','Bearish','Range / neutral']],['recap',"Last month's recap"],['structure','HTF structure (1W / 1D)'],['thesis',"This month's thesis"],['levels','Key levels'],['cBTC','BTC chart link','link'],['cETH','ETH chart link','link'],['cSOL','SOL chart link','link']]},
  tr:{name:'Trade Recap',color:'#e5534b',open:'00:00',due:'23:59',fields:[['notes','Notes']]},
  ls:{name:'Live Session',color:'#e8913a',open:'00:00',due:'23:59',fields:[['notes','Notes']]},
  mr:{name:'Monthly Recap',color:'#46b37b',open:'12:00',due:'23:59',fields:[['emotion','Emotional state'],['wrong','What went wrong (any mistakes?)'],['well','What went well (what are you proud of?)'],['lesson','Biggest lesson'],['rating','Process rating /10','sel',['1','2','3','4','5','6','7','8','9','10']],['focus',"Next month's primary focus"]]}
@@ -258,20 +259,29 @@ function gauge(label,val,limit){
 function donut(parts,size=110,w=14){
   const tot=parts.reduce((a,p)=>a+Math.abs(p.v),0)||1;let a=-Math.PI/2;const r=size/2-w/2-2,cx=size/2;
   return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="#1b1f25" stroke-width="${w}"/>`+parts.filter(p=>p.v).map(p=>{const s=Math.abs(p.v)/tot*Math.PI*2;const x1=cx+r*Math.cos(a),y1=cx+r*Math.sin(a);a+=s;const x2=cx+r*Math.cos(a-0.0001),y2=cx+r*Math.sin(a-0.0001);
-  return `<path d="M${x1} ${y1}A${r} ${r} 0 ${s>Math.PI?1:0} 1 ${x2} ${y2}" fill="none" stroke="${p.c}" stroke-width="${w}"/>`}).join('')+`</svg>`}
+  return `<path d="M${x1} ${y1}A${r} ${r} 0 ${s>Math.PI?1:0} 1 ${x2} ${y2}" fill="none" stroke="${p.c}" stroke-width="${w}" style="cursor:default">${p.l?`<title>${esc(p.l)}</title>`:''}</path>`}).join('')+`</svg>`}
 function equity(list){
   const W=760,H=200,pts=[];let b=acct().start;
-  const ev=[...list.map(t=>({at:asDate(t.close),d:t.pnl||0})),...S.capital.map(c=>({at:asDate(c.date),d:c.amount,cap:1}))].sort((a,b)=>a.at-b.at);
+  const ev=[...list.map(t=>({at:asDate(t.close),d:t.pnl||0,lab:esc(t.asset)+' '+(t.R!=null?fmtR(t.R):'')})),...S.capital.map(c=>({at:asDate(c.date),d:c.amount,cap:1,lab:esc(c.entry||c.type)}))].sort((a,b)=>a.at-b.at);
   if(ev.length<2)return '<div class="empty">Not enough data yet.</div>';
-  pts.push({at:ev[0].at,b});for(const e of ev){b+=e.d;pts.push({at:e.at,b,cap:e.cap})}
+  pts.push({at:ev[0].at,b});for(const e of ev){b+=e.d;pts.push({at:e.at,b,cap:e.cap,d:e.d,lab:e.lab})}
   const t0=+pts[0].at,t1=+pts.at(-1).at,lo=Math.min(...pts.map(p=>p.b))*.95,hi=Math.max(...pts.map(p=>p.b))*1.03;
   const X=t=>8+(t-t0)/((t1-t0)||1)*(W-16),Y=v=>H-22-(v-lo)/((hi-lo)||1)*(H-34);
   const d=pts.map((p,i)=>(i?'L':'M')+X(+p.at).toFixed(1)+' '+Y(p.b).toFixed(1)).join('');
   const months=[];const m=new Date(pts[0].at);m.setUTCDate(1);m.setUTCMonth(m.getUTCMonth()+1);while(+m<t1){months.push(+m);m.setUTCMonth(m.getUTCMonth()+1)}
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block"><defs><linearGradient id="eg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e4572e" stop-opacity=".28"/><stop offset="1" stop-color="#e4572e" stop-opacity="0"/></linearGradient></defs>
+  EQ={pts,X,Y,W,H};
+  return `<div style="position:relative"><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;cursor:crosshair" onmousemove="eqMove(event,this)" onmouseleave="eqOut(this)" ontouchmove="eqMove(event.touches[0],this)"><defs><linearGradient id="eg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e4572e" stop-opacity=".28"/><stop offset="1" stop-color="#e4572e" stop-opacity="0"/></linearGradient></defs>
   ${months.map(t=>`<line x1="${X(t)}" x2="${X(t)}" y1="6" y2="${H-22}" stroke="#262b33"/><text x="${X(t)+4}" y="${H-6}" font-size="11" fill="#5c626b">${new Date(t).toLocaleDateString('en-GB',{month:'short'})}</text>`).join('')}
   <path d="${d}L${X(t1)} ${H-22}L${X(t0)} ${H-22}Z" fill="url(#eg)"/><path d="${d}" fill="none" stroke="#e4572e" stroke-width="2" stroke-linejoin="round"/>
-  ${pts.filter(p=>p.cap).map(p=>`<circle cx="${X(+p.at)}" cy="${Y(p.b)}" r="3" fill="#4f8fe8"/>`).join('')}<circle cx="${X(t1)}" cy="${Y(pts.at(-1).b)}" r="4" fill="#e4572e"/></svg>`}
+  ${pts.filter(p=>p.cap).map(p=>`<circle cx="${X(+p.at)}" cy="${Y(p.b)}" r="3" fill="#4f8fe8"/>`).join('')}<circle cx="${X(t1)}" cy="${Y(pts.at(-1).b)}" r="4" fill="#e4572e"/><line class="eqx" x1="0" x2="0" y1="6" y2="${H-22}" stroke="#8d939c" stroke-dasharray="3 3" style="display:none"/><circle class="eqd" r="5" fill="#e4572e" stroke="#0d0f12" stroke-width="2" style="display:none"/></svg><div class="eqtip" style="display:none"></div></div>`}
+let EQ=null;
+function eqMove(e,svg){if(!EQ||!e)return;const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*EQ.W;
+  let best=EQ.pts[0];for(const p of EQ.pts)if(Math.abs(EQ.X(+p.at)-x)<Math.abs(EQ.X(+best.at)-x))best=p;
+  const px=EQ.X(+best.at),py=EQ.Y(best.b),ln=svg.querySelector('.eqx'),dt=svg.querySelector('.eqd'),tip=svg.parentNode.querySelector('.eqtip');
+  ln.setAttribute('x1',px);ln.setAttribute('x2',px);ln.style.display='';dt.setAttribute('cx',px);dt.setAttribute('cy',py);dt.style.display='';
+  tip.innerHTML=`<div class="sub">${asDate(best.at.toISOString?best.at.toISOString():best.at).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:TZ})}</div><div class="num" style="font-size:16px">${fmt$(best.b)}</div>${best.lab?`<div class="sub">${best.lab} <span class="${cls(best.d)}">${best.d>0?'+':''}${fmt$(best.d)}</span></div>`:''}`;
+  tip.style.display='';const left=px/EQ.W*r.width;tip.style.left=Math.min(Math.max(left-80,0),r.width-170)+'px';tip.style.top=Math.max(py/EQ.H*r.height-78,0)+'px'}
+function eqOut(svg){svg.querySelector('.eqx').style.display='none';svg.querySelector('.eqd').style.display='none';svg.parentNode.querySelector('.eqtip').style.display='none'}
 const SESS=[['Sydney','Australia/Sydney',7,16,'#9a7be0'],['Tokyo','Asia/Tokyo',9,18,'#e5534b'],['London','Europe/London',8,17,'#4f8fe8'],['New York','America/New_York',8,17,'#46b37b']];
 function utcHour(zone,h){const now=new Date();const p=new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'numeric',hourCycle:'h23',minute:'numeric'}).formatToParts(now);
   const lh=+p.find(x=>x.type==='hour').value+(+p.find(x=>x.type==='minute').value)/60,uh=now.getUTCHours()+now.getUTCMinutes()/60;let off=lh-uh;if(off>12)off-=24;if(off<-12)off+=24;return((h-off)%24+24)%24}
@@ -287,12 +297,14 @@ function calcHTML(){const c=S.calc,r=calc();
   <label class="f">Entry<input type="number" step="any" inputmode="decimal" value="${c.entry}" oninput="S.calc.entry=this.value;save();upCalc()"></label>
   <label class="f">Stop loss<input type="number" step="any" inputmode="decimal" value="${c.sl}" oninput="S.calc.sl=this.value;save();upCalc()"></label></div>
   <div id="calcout" style="margin-top:12px">${calcOut(r)}</div>
-  <label class="f" style="margin-top:10px">Size I actually entered (optional)<input type="number" step="any" inputmode="decimal" value="${c.qty}" oninput="S.calc.qty=this.value?+this.value:'';save();upCalc()"></label>`}
+  <label class="f" style="margin-top:10px">Size I actually entered (optional)<input type="number" step="any" inputmode="decimal" value="${c.qty}" oninput="S.calc.qty=this.value?+this.value:'';save();upCalc()"></label>
+  <button class="btn" style="width:100%;margin-top:10px" onclick="clearCalc()">Clear calculator</button>`}
+function clearCalc(){S.calc.entry='';S.calc.sl='';S.calc.qty='';save();render()}
 function calcOut(r){return `<div class="fg"><div class="out"><div class="lab">Suggested size</div><div class="num" style="color:var(--seal)">${r.sug?+r.sug.toPrecision(4):'—'}</div><div class="sub">95% of 1%-risk size</div></div>
 <div class="out"><div class="lab">Expected loss</div><div class="num dn">${fmt$(-r.exp)}</div><div class="sub">${r.dir} · 1% = ${fmt$(r.risk)}</div></div></div>
 ${r.act!=null?`<div class="out" style="margin-top:10px"><div class="row between"><span class="lab">Actual risk</span><span class="num ${r.act>r.risk?'dn':''}">${fmt$(r.act)} · ${(r.act/r.bal*100).toFixed(2)}R</span></div></div>`:''}`}
 function upCalc(){const o=$('#calcout');if(o)o.innerHTML=calcOut(calc())}
-function wlPie(st){return `<div class="row" style="gap:14px;margin-top:6px"><div style="position:relative">${donut([{v:st.w,c:'#46b37b'},{v:st.be,c:'#8d939c'},{v:st.l,c:'#e5534b'}],76,11)}<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.05"><span><b class="num" style="font-size:14px">${st.wr.toFixed(0)}%</b><br><span class="faint" style="font-size:9px">with BE</span></span></div></div>
+function wlPie(st){return `<div class="row" style="gap:14px;margin-top:6px"><div style="position:relative">${donut([{v:st.w,c:'#46b37b',l:'Win '+st.w},{v:st.be,c:'#8d939c',l:'Breakeven '+st.be},{v:st.l,c:'#e5534b',l:'Loss '+st.l}],76,11)}<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.05"><span><b class="num" style="font-size:14px">${st.wr.toFixed(0)}%</b><br><span class="faint" style="font-size:9px">with BE</span></span></div></div>
 <div class="col" style="gap:3px;font-size:13px"><span class="sub" style="font-size:12px">Without BE <b class="num" style="color:var(--ink);font-size:15px">${st.w+st.l?(st.w/(st.w+st.l)*100).toFixed(1):0}%</b></span><span><span class="up">●</span> Win <b class="num">${st.w}</b> <span class="faint">${st.n?(st.w/st.n*100).toFixed(0):0}%</span></span><span><span class="sub">●</span> BE <b class="num">${st.be}</b> <span class="faint">${st.n?(st.be/st.n*100).toFixed(0):0}%</span></span><span><span class="dn">●</span> Loss <b class="num">${st.l}</b> <span class="faint">${st.n?(st.l/st.n*100).toFixed(0):0}%</span></span></div></div>`}
 function statStrip(list){const st=stats(list),pf=perf(list);
   return `<div class="mini"><div class="out"><div class="lab">Trades</div><div class="num">${st.n}</div></div><div class="out"><div class="lab">Total R</div><div class="num ${cls(st.tot)}">${fmtR(st.tot)}</div></div><div class="out"><div class="lab">P&L</div><div class="num ${cls(st.pnl)}">${fmt$(st.pnl)}</div></div><div class="out"><div class="lab">Win / BE / Loss</div><div class="num">${st.w}/${st.be}/${st.l}</div></div><div class="out"><div class="lab">EV</div><div class="num ${cls(st.ev)}">${fmtR(st.ev)}</div></div><div class="out"><div class="lab">Process</div><div class="num">${pf.all==null?'—':Math.round(pf.all)}</div></div></div>`}
@@ -409,9 +421,9 @@ function autoPanel(j){
    ${pk&&pk.f.focus?`<div class="out" style="margin-bottom:14px"><div class="sub">Last ${k==='wr'?'week':'month'}'s focus</div><div style="margin:4px 0 8px">${esc(pk.f.focus)}</div><div class="seg">${['Hit','Partly','Missed'].map(o=>`<button class="${j.f.prevHit===o?'on':''}" onclick="setF('${j.id}','prevHit','${o}');openJ('${j.id}')">${o}</button>`).join('')}</div></div>`:''}`}
 function openJ(id){
   autoJournal();const j=S.journal.find(x=>x.id===id);if(!j)return;const k=T[j.kind],s=status(j);
-  const fld=([key,lab,type,opts])=>type==='sel'?`<label class="f">${lab}<select onchange="setF('${j.id}','${key}',this.value)"><option value=""></option>${opts.map(o=>`<option ${j.f[key]===o?'selected':''}>${o}</option>`).join('')}</select></label>`
+  const fld=([key,lab,type,opts])=>type==='link'?`<label class="f">${lab}<div class="row"><input type="url" inputmode="url" placeholder="Paste TradingView link" value="${esc(j.f[key]||'')}" oninput="setF('${j.id}','${key}',this.value.trim());this.nextElementSibling.outerHTML=openBtn(this.value)">${openBtn(j.f[key])}</div></label>`:type==='sel'?`<label class="f">${lab}<select onchange="setF('${j.id}','${key}',this.value)"><option value=""></option>${opts.map(o=>`<option ${j.f[key]===o?'selected':''}>${o}</option>`).join('')}</select></label>`
     :`<label class="f">${lab}<textarea rows="2" oninput="setF('${j.id}','${key}',this.value)">${esc(j.f[key]||'')}</textarea></label>`;
-  const sels=k.fields.filter(f=>f[2]==='sel'),txt=k.fields.filter(f=>f[2]!=='sel');
+  const sels=k.fields.filter(f=>f[2]==='sel'),txt=k.fields.filter(f=>f[2]!=='sel'&&f[2]!=='link'),lnk=k.fields.filter(f=>f[2]==='link');
   $('#drawer').className='drawer wide';
   $('#drawer').innerHTML=`<div class="row between" style="margin-bottom:4px"><h2>${esc(title(j))}</h2><button class="btn sm" onclick="closeDrawer()">Close</button></div>
   <div class="row wrap" style="margin-bottom:14px"><span class="sub">${nice(j.date,{weekday:'long',day:'numeric',month:'long'})} · due ${k.due} London</span><span class="pill ${STAT[s][1]}">${STAT[s][0]}</span></div>
@@ -419,12 +431,17 @@ function openJ(id){
   ${j.page?`<div class="card" style="margin-bottom:14px"><header><h2>From Notion</h2><button class="btn sm" onclick="openPage('${j.page}')">Open / edit</button></header><div class="md">${pageOf(j.page)?mdHTML(pageOf(j.page).md):'<div class="empty">Loads once sync is connected.</div>'}</div></div><div class="lab" style="margin-bottom:8px">Add more</div>`:''}
   ${sels.length?`<div class="fg" style="margin-bottom:10px">${sels.map(fld).join('')}</div>`:''}
   <div class="col">${txt.map(fld).join('')}</div>
+  ${lnk.length?`<div class="fg" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:10px">${lnk.map(fld).join('')}</div>`:''}
+  ${j.f.charts?`<div class="out" style="margin-top:10px"><div class="lab">Chart links (old box)</div><div class="md">${linkChips(j.f.charts)}</div></div>`:''}
   ${j.kind==='mma'?`<div class="callout" style="margin-top:14px">I'm a WINNER, but I respect that I can lose a lot of money today. Today's #1 priority is to not lose more than my defined maximum risk. My only job is to manage risk and let profits take care of themselves. One day can't make me rich, but one day CAN make me poor. One day at a time.</div>`:''}
   <div class="row" style="margin-top:18px">${j.done?`<button class="btn" onclick="markJ('${j.id}',false)">Reopen</button><span class="sub">Done ${j.doneAt?esc(j.doneAt):''}</span>`:`<button class="btn ok" onclick="markJ('${j.id}',true)">Mark done</button><span class="sub">Saves as you type</span>`}</div>`;
   $('#drawer').classList.add('on');$('#dim').classList.add('on');hydrateImgs($('#drawer'))}
 let typeT=null;
+function goodUrl(u){u=(u||'').trim();if(/^www\./.test(u))u='https://'+u;try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:''}catch(e){return ''}}
+function openBtn(u){const g=goodUrl(u);return g?`<a class="btn sm" href="${esc(g)}" target="_blank" rel="noopener">Open ↗</a>`:`<span class="btn sm" style="opacity:.35">Open ↗</span>`}
+function linkChips(t){const m=String(t||'').match(/(https?:\/\/|www\.)[^\s<>()]+/g)||[];return m.map(u=>goodUrl(u)?`<a class="btn sm" style="margin:3px 6px 0 0" href="${esc(goodUrl(u))}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(www\.)?/,'').slice(0,40))} ↗</a>`:'').join('')||'<span class="sub">No links</span>'}
 function setF(id,k,v){const j=S.journal.find(x=>x.id===id);j.f[k]=v;save();clearTimeout(typeT);typeT=setTimeout(syncSoon,1500)}
-function markJ(id,on){const j=S.journal.find(x=>x.id===id);j.done=on;if(on){j.late=status({...j,done:false})==='missed';j.doneAt=nowL()}else{delete j.doneAt;delete j.late}commit(on?'Done':'Reopened');openJ(id)}
+function markJ(id,on){const j=S.journal.find(x=>x.id===id);j.done=on;if(on){j.late=status({...j,done:false})==='missed';j.doneAt=nowL()}else{delete j.doneAt;delete j.late}if(on){closeDrawer();commit('Done')}else{commit('Reopened');openJ(id)}}
 
 /* ---------- trade + capital drawers ---------- */
 const SEL={result:['Win','Loss','Breakeven'],exitType:['TP','SL','Early invalidation'],session:['Asia','London','New York'],order:['Market','Limit'],type:['Intraday','Swing'],
@@ -441,11 +458,20 @@ function openTrade(id){
   <div class="fg">${inp('asset','Asset','text')}<label class="f">System<select data-k="system">${S.systems.map(s=>`<option ${t.system===s.name?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
   ${inp('open','Opened (London)','datetime-local')}${inp('close','Closed (London)','datetime-local')}${inp('entry','Entry price')}${inp('sl','SL price')}${inp('tp','TP price')}${inp('exit','Exit price')}${inp('size','Position size')}${inp('pnl','P&L ($, from Hyperliquid)')}
   ${sel('result','Result')}${sel('exitType','Exit')}${sel('session','Session')}${sel('order','Order type')}${sel('type','Trade type')}${inp('balOpen','Balance at open (only if needed)')}</div>
+  <div id="tradeR" style="margin-top:12px"></div>
   <h3 style="margin:18px 0 8px">Scores</h3><div class="fg">${sel('risk','Risk management')}${sel('mgmt','Trade management')}${sel('psych','Psychology')}${sel('plan','Plan followed')}${sel('prep','Preparation')}</div>
   <label class="f" style="margin-top:12px">Notes<textarea data-k="notes" rows="4">${esc(t.notes||'')}</textarea></label>
   ${pageOf(t.id)&&pageOf(t.id).md?`<div class="card" style="margin-top:12px"><header><h2>Trade notes from Notion</h2><button class="btn sm" onclick="openPage('${t.id}')">Open / edit</button></header><div class="md">${mdHTML(pageOf(t.id).md)}</div></div>`:''}
   <div class="row" style="margin-top:18px"><button class="btn pri" onclick="saveTrade('${t.id}')">Save</button>${id?`<button class="btn" style="margin-left:auto" onclick="delTrade('${t.id}')">Delete</button>`:''}</div>`;
+  const bo=id&&t._bo?t._bo:balanceNow();$('#drawer').oninput=()=>tradeR(bo);tradeR(bo);
   $('#drawer').classList.add('on');$('#dim').classList.add('on');hydrateImgs($('#drawer'))}
+/* live R while logging: 1R = 1% of balance at open */
+function tradeR(bo){const v=k=>{const el=$(`#drawer [data-k="${k}"]`);return el&&el.value!==''?+el.value:null};
+  const e=v('entry'),sl=v('sl'),tp=v('tp'),sz=v('size'),pnl=v('pnl'),b=v('balOpen')||bo,dist=e!=null&&sl!=null?Math.abs(e-sl):0;
+  const plan=sz&&dist?sz*dist:null,rr=dist&&tp!=null?Math.abs(tp-e)/dist:null,R=pnl!=null&&b?pnl/b*100:null;
+  const res=$('#drawer [data-k="result"]');if(R!=null&&res&&!res.value&&!res.dataset.touched)res.value=R>0.2?'Win':R<-0.2?'Loss':'Breakeven';
+  if(res&&!res.onchange)res.onchange=()=>res.dataset.touched=1;
+  const box=$('#tradeR');if(box)box.innerHTML=`<div class="mini"><div class="out"><div class="lab">Result</div><div class="num ${cls(R)}">${R==null?'—':fmtR(R)}</div></div><div class="out"><div class="lab">Planned risk</div><div class="num">${plan==null?'—':(plan/b*100).toFixed(2)+'R'}</div><div class="sub">${plan==null?'size × stop':fmt$(plan)}</div></div><div class="out"><div class="lab">R:R to TP</div><div class="num">${rr==null?'—':rr.toFixed(2)}</div></div><div class="out"><div class="lab">1R</div><div class="num">${fmt$(b/100)}</div><div class="sub">1% of ${fmt$(b)}</div></div></div>`}
 function toLocalInput(s){const d=asDate(s);return ld(d)+'T'+lt(d)}
 function fromLocalInput(v){ /* London wall time → UTC string */
   const guess=new Date(v+':00Z');const off=(()=>{const p=lt(guess).split(':');let diff=(+p[0]*60+ +p[1])-(guess.getUTCHours()*60+guess.getUTCMinutes());if(diff>720)diff-=1440;if(diff<-720)diff+=1440;return diff})();
