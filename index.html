@@ -87,6 +87,7 @@ select.sc-r{background:color-mix(in srgb,var(--dn) 22%,var(--panel2));border-col
 .ev:first-child{border-top:0}.ev.past{opacity:.45}.ev.today b{color:var(--seal)}
 .jrow{display:flex;align-items:center;gap:12px;padding:11px 6px;border-top:1px solid var(--line);cursor:pointer;border-radius:8px}
 .jrow:first-child{border-top:0}.jrow:hover{background:var(--panel2)}
+.alertbox{border-color:var(--seal);box-shadow:0 0 0 1px var(--seal) inset}.alertbox .jrow{gap:8px}
 .jdot{width:10px;height:10px;border-radius:50%;flex:none}
 .chk{display:flex;align-items:center;gap:10px;padding:7px 2px;cursor:pointer;font-size:14px}
 .box{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--faint);display:grid;place-items:center;flex:none}
@@ -127,7 +128,7 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <aside class="drawer" id="drawer"></aside>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v3';
+const TRADER_VERSION='trader-v4';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -234,7 +235,13 @@ function autoJournal(){
   }
   return added;
 }
-function dueCount(){return S.journal.filter(j=>{const s=status(j);return s==='due'||(s==='missed'&&j.date>=addD(today(),-1))}).length}
+/* notifications = notes due now, or missed since yesterday; gone once done or dismissed */
+function alerts(){return S.journal.filter(j=>{if(j.done||j.dismissed)return false;const s=status(j);return s==='due'||(s==='missed'&&j.date>=addD(today(),-1))}).sort((a,b)=>a.date.localeCompare(b.date))}
+function dueCount(){return alerts().length}
+function dismissJ(id){const j=S.journal.find(x=>x.id===id);if(!j)return;j.dismissed=true;commit('Notification cleared')}
+function alertsHTML(){const al=alerts();if(!al.length)return'';
+  return `<div class="card c12 alertbox"><header><h2>Needs attention <span class="badge">${al.length}</span></h2><span class="sub">clears when done or dismissed</span></header>${al.map(j=>{const s=status(j),[lab,c]=STAT[s];
+  return `<div class="jrow" onclick="openJ('${j.id}')"><span class="jdot" style="background:${T[j.kind].color}"></span><div style="flex:1"><div>${esc(title(j))}</div><div class="sub">${nice(j.date)} · ${s==='due'?'due '+T[j.kind].due+' London':'was due '+T[j.kind].due}</div></div><span class="pill ${c}">${lab}</span><button class="btn sm ok" onclick="event.stopPropagation();markJ('${j.id}',true)">Done</button><button class="btn sm" title="Dismiss notification" onclick="event.stopPropagation();dismissJ('${j.id}')">✕</button></div>`}).join('')}</div>`}
 const CHECK=[['Morning',[['mma','MMA done','auto'],['lesson','DL, TOTD, daily lesson'],['gm','GM in chats'],['levels','Marked key levels']]],['Trading',[['logged','All trades logged'],['rules','Rules followed']]],['Evening',[['eod','EOD review done','auto'],['levels2','Marked key levels'],['open','Open trades checked']]]];
 function checkVal(d,k){if(k==='mma'||k==='eod'){const j=S.journal.find(x=>x.id===k+'-'+d);return!!(j&&j.done)}return!!(S.check[d]&&S.check[d][k])}
 function toggleCheck(d,k){if(k==='mma'||k==='eod'){openJ(k+'-'+d);return}(S.check[d]??={})[k]=!checkVal(d,k);commit()}
@@ -352,6 +359,7 @@ function journalPage(){
   <div class="row wrap"><div class="seg">${[['today','Today'],['week','This week'],['month','This month']].map(([k,n])=>`<button class="${JF.per===k?'on':''}" onclick="JF.per='${k}';render()">${n}</button>`).join('')}</div>
   <input type="month" style="width:auto" value="${JF.per==='pick'?JF.month:''}" onchange="JF.per='pick';JF.month=this.value;render()" title="Pick a month"></div></div>
   <div class="grid">
+   ${alertsHTML()}
    <div class="card ${JF.per==='today'?'c8':'c12'}"><header><h2>Notes</h2><span class="sub">auto-created · due times London</span></header>${ents.map(jrow).join('')||'<div class="empty">No notes in this period.</div>'}</div>
    ${JF.per==='today'?`<div class="card c4"><header><h2>Daily checklist</h2></header>${checklistHTML(t)}</div>`:''}
    <div class="card c12"><header><h2>Trades · ${lab}</h2><span class="sub">${tr.length} trades</span></header>${statStrip(tr)}<div style="margin-top:12px">${tr.length?table(tr):''}</div></div>
@@ -441,7 +449,7 @@ function goodUrl(u){u=(u||'').trim();if(/^www\./.test(u))u='https://'+u;try{cons
 function openBtn(u){const g=goodUrl(u);return g?`<a class="btn sm" href="${esc(g)}" target="_blank" rel="noopener">Open ↗</a>`:`<span class="btn sm" style="opacity:.35">Open ↗</span>`}
 function linkChips(t){const m=String(t||'').match(/(https?:\/\/|www\.)[^\s<>()]+/g)||[];return m.map(u=>goodUrl(u)?`<a class="btn sm" style="margin:3px 6px 0 0" href="${esc(goodUrl(u))}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\/(www\.)?/,'').slice(0,40))} ↗</a>`:'').join('')||'<span class="sub">No links</span>'}
 function setF(id,k,v){const j=S.journal.find(x=>x.id===id);j.f[k]=v;save();clearTimeout(typeT);typeT=setTimeout(syncSoon,1500)}
-function markJ(id,on){const j=S.journal.find(x=>x.id===id);j.done=on;if(on){j.late=status({...j,done:false})==='missed';j.doneAt=nowL()}else{delete j.doneAt;delete j.late}if(on){closeDrawer();commit('Done')}else{commit('Reopened');openJ(id)}}
+function markJ(id,on){const j=S.journal.find(x=>x.id===id);j.done=on;if(on){j.late=status({...j,done:false})==='missed';j.doneAt=nowL()}else{delete j.doneAt;delete j.late;delete j.dismissed}if(on){closeDrawer();commit('Done')}else{commit('Reopened');openJ(id)}}
 
 /* ---------- trade + capital drawers ---------- */
 const SEL={result:['Win','Loss','Breakeven'],exitType:['TP','SL','Early invalidation'],session:['Asia','London','New York'],order:['Market','Limit'],type:['Intraday','Swing'],
