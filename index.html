@@ -141,7 +141,8 @@ code{font-family:"JetBrains Mono",monospace;font-size:13px;background:var(--pane
 .gccols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .gccol{padding:14px 16px 16px;border-right:1px solid var(--line);border-top:3px solid var(--tc);min-width:0}.gccol:last-child{border-right:0}
 .gccolh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.gccolh b{color:var(--tc);font-size:15px}
-@media(max-width:820px){.gccols{grid-template-columns:1fr}.gccol{border-right:0}.wkbadge{width:72px;height:72px}.wkbadge b{font-size:32px}}
+@media(max-width:820px){.gcsheet{overflow-x:auto}.gccols{min-width:640px}.wkbadge{width:72px;height:72px}.wkbadge b,.wkbadge .wknum{font-size:32px}}
+.wkbadge .wknum{all:unset;width:100%;text-align:center;font:700 44px/1 "Inter Tight",sans-serif;letter-spacing:-.02em;color:#fff;cursor:text;-moz-appearance:textfield}.wkbadge .wknum::-webkit-inner-spin-button{display:none}.wkbadge .wknum:focus{text-decoration:underline dotted}
 .rwrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:820px){.rwrow{grid-template-columns:1fr 1fr}}
 .rw{display:flex;gap:8px;align-items:center;padding:9px 10px;border-radius:10px;background:color-mix(in srgb,var(--rc) 12%,transparent);border:1px solid transparent;transition:.2s}.rw b{color:var(--rc)}.rw.on{border-color:var(--rc);box-shadow:0 0 0 1px var(--rc) inset}
 .beltgrid{display:grid;gap:14px}
@@ -177,7 +178,7 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <aside class="drawer" id="drawer"></aside>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v6';
+const TRADER_VERSION='trader-v7';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -199,6 +200,8 @@ function migrate(){
   S.tableEdits??={};
   /* v4: belt stripes + path to next belt */
   S.beltPath??=[];
+  /* v4: GC week 23 Nov 2026 is week 93 */
+  S.gc.forEach(w=>{if(w.id==='gw69-2026-11-23'&&w.weekNumber===69)w.weekNumber=93});
   if(!S.belts.length)S.belts=[{id:'b-white',name:'White',from:'2024-08-26'},{id:'b-blue',name:'Blue',from:'2024-10-03'},{id:'b-purple',name:'Purple',from:'2026-02-19'}];
 }
 const save=()=>{if(!ls.set(KEY,JSON.stringify(S)))toast('Could not save on this device — storage full?')};
@@ -715,7 +718,7 @@ function gcWeekHTML(w,editable){if(!w)return '<div class="empty">No week here ye
   const reviewed=RQ.some(([k])=>(w.review||{})[k]&&w.review[k].trim()),ws=w.weekStart,we=ws?addD(ws,6):'';
   return `<div class="card gcsheet">
    <div class="gchead">
-    <div class="wkbadge"><span>WEEK</span><b>${w.weekNumber}</b></div>
+    <div class="wkbadge" title="Tap to change the week number"><span>WEEK</span>${editable?`<input class="wknum" type="number" min="1" value="${w.weekNumber}" onchange="gcNum('${w.id}',this.value)">`:`<b>${w.weekNumber}</b>`}</div>
     <div class="gcfocus"><div class="sub">${ws?nice(ws,{day:'numeric',month:'short'})+' – '+nice(we,{day:'numeric',month:'short',year:'numeric'}):''}${w.archived?' · finished':''}</div>
      <div class="lab" style="margin-top:6px">Week ${w.weekNumber} focus</div>
      <textarea class="bare focusin" rows="1" placeholder="What are you zeroing in on this week?" ${editable?`oninput="gcW('${w.id}','focus',this.value);this.style.height='auto';this.style.height=this.scrollHeight+'px'"`:'readonly'}>${esc(w.focus||'')}</textarea></div>
@@ -736,6 +739,7 @@ function goalsPage(){const ws=gcWeeks(),cur=gcCur(),prev=ws.filter(w=>w.archived
    ${GT.startsWith('week:')?gcWeekHTML(S.gc.find(w=>w.id===GT.slice(5)),1):''}`}
 function gcFind(id){return S.gc.find(w=>w.id===id)}
 let gcT=null;const gcSave=quiet=>{save();clearTimeout(gcT);gcT=setTimeout(syncSoon,1200);if(!quiet)render()};
+function gcNum(id,v){v=Math.round(+v);if(!(v>0))return render();gcFind(id).weekNumber=v;commit('Week '+v)}
 function gcW(id,k,v){gcFind(id)[k]=v;gcSave(1)}
 function gcR(id,k,v){(gcFind(id).rewards??={})[k]=v;gcSave(1)}
 function gcSet(id,tier,tid,k,v,quiet){const t=gcFind(id).tasks[tier].find(x=>String(x.id)===String(tid));t[k]=v;gcSave(quiet)}
