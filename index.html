@@ -126,6 +126,26 @@ code{font-family:"JetBrains Mono",monospace;font-size:13px;background:var(--pane
 .dt th:first-child{position:sticky;left:0;z-index:3;box-shadow:inset -1px 0 0 var(--line)}
 .dt.edit td:first-child,.dt.edit th:first-child{width:58px;min-width:58px;max-width:58px;box-shadow:none}
 .dt.edit td:nth-child(2),.dt.edit th:nth-child(2){position:sticky;left:58px;z-index:1;box-shadow:inset -1px 0 0 var(--line),6px 0 8px -6px rgba(0,0,0,.6)}.dt.edit th:nth-child(2){z-index:3}
+.dt.db td{padding:0}
+.dt.db td>[contenteditable],.dt.db .tcell,.dt.db .lnk{padding:7px 11px;min-height:34px;outline:none}
+.dt.db [contenteditable]{cursor:text;white-space:pre-wrap;word-break:break-word}
+.dt.db [contenteditable]:focus{background:var(--panel2);box-shadow:0 0 0 1.5px var(--seal) inset;border-radius:4px}
+.dt.db .tx{min-width:120px}.dt.db td.k-text{min-width:150px}
+.dt.db td.k-text:last-child,.dt.db td.k-text .tx{max-width:340px}
+.dt.db .tx:not(:focus){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-height:calc(4.35em + 14px)}
+.dt.db .nm{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.dt.db .nm.bad{color:var(--dn,#e0533f)}
+.dt.db .nm[data-f="$"]:not(:empty)::before{content:'$'}.dt.db .nm[data-f="%"]:not(:empty)::after{content:'%'}
+.dt.db [data-ph]:empty::before{content:attr(data-ph);color:var(--faint)}
+.dt.db td.k-title{min-width:96px}.tcell{display:flex;align-items:flex-start;gap:2px}.tcell .ttl{flex:1;font-weight:600;outline:none;min-width:30px;border-radius:4px}.tcell .ttl:focus{background:var(--panel2);box-shadow:0 0 0 1.5px var(--seal) inset}
+.tcell .x{opacity:0;padding:1px 4px}.dt.db tr:hover .tcell .x,.tcell .x.warn{opacity:.8}.x.warn{color:#e0533f!important;opacity:1!important}
+.tsel{appearance:none;-webkit-appearance:none;border:0;background:color-mix(in srgb,var(--sc) 22%,transparent);color:color-mix(in srgb,var(--sc) 65%,#fff);border-radius:6px;padding:4px 10px;font:500 12.5px/1.3 Inter,sans-serif;margin:6px 8px;cursor:pointer;max-width:190px;min-height:0;width:auto}
+.tsel.none{background:transparent;color:var(--faint)}.tsel:hover{filter:brightness(1.15)}.tsel:focus{outline:1.5px solid var(--seal)}.tsel option{background:var(--panel);color:var(--ink)}
+.tdate{background:none;border:0;color:var(--ink);font:13px Inter,sans-serif;padding:7px 10px;min-height:34px;min-width:185px;color-scheme:dark;width:auto}.tdate:focus{outline:1.5px solid var(--seal);border-radius:4px}
+.dt.db td.k-link{min-width:110px}.lnk{display:flex;align-items:center;gap:4px;white-space:nowrap}.lnk .x{opacity:.5}.lin{color:var(--mute)}
+.dt.db th{padding:0}.thb{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:7px;align-items:center;width:100%;padding:9px 11px}.thb:hover{color:var(--ink)}.thb .ti{opacity:.55;font-size:11px;font-family:"JetBrains Mono",monospace}.dt.db th.on{background:var(--panel)}.dt.db th.on .thb{color:var(--seal)}
+.ttitle{all:unset;font-weight:700;font-size:15px;min-width:60px;border-radius:6px;padding:3px 6px;margin-left:-6px}.ttitle:hover,.ttitle:focus{background:var(--panel2)}
+.colp{padding:14px;border-bottom:1px solid var(--line);background:var(--panel2);display:flex;flex-direction:column;gap:12px}
+.colp .opt{max-width:460px;display:flex;gap:8px;align-items:center;margin-bottom:6px}.colp .dot{width:16px;height:16px;border-radius:50%;cursor:pointer;flex:none;box-shadow:0 0 0 2px var(--panel)}
 .tadd{display:block;width:100%;padding:10px;background:none;border:0;border-top:1px solid var(--line);color:var(--mute);font:500 13px inherit;cursor:pointer;text-align:left;padding-left:14px}.tadd:hover{background:var(--panel2);color:var(--ink)}
 .dt .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dt .cl{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;min-width:240px}.dt .cl.open{display:block}
@@ -182,7 +202,7 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <aside class="drawer" id="drawer"></aside>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v10';
+const TRADER_VERSION='trader-v11';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -564,7 +584,7 @@ function openCap(id){const c=id?S.capital.find(x=>x.id===id):{id:uid('c'),date:t
   $('#drawer').classList.add('on');$('#dim').classList.add('on')}
 function saveCap(id){let c=S.capital.find(x=>x.id===id);if(!c){c={id,account:(acct().id||'')};S.capital.push(c)}
   document.querySelectorAll('#drawer [data-k]').forEach(el=>{c[el.dataset.k]=el.type==='number'?+el.value:el.value});closeDrawer();commit('Saved')}
-function closeDrawer(){$('#drawer').classList.remove('on');$('#dim').classList.remove('on');STACK=[];EDIT=null;if(TED){TED=TW=null}if(['journal','dash','goals'].includes(page()))render()}
+function closeDrawer(){COLM=null;$('#drawer').classList.remove('on');$('#dim').classList.remove('on');STACK=[];EDIT=null;if(TED){TED=TW=null}if(['journal','dash','goals'].includes(page()))render()}
 
 /* ---------- Notion pages (from TRADER-sync: trader-pages.json + img/) ---------- */
 const ROOTS={playbook:'7bd6605257458256955801fb6e39aa35',backtest:'35e66052574581c3ac82c46e2b0b774e',sa:'3946605257458080ac03f0ddf5b9f360'};
@@ -601,6 +621,7 @@ function mdHTML(src,pid){let tix=0;
     if(/^\s*([-*]|\d+\.)\s/.test(l)){const items=[];while(i<L.length&&(/^\s*([-*]|\d+\.)\s/.test(L[i])||(/^\s{2,}\S/.test(L[i])&&items.length))){const m=L[i].match(/^(\s*)([-*]|\d+\.)\s+(.*)/);
         if(m)items.push({d:Math.floor(m[1].length/4),n:/\d/.test(m[2]),t:m[3]});else items[items.length-1].t+=' '+L[i].trim();i++}
       o.push(items.map(it=>`<div class="li2" style="padding-left:${it.d*18+18}px"><span class="bul">${it.n?'›':'•'}</span>${inline(it.t.replace(/^\[ \]\s*/,'☐ ').replace(/^\[x\]\s*/i,'☑ '))}</div>`).join(''));continue}
+    {const tm=pid&&l.trim().match(/^\[[^\]]*\]\(#t:([0-9a-f]{32})\)$/);if(tm&&tableOf(tm[1])){o.push(dbGrid(tm[1]));i++;continue}}
     const para=[];while(i<L.length&&!/^\s*$/.test(L[i])&&!/^(#{1,4}\s|\||>|\s*([-*]|\d+\.)\s|---+$|<\/?aside>)/.test(L[i]))para.push(L[i++]);
     if(para.length)o.push(`<p>${para.map(inline).join('<br>')}</p>`);else i++}
   return o.join('')}
@@ -612,7 +633,7 @@ function goBack(){STACK.pop();const t=STACK.pop();if(!t)return closeDrawer();t.k
 function openPage(id,keep){if(!keep&&!$('#drawer').classList.contains('on'))STACK=[];STACK.push({k:'p',id});const p=pageOf(id);
   if(!p)return showDrawer(backBar()+`<div class="empty">${NP?'This page wasn\'t in the Notion export.':'Pages load once sync is connected (Settings → Sync).'}</div>`,1);
   showDrawer(backBar()+(EDIT===id?`<input type="text" id="pgT" value="${esc(p.title)}" style="font:700 22px 'Inter Tight',sans-serif;margin-bottom:8px"><textarea id="pgM" style="min-height:60vh;font-size:14px;font-family:'JetBrains Mono',monospace">${esc(p.md)}</textarea><div class="sub" style="margin:6px 0">Links to other pages look like [Name](#p:…) — leave those as they are.</div><button class="btn pri" onclick="savePage('${id}')">Done editing</button>`
-   :`<div class="row between"><h1 style="font-size:26px">${esc(p.title)}</h1><div class="row"><button class="btn sm" onclick="addMdTable('${id}')">+ Table</button><button class="btn sm" onclick="addDbTable('${id}')">+ Examples table</button><button class="btn sm" onclick="EDIT='${id}';STACK.pop();openPage('${id}',1)">Edit text</button></div></div>${(p.props||[]).length?`<div class="row wrap" style="gap:6px;margin:10px 0">${p.props.filter(([k])=>!/^(Is |Helper|Current Balance)/.test(k)).map(([k,v])=>`<span class="pill">${esc(k)}: ${esc(v)}</span>`).join('')}</div>`:''}<div class="md">${mdHTML(p.md,id)||'<div class="empty">Empty page.</div>'}</div>`),/(^|\n)\|/.test(p.md)||(TED&&TED.pid===id)?'full':1)}
+   :`<div class="row between"><h1 style="font-size:26px">${esc(p.title)}</h1><div class="row"><button class="btn sm" onclick="addMdTable('${id}')">+ Table</button><button class="btn sm" onclick="addDbTable('${id}')">+ Examples table</button><button class="btn sm" onclick="EDIT='${id}';STACK.pop();openPage('${id}',1)">Edit text</button></div></div>${(p.props||[]).length?`<div class="row wrap" style="gap:6px;margin:10px 0">${p.props.filter(([k])=>!/^(Is |Helper|Current Balance)/.test(k)).map(([k,v])=>`<span class="pill">${esc(k)}: ${esc(v)}</span>`).join('')}</div>`:''}<div class="md">${mdHTML(p.md,id)||'<div class="empty">Empty page.</div>'}</div>`),/(^|\n)\||#t:/.test(p.md)||(TED&&TED.pid===id)?'full':1)}
 function savePage(id){S.pageEdits[id]={title:$('#pgT').value,md:$('#pgM').value,at:new Date().toISOString()};EDIT=null;save();syncSoon();STACK.pop();openPage(id,1);toast('Saved')}
 /* ---------- tables: view + edit (Notion tables and tables written in pages) ---------- */
 const SEP=/^\|(\s*:?-{2,}:?\s*\|)+$/;
@@ -638,9 +659,9 @@ function gridEdit(){const w=TW,db=TED.k==='t';
   <div class="sub" style="padding:8px 10px">Enter = next row · Shift+Enter = new line · nothing saves until Done</div></div>`}
 function tKey(e){if(e.key!=='Enter'||e.shiftKey)return;e.preventDefault();const r=+e.target.dataset.r,c=e.target.dataset.c;let n=document.querySelector(`.tw.ed [data-r="${r+1}"][data-c="${c}"]`);if(!n){tAddRow();n=document.querySelector(`.tw.ed [data-r="${r+1}"][data-c="${c}"]`)}if(n)n.focus()}
 function pad(w){w.rows=w.rows.map(r=>{r=[...r];while(r.length<w.cols.length)r.push('');return r.slice(0,w.cols.length)});if(w.links)while(w.links.length<w.rows.length)w.links.push('');return w}
-function redraw(){const d=$('#drawer'),on=d.classList.contains('on'),sy=on?d.scrollTop:scrollY,sc=$('.tw.ed .scroll'),sx=sc?sc.scrollLeft:0,st=sc?sc.scrollTop:0;
+function redraw(){const SP={};document.querySelectorAll('.scroll[data-tid]').forEach(e=>SP[e.dataset.tid]=[e.scrollLeft,e.scrollTop]);const d=$('#drawer'),on=d.classList.contains('on'),sy=on?d.scrollTop:scrollY,sc=$('.tw.ed .scroll'),sx=sc?sc.scrollLeft:0,st=sc?sc.scrollTop:0;
   if(on){const t=STACK.pop();t.k==='p'?openPage(t.id,1):openTable(t.id)}else render();
-  if(on)d.scrollTop=sy;else scrollTo(0,sy);const n=$('.tw.ed .scroll');if(n){n.scrollLeft=sx;n.scrollTop=st}}
+  if(on)d.scrollTop=sy;else scrollTo(0,sy);const n=$('.tw.ed .scroll');if(n){n.scrollLeft=sx;n.scrollTop=st}document.querySelectorAll('.scroll[data-tid]').forEach(e=>{const v=SP[e.dataset.tid];if(v){e.scrollLeft=v[0];e.scrollTop=v[1]}})}
 function tEditDb(id){const t=tableOf(id);if(!t)return;TW=pad(JSON.parse(JSON.stringify({title:t.title,cols:t.cols,rows:t.rows,links:t.links||[]})));TED={k:'t',id};redraw()}
 function mdTablesRaw(md){const L=(md||'').split('\n'),out=[];for(let i=0;i<L.length;){if(/^\|/.test(L[i])){const s0=i,rows=[];while(i<L.length&&/^\|/.test(L[i])){if(!SEP.test(L[i].trim()))rows.push(cells(L[i]));i++}out.push({s:s0,e:i,rows})}else i++}return out}
 function tEditMd(pid,n){const tb=mdTablesRaw(pageOf(pid).md)[n];if(!tb)return toast("Couldn't find that table");TW=pad({cols:[...(tb.rows[0]||['Column 1'])],rows:tb.rows.slice(1).map(r=>[...r])});TED={k:'m',pid,i:n};redraw()}
@@ -666,15 +687,95 @@ function addMdTable(pid){const p=pageOf(pid)||{title:'',md:''},md=(p.md||'').rep
 function addDbTable(pid){const id=hex32(),p=pageOf(pid)||{title:'',md:''};S.tableEdits[id]={title:'New table',cols:['Name','Notes'],rows:[['',''],['','']],links:[],at:new Date().toISOString()};
   setPageMd(pid,(p.md||'').replace(/\s*$/,'')+`\n\n[New table](#t:${id})\n`);save();
   TW=pad(JSON.parse(JSON.stringify(S.tableEdits[id])));TED={k:'t',id};if($('#drawer').classList.contains('on'))openTable(id);else render()}
+/* ---------- example tables: click any cell to type, Notion-style column types ---------- */
+const NCOL={gray:'#8d939c',brown:'#a27a5c',orange:'#d9822b',yellow:'#c8a52a',green:'#3da882',blue:'#4f8fe8',purple:'#9a7be0',pink:'#d264a4',red:'#e0533f'};
+const NCK=Object.keys(NCOL);
+/* Momentum examples exactly as set up in Notion (column order from the 4H view; Timeframe was hidden there) */
+const SCHEMA={'1e1da9b28e5a414db600ba3fca176dcf':[['Example',{t:'title'}],['Date / time',{t:'date'}],['Timeframe',{t:'select',o:[['15m','blue'],['1H','purple'],['4H','orange']]}],['Move',{t:'select',o:[['Up','green'],['Down','red']]}],
+ ['Following candle colour?',{t:'select',o:[['Green','green'],['Red','red']]}],['Pullback before new extreme',{t:'select',o:[['Under 0.5','green'],['0.5 to 0.75','yellow'],['0.75 to swing','orange'],['Swing broken','red']]}],
+ ['Wick break',{t:'select',o:[['Hold','green'],['Fail','red'],['No break','gray'],['Continuation','blue']]}],['Another impulse?',{t:'select',o:[['Yes','green'],['No','red']]}],['Chart',{t:'link'}],['Notes',{t:'text'}]]};
+const autoC=(n,k)=>/^(🟢|yes|win|long|with|hold|up|green|respected|bull)/i.test(n)?'green':/^(🔴|no|loss|short|against|fail|down|red|bear)/i.test(n)?'red':/^(be|breakeven|neutral|range)/i.test(n)?'gray':NCK[(k+2)%NCK.length];
+const isUrl=s=>/^https?:\/\/\S+$/.test(String(s||'').trim());
+function inferMeta(t){return t.cols.map((c,j)=>{if(j===0)return{t:'title'};const v=t.rows.map(r=>String(r[j]??'').trim()).filter(Boolean);
+  if(v.length&&v.every(isUrl))return{t:'link'};
+  if(v.length&&v.every(numLike))return{t:'num',f:v.some(x=>/%$/.test(x))?'%':v.some(x=>/^[$£]/.test(x))?'$':'#'};
+  const u=[...new Set(v)];if(v.length>=4&&u.length<=8&&u.every(x=>x.length<=30))return{t:'select',o:u.map((n,k)=>({n,c:autoC(n,k)}))};
+  return{t:'text'}})}
+function metaOf(t){return t.meta&&t.meta.length===t.cols.length?t.meta:inferMeta(t)}
+const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'],p2=x=>String(x).padStart(2,'0');
+function nDate(s){s=String(s||'').trim();if(!s||/^\d{4}-\d\d-\d\d(T\d\d:\d\d)?$/.test(s))return s;const m=s.match(/^([A-Za-z]+) (\d{1,2}), (\d{4})(?: (\d{1,2}):(\d\d) ?(AM|PM))?/);if(!m)return s;
+  const mo=MON.indexOf(m[1].slice(0,3).toLowerCase())+1;if(!mo)return s;let d=`${m[3]}-${p2(mo)}-${p2(m[2])}`;if(m[4]){let h=+m[4]%12;if(m[6]==='PM')h+=12;d+=`T${p2(h)}:${m[5]}`}return d}
+/* first edit copies the Notion table into tableEdits, with its column types */
+function tblW(id){let w=S.tableEdits[id];if(w&&w.meta&&w.meta.length===w.cols.length)return w;const t=tableOf(id);
+  w=pad(JSON.parse(JSON.stringify({title:t.title,cols:t.cols,rows:t.rows,links:t.links||[],schemaV:t.schemaV})));w.meta=JSON.parse(JSON.stringify(metaOf(t)));w.at=new Date().toISOString();S.tableEdits[id]=w;return w}
+function applySchema(id){const sc=SCHEMA[id],t=tableOf(id);if(!sc||!t||t.schemaV===1)return;
+  const w=tblW(id),old=w.meta,idx=sc.map(([n])=>w.cols.indexOf(n)),extra=w.cols.map((c,j)=>j).filter(j=>!idx.includes(j)),order=[...idx,...extra];
+  w.rows=w.rows.map(r=>order.map(j=>j<0?'':(r[j]??'')));
+  w.meta=[...sc.map(([,m])=>({t:m.t,...(m.o?{o:m.o.map(([n,c])=>({n,c}))}:{})})),...extra.map(j=>old[j])];
+  w.cols=[...sc.map(([n])=>n),...extra.map(j=>w.cols[j])];
+  w.meta.forEach((m,j)=>{if(m.t==='date')w.rows.forEach(r=>r[j]=nDate(r[j]))});
+  w.schemaV=1;w.at=new Date().toISOString();save();syncSoon()}
+let cellT=null,COLM=null;
+function touch(w){w.at=new Date().toISOString();save();clearTimeout(cellT);cellT=setTimeout(syncSoon,1200)}
+function cellSet(id,r,c,v){const w=tblW(id);if(!w.rows[r])return;w.rows[r][c]=v;touch(w)}
+function numDone(id,r,c,el){const v=el.innerText.replace(/[$£%,\s]/g,'');if(v!==el.innerText){el.innerText=v}cellSet(id,r,c,v);el.classList.toggle('bad',!!v&&!numLike(v))}
+const ICON={title:'Aa',text:'≡',num:'#',select:'▾',link:'↗',date:'◷'};
+const mI=m=>m.t==='num'?(m.f||'#'):ICON[m.t]||'≡';
+function selHTML(id,r,c,m,v){const o=m.o||[],cur=o.find(x=>x.n===v);
+  return `<select class="tsel ${v?'':'none'}" style="--sc:${cur?NCOL[cur.c]||NCOL.gray:NCOL.gray}" data-r="${r}" data-c="${c}" onchange="selSet('${id}',${r},${c},this)"><option value="">—</option>${o.map(x=>`<option ${x.n===v?'selected':''}>${esc(x.n)}</option>`).join('')}${v&&!cur?`<option selected>${esc(v)}</option>`:''}<option value="__new">＋ New option…</option></select>`}
+function selSet(id,r,c,el){let v=el.value;const w=tblW(id),m=w.meta[c];
+  if(v==='__new'){const n=(prompt('New option for '+w.cols[c])||'').trim();if(!n){el.value=w.rows[r][c]||'';return}m.o=m.o||[];if(!m.o.some(x=>x.n===n))m.o.push({n,c:NCK[m.o.length%NCK.length]});v=n;cellSet(id,r,c,v);return redraw()}
+  cellSet(id,r,c,v);const o=(m.o||[]).find(x=>x.n===v);el.style.setProperty('--sc',o?NCOL[o.c]||NCOL.gray:NCOL.gray);el.classList.toggle('none',!v)}
+function linkHTML(id,r,c,v,edit){return edit||!v?`<div contenteditable="plaintext-only" class="lin" data-ph="Paste link" data-r="${r}" data-c="${c}" oninput="cellSet('${id}',${r},${c},this.innerText.trim())" onkeydown="dKey(event)" onblur="linkBlur('${id}',${r},${c},this)">${esc(v)}</div>`
+  :`<div class="lnk"><a class="btn sm" href="${esc(goodUrl(v)||'#')}" target="_blank" rel="noopener">Open ↗</a><button class="x" title="Change link" onclick="linkEd('${id}',${r},${c},this)">✎</button></div>`}
+function linkBlur(id,r,c,el){const v=(tblW(id).rows[r]||[])[c]||'';if(v&&el.parentNode)setTimeout(()=>{if(el.isConnected&&document.activeElement!==el)el.parentNode.innerHTML=linkHTML(id,r,c,v)},150)}
+function linkEd(id,r,c,b){const td=b.closest('td');td.innerHTML=linkHTML(id,r,c,(tblW(id).rows[r]||[])[c]||'',1);const e=td.querySelector('[contenteditable]');e.focus();getSelection().selectAllChildren(e)}
+function dKey(e){if(e.key!=='Enter'||e.shiftKey)return;e.preventDefault();const tw=e.target.closest('.tw'),r=+e.target.dataset.r,c=e.target.dataset.c;
+  const n=tw&&tw.querySelector(`[data-r="${r+1}"][data-c="${c}"]`);if(n)n.focus();else e.target.blur()}
+function cellHTML(id,r,c,m,v){v=v??'';const a=`data-r="${r}" data-c="${c}" onkeydown="dKey(event)"`;
+  if(m.t==='title')return `<div class="tcell"><div contenteditable="plaintext-only" class="ttl" data-ph="Untitled" ${a} oninput="cellSet('${id}',${r},0,this.innerText.trim())">${esc(v)}</div><button class="x" title="Open notes page" onclick="openRow('${id}',${r})">↗</button><button class="x" title="Delete row" onclick="if(this.dataset.s)rowDel('${id}',${r});else{this.dataset.s=1;this.textContent='Delete?';this.classList.add('warn')}">✕</button></div>`;
+  if(m.t==='select')return selHTML(id,r,c,m,v);
+  if(m.t==='link')return linkHTML(id,r,c,v);
+  if(m.t==='date'){const iso=/^\d{4}-\d\d-\d\d$/.test(v)?v+'T00:00':/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v)?v:'';return iso||!v?`<input type="datetime-local" class="tdate" ${a} value="${iso}" onchange="cellSet('${id}',${r},${c},this.value)">`:`<div contenteditable="plaintext-only" class="tx" ${a} oninput="cellSet('${id}',${r},${c},this.innerText)">${esc(v)}</div>`}
+  if(m.t==='num')return `<div contenteditable="plaintext-only" class="nm" data-f="${m.f||'#'}" ${a} oninput="cellSet('${id}',${r},${c},this.innerText.trim())" onblur="numDone('${id}',${r},${c},this)">${esc(String(v).replace(/[$£%,]/g,''))}</div>`;
+  return `<div contenteditable="plaintext-only" class="tx" ${a} oninput="cellSet('${id}',${r},${c},this.innerText)">${esc(v)}</div>`}
+function colPanel(id,t,M){const j=COLM.j,m=M[j],T=[['text','Text'],['num','Number'],['select','Options'],['link','Link'],['date','Date']];
+  return `<div class="colp"><div class="row wrap" style="gap:8px"><input value="${esc(t.cols[j])}" style="width:auto;flex:1 1 200px;font-weight:600" onchange="colName('${id}',${j},this.value)">
+   ${j?`<div class="seg">${T.map(([k,n])=>`<button class="${m.t===k?'on':''}" onclick="colType('${id}',${j},'${k}')">${n}</button>`).join('')}</div>`:'<span class="sub">Row name column · each row opens its own notes page</span>'}</div>
+   ${m.t==='num'?`<div class="row" style="gap:8px"><span class="sub">Format</span><div class="seg">${[['#','Number #'],['$','Dollar $'],['%','Percent %']].map(([k,n])=>`<button class="${(m.f||'#')===k?'on':''}" onclick="colFmt('${id}',${j},'${k}')">${n}</button>`).join('')}</div></div>`:''}
+   ${m.t==='select'?`<div><div class="sub" style="margin-bottom:6px">Options · tap a dot to change colour</div>${(m.o||[]).map((o,k)=>`<div class="opt"><span class="dot" style="background:${NCOL[o.c]||NCOL.gray}" onclick="optCol('${id}',${j},${k})"></span><input value="${esc(o.n)}" onchange="optRen('${id}',${j},${k},this.value)" style="width:auto;flex:1;min-height:32px;padding:4px 10px"><button class="x" title="Remove option" onclick="optDel('${id}',${j},${k})">✕</button></div>`).join('')}<button class="ghost" onclick="optAdd('${id}',${j})">+ Add option</button></div>`:''}
+   <div class="row wrap" style="gap:8px">${j?`<button class="btn sm" onclick="colMove('${id}',${j},-1)" ${j<2?'disabled':''}>‹ Move left</button><button class="btn sm" onclick="colMove('${id}',${j},1)" ${j>=t.cols.length-1?'disabled':''}>Move right ›</button><button class="btn sm" onclick="if(this.dataset.s)colDel('${id}',${j});else{this.dataset.s=1;this.textContent='Tap again to delete'}">Delete column</button>`:''}<span style="flex:1"></span><button class="btn sm pri" onclick="COLM=null;redraw()">Done</button></div></div>`}
+function dbGrid(id,o){o=o||{};applySchema(id);const t=tableOf(id);if(!t)return '';const M=metaOf(t),n=t.cols.length;
+  return `<div class="tw"><div class="tbar"><input class="ttitle" value="${esc(t.title==='Untitled'?'Table':t.title)}" onchange="tblTitle('${id}',this.value)"><span class="sub">${t.rows.length} rows · ${n} columns</span><span style="flex:1"></span><button class="btn sm" onclick="colAdd('${id}')">+ Column</button>${o.full===false?'':`<button class="btn sm" onclick="openTable('${id}')">Full screen</button>`}</div>
+  ${COLM&&COLM.id===id?colPanel(id,t,M):''}
+  <div class="scroll" data-tid="${id}"><table class="dt db"><thead><tr>${t.cols.map((c,j)=>`<th class="${COLM&&COLM.id===id&&COLM.j===j?'on':''} ${M[j].t==='num'?'r':''}"><button class="thb" title="Column settings" onclick="COLM=COLM&&COLM.id==='${id}'&&COLM.j===${j}?null:{id:'${id}',j:${j}};redraw()"><span class="ti">${mI(M[j])}</span>${esc(c)}</button></th>`).join('')}</tr></thead>
+  <tbody>${t.rows.map((r,i)=>`<tr>${t.cols.map((_,j)=>`<td class="k-${M[j].t}">${cellHTML(id,i,j,M[j],r[j])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <button class="tadd" onclick="rowAdd('${id}')">+ Add row</button></div>`}
+function tblTitle(id,v){const w=tblW(id);w.title=v.trim()||'Table';touch(w)}
+function rowAdd(id){const w=tblW(id),last=w.rows[w.rows.length-1],nx=last&&/^\d+$/.test(String(last[0]).trim())?String(+last[0]+1):'';
+  const r=w.cols.map((_,j)=>j?'':nx);/* keep Timeframe etc. the same as the row above to save clicks */
+  w.meta.forEach((m,j)=>{if(m.t==='select'&&/timeframe/i.test(w.cols[j])&&last)r[j]=last[j]});
+  w.rows.push(r);w.links.push('');touch(w);redraw();
+  const sc=document.querySelector(`.scroll[data-tid="${id}"]`);if(sc){sc.scrollTop=sc.scrollHeight;const e=sc.querySelector(`[data-r="${w.rows.length-1}"][data-c="1"]`)||sc.querySelector(`[data-r="${w.rows.length-1}"]`);if(e)e.focus()}}
+function rowDel(id,r){const w=tblW(id);w.rows.splice(r,1);w.links.splice(r,1);touch(w);redraw();toast('Row deleted')}
+function colAdd(id){const w=tblW(id);w.cols.push('Column '+(w.cols.length+1));w.meta.push({t:'text'});w.rows.forEach(r=>r.push(''));touch(w);COLM={id,j:w.cols.length-1};redraw()}
+function colName(id,j,v){const w=tblW(id);w.cols[j]=v.trim()||w.cols[j];touch(w);redraw()}
+function colType(id,j,t){const w=tblW(id),m={t};
+  if(t==='num')m.f='#';if(t==='select'){const u=[...new Set(w.rows.map(r=>String(r[j]??'').trim()).filter(Boolean))].slice(0,30);m.o=u.map((n,k)=>({n,c:autoC(n,k)}))}
+  if(t==='date')w.rows.forEach(r=>r[j]=nDate(r[j]));w.meta[j]=m;touch(w);redraw()}
+function colFmt(id,j,f){const w=tblW(id);w.meta[j].f=f;touch(w);redraw()}
+function colMove(id,j,d){const w=tblW(id),k=j+d;if(k<1||k>=w.cols.length)return;const sw=a=>{[a[j],a[k]]=[a[k],a[j]]};sw(w.cols);sw(w.meta);w.rows.forEach(sw);touch(w);COLM={id,j:k};redraw()}
+function colDel(id,j){const w=tblW(id);if(!j)return;w.cols.splice(j,1);w.meta.splice(j,1);w.rows.forEach(r=>r.splice(j,1));touch(w);COLM=null;redraw();toast('Column deleted')}
+function optAdd(id,j){const w=tblW(id),m=w.meta[j];m.o=m.o||[];let n='Option '+(m.o.length+1);m.o.push({n,c:NCK[m.o.length%NCK.length]});touch(w);redraw()}
+function optRen(id,j,k,v){const w=tblW(id),o=w.meta[j].o[k],old=o.n;v=v.trim();if(!v||v===old)return;o.n=v;w.rows.forEach(r=>{if(r[j]===old)r[j]=v});touch(w);redraw()}
+function optDel(id,j,k){const w=tblW(id),o=w.meta[j].o[k];w.meta[j].o.splice(k,1);w.rows.forEach(r=>{if(r[j]===o.n)r[j]=''});touch(w);redraw()}
+function optCol(id,j,k){const w=tblW(id),o=w.meta[j].o[k];o.c=NCK[(NCK.indexOf(o.c)+1)%NCK.length];touch(w);redraw()}
 function openRow(tid,i){const t=tableOf(tid);let l=(t.links||[])[i];
-  if(!l){const w=pad(JSON.parse(JSON.stringify({title:t.title,cols:t.cols,rows:t.rows,links:t.links||[]})));l=w.links[i]=hex32();const now=new Date().toISOString();
-    S.tableEdits[tid]={...w,at:now};S.pageEdits[l]={title:w.rows[i][0]||'Untitled',md:'',at:now};save();syncSoon()}
+  if(!l){const w=tblW(tid);l=w.links[i]=hex32();S.pageEdits[l]={title:w.rows[i][0]||'Untitled',md:'',at:new Date().toISOString()};touch(w)}
   openPage(l,$('#drawer').classList.contains('on')?1:0)}
 function openTable(id){if(!$('#drawer').classList.contains('on'))STACK=[];STACK.push({k:'t',id});const t=tableOf(id);
-  showDrawer(backBar()+(t?`<h1 style="font-size:24px;margin-bottom:10px">${esc(t.title==='Untitled'?'Table':t.title)}</h1>`+(TED&&TED.k==='t'&&TED.id===id?gridEdit():gridView(t.cols,t.rows,{tid:id,edit:`tEditDb('${id}')`}))
-   :'<div class="empty">Tables load once sync is connected.</div>'),'full')}
-function tableInline(id){const t=tableOf(id);if(!t)return '';
-  return TED&&TED.k==='t'&&TED.id===id?gridEdit():gridView(t.cols,t.rows,{tid:id,title:t.title==='Untitled'?'Table':t.title,edit:`tEditDb('${id}')`,full:`openTable('${id}')`})}
+  showDrawer(backBar()+(t?dbGrid(id,{full:false}):'<div class="empty">Tables load once sync is connected.</div>'),'full')}
+function tableInline(id){return tableOf(id)?dbGrid(id):''}
 function rootPage(id,title){const p=pageOf(id),tids=p?[...new Set([...p.md.matchAll(/\(#t:([0-9a-f]{32})\)/g)].map(m=>m[1]))]:[];
   return `<div class="hero"><h1>${title}</h1>${p?`<div class="row"><button class="btn sm" onclick="addMdTable('${id}')">+ Table</button><button class="btn sm" onclick="addDbTable('${id}')">+ Examples table</button><button class="btn sm" onclick="openPage('${id}')">Edit page</button></div>`:''}</div>${tids.map(tableInline).join('')}${(()=>{if(!p)return `<div class="card md" style="margin-top:14px"><div class="empty">${ls.get(SY.TK)?'Loading your Notion pages…':'Connect sync in Settings to load this page.'}</div></div>`;
   const h=mdHTML(p.md.split('\n').filter(l=>!/^\s*\[[^\]]*\]\(#t:[0-9a-f]{32}\)\s*$/.test(l)).join('\n').replace(/<aside>\s*<\/aside>/g,''),id);return h.replace(/<[^>]+>/g,'').trim()||h.includes('<table')?`<div class="card md" style="margin-top:14px">${h}</div>`:''})()}`}
