@@ -110,6 +110,27 @@ select.sc-r{background:color-mix(in srgb,var(--dn) 22%,var(--panel2));border-col
 .plink{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px;padding:0;text-align:left}.plink:hover{color:var(--seal)}
 .lk{color:#8fb6f0;text-decoration:underline;text-underline-offset:3px;word-break:break-all}
 code{font-family:"JetBrains Mono",monospace;font-size:13px;background:var(--panel2);padding:1px 5px;border-radius:5px}
+.drawer.full{width:min(1400px,100%)}
+.tw{border:1px solid var(--line);border-radius:12px;margin:12px 0;background:var(--panel);overflow:hidden}
+.tw.ed{border-color:var(--seal)}
+.tw .tbar{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tw .scroll{border-radius:0;max-height:72vh}
+.dt{border-collapse:separate;border-spacing:0;font-size:13px;width:max-content;min-width:100%;line-height:1.45}
+.dt th,.dt td{text-align:left;white-space:normal;vertical-align:top;padding:7px 11px;min-width:70px;max-width:300px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.dt th:last-child,.dt td:last-child{border-right:0}
+.dt th{position:sticky;top:0;z-index:2;background:var(--panel2);color:var(--mute);font-weight:600;font-size:12px}
+.dt tbody tr:nth-child(even) td{background:rgba(255,255,255,.025)}
+.dt tbody tr:hover td{background:rgba(255,255,255,.05)}
+.dt td:first-child{position:sticky;left:0;z-index:1;background:var(--panel);font-weight:500}
+.dt th:first-child{position:sticky;left:0;z-index:3}
+.dt .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dt .cl{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;min-width:240px}.dt .cl.open{display:block}
+.dt.edit td,.dt.edit th{padding:4px 6px;min-width:110px}
+.dt.edit [contenteditable]{outline:none;min-height:24px;padding:4px 6px;border-radius:6px;white-space:pre-wrap;color:var(--ink)}
+.dt.edit [contenteditable]:focus{background:var(--panel2);box-shadow:0 0 0 1px var(--seal) inset}
+.dt.edit .rh,.dt.edit th.rh{min-width:0;width:1%;white-space:nowrap;padding:4px}
+.dt .hc{display:flex;align-items:flex-start;gap:4px}.dt .hc>div{flex:1}.dt .cb{display:flex;opacity:.35}.dt th:hover .cb{opacity:1}
+.dt .x{background:none;border:0;color:var(--mute);cursor:pointer;font-size:12px;padding:3px 5px;border-radius:5px}.dt .x:hover{background:var(--panel2);color:var(--ink)}
 .tbl.mt td,.tbl.mt th{white-space:normal;min-width:90px;max-width:340px;vertical-align:top}
 .gtask{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}.gtask.on input.bare{color:var(--faint);text-decoration:line-through}
 input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%}input.bare:focus{outline:none;border-bottom:1px solid var(--faint)}
@@ -128,14 +149,14 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <aside class="drawer" id="drawer"></aside>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v4';
+const TRADER_VERSION='trader-v5';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
 /* ---------- storage ---------- */
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 /* Empty start. Your data comes from the private TRADER-sync repo (Settings → Sync) or a backup file. */
-const EMPTY=()=>({v:1,accounts:[],capital:[],systems:[],trades:[],journal:[],check:{},calc:{asset:'BTC',entry:'',sl:'',qty:''},startedAt:'',pageEdits:{},gc:[],belts:[]});
+const EMPTY=()=>({v:1,accounts:[],capital:[],systems:[],trades:[],journal:[],check:{},calc:{asset:'BTC',entry:'',sl:'',qty:''},startedAt:'',pageEdits:{},tableEdits:{},gc:[],belts:[]});
 let S;try{S=JSON.parse(ls.get(KEY)||'null')}catch(e){S=null}
 if(!S)S=EMPTY();
 const RISK_NEW=['3 | Risk rules followed','1.5 | Risk rules unintentionally broken','0 | Risk rules broken'];
@@ -146,6 +167,8 @@ function migrate(){
   S.trades.forEach(t=>{if(t.risk&&!RISK_NEW.includes(t.risk)){const n=parseFloat(t.risk);t.risk=n>=3?RISK_NEW[0]:n>0?RISK_NEW[1]:RISK_NEW[2]}});
   if(!S.startedAt)S.startedAt=today();
   /* v2: TRW belt dates from the old belt widget */
+  /* v3: tableEdits store (edited/new tables) */
+  S.tableEdits??={};
   if(!S.belts.length)S.belts=[{id:'b-white',name:'White',from:'2024-08-26'},{id:'b-blue',name:'Blue',from:'2024-10-03'},{id:'b-purple',name:'Purple',from:'2026-02-19'}];
 }
 const save=()=>{if(!ls.set(KEY,JSON.stringify(S)))toast('Could not save on this device — storage full?')};
@@ -502,7 +525,7 @@ function openCap(id){const c=id?S.capital.find(x=>x.id===id):{id:uid('c'),date:t
   $('#drawer').classList.add('on');$('#dim').classList.add('on')}
 function saveCap(id){let c=S.capital.find(x=>x.id===id);if(!c){c={id,account:(acct().id||'')};S.capital.push(c)}
   document.querySelectorAll('#drawer [data-k]').forEach(el=>{c[el.dataset.k]=el.type==='number'?+el.value:el.value});closeDrawer();commit('Saved')}
-function closeDrawer(){$('#drawer').classList.remove('on');$('#dim').classList.remove('on');STACK=[];EDIT=null;if(['journal','dash','goals'].includes(page()))render()}
+function closeDrawer(){$('#drawer').classList.remove('on');$('#dim').classList.remove('on');STACK=[];EDIT=null;if(TED){TED=TW=null}if(['journal','dash','goals'].includes(page()))render()}
 
 /* ---------- Notion pages (from TRADER-sync: trader-pages.json + img/) ---------- */
 const ROOTS={playbook:'7bd6605257458256955801fb6e39aa35',backtest:'35e66052574581c3ac82c46e2b0b774e',sa:'3946605257458080ac03f0ddf5b9f360'};
@@ -520,12 +543,12 @@ function hydrateImgs(root){(root||document).querySelectorAll('img[data-img]').fo
 function inline(t){if(/^-?\d+\.\d{4,}$/.test(String(t).trim()))t=String(+(+t).toFixed(2));t=esc(t);
   t=t.replace(/!\[([^\]]*)\]\(#i:([\w.-]+)\)/g,(m,a,n)=>`<img data-img="${n}" alt="${a}" class="mdimg" onclick="window.open(this.src)">`);
   t=t.replace(/\[([^\]]+)\]\(#p:([0-9a-f]{32})\)/g,(m,a,id)=>`<button class="plink" onclick="openPage('${id}')">${a}</button>`);
-  t=t.replace(/\[([^\]]+)\]\(#t:([0-9a-f]{32})\)/g,(m,a,id)=>`<button class="plink" onclick="openTable('${id}')">${a==='Untitled'?((NP&&NP.tables[id]&&NP.tables[id].title!=='Untitled')?NP.tables[id].title:'Table'):a} ▦</button>`);
+  t=t.replace(/\[([^\]]+)\]\(#t:([0-9a-f]{32})\)/g,(m,a,id)=>`<button class="plink" onclick="openTable('${id}')">${a==='Untitled'||a==='New table'?((tableOf(id)&&tableOf(id).title!=='Untitled')?esc(tableOf(id).title):'Table'):a} ▦</button>`);
   t=t.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,(m,a,u)=>`<a class="lk" href="${u}" target="_blank" rel="noopener">${a}</a>`);
   t=t.replace(/(^|[\s(])(https?:\/\/[^\s<]+)/g,(m,s,u)=>`${s}<a class="lk" href="${u}" target="_blank" rel="noopener">${u.length>48?u.slice(0,46)+'…':u}</a>`);
   t=t.replace(/\*\*\*([^*]+)\*\*\*/g,'<b><i>$1</i></b>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*{4}/g,'').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<i>$2</i>').replace(/`([^`]+)`/g,'<code>$1</code>');
   return t}
-function mdHTML(src){
+function mdHTML(src,pid){let tix=0;
   src=(src||'').replace(/<img [^>]*>/g,'').replace(/<\/?u>/g,'').replace(/<br\s*\/?>/g,'\n').replace(/<\/?(span|div|p)[^>]*>/g,'');
   const L=src.split('\n'),o=[];let i=0;
   while(i<L.length){let l=L[i];
@@ -534,8 +557,8 @@ function mdHTML(src){
     if(/^---+$/.test(l.trim())){o.push('<hr>');i++;continue}
     if(/^>/.test(l)){const q=[];while(i<L.length&&/^>/.test(L[i]))q.push(L[i++].replace(/^>\s?/,''));const tx=q.filter(x=>x.trim());if(tx.length)o.push(`<blockquote>${tx.map(inline).join('<br>')}</blockquote>`);continue}
     let h=l.match(/^(#{1,4})\s+(.*)/);if(h){const n=Math.min(4,h[1].length+1);o.push(`<h${n} class="mh">${inline(h[2])}</h${n}>`);i++;continue}
-    if(/^\|/.test(l)){const rows=[];while(i<L.length&&/^\|/.test(L[i])){if(!/^\|[\s:|-]+\|$/.test(L[i]))rows.push(L[i].split('|').slice(1,-1).map(c=>inline(c.trim())));i++}
-      o.push(`<div class="scroll"><table class="tbl mt">${rows.map((r,j)=>`<tr>${r.map(c=>j?`<td>${c}</td>`:`<th>${c}</th>`).join('')}</tr>`).join('')}</table></div>`);continue}
+    if(/^\|/.test(l)){const rows=[];while(i<L.length&&/^\|/.test(L[i])){if(!SEP.test(L[i].trim()))rows.push(cells(L[i]));i++}
+      o.push(mdTableHTML(rows,pid,tix++));continue}
     if(/^\s*([-*]|\d+\.)\s/.test(l)){const items=[];while(i<L.length&&(/^\s*([-*]|\d+\.)\s/.test(L[i])||(/^\s{2,}\S/.test(L[i])&&items.length))){const m=L[i].match(/^(\s*)([-*]|\d+\.)\s+(.*)/);
         if(m)items.push({d:Math.floor(m[1].length/4),n:/\d/.test(m[2]),t:m[3]});else items[items.length-1].t+=' '+L[i].trim();i++}
       o.push(items.map(it=>`<div class="li2" style="padding-left:${it.d*18+18}px"><span class="bul">${it.n?'›':'•'}</span>${inline(it.t.replace(/^\[ \]\s*/,'☐ ').replace(/^\[x\]\s*/i,'☑ '))}</div>`).join(''));continue}
@@ -544,22 +567,76 @@ function mdHTML(src){
   return o.join('')}
 function pageOf(id){const p=NP&&NP.pages[id],e=S.pageEdits[id];if(!p&&!e)return null;return{...(p||{title:'',props:[],md:''}),...(e||{})}}
 let STACK=[],EDIT=null;
-function showDrawer(html,wide){$('#drawer').className='drawer'+(wide?' wide':'');$('#drawer').innerHTML=html;$('#drawer').classList.add('on');$('#dim').classList.add('on');hydrateImgs($('#drawer'));$('#drawer').scrollTop=0}
+function showDrawer(html,wide){$('#drawer').className='drawer'+(wide==='full'?' full':wide?' wide':'');$('#drawer').innerHTML=html;$('#drawer').classList.add('on');$('#dim').classList.add('on');hydrateImgs($('#drawer'));$('#drawer').scrollTop=0}
 const backBar=()=>`<div class="row between" style="margin-bottom:10px">${STACK.length>1?'<button class="btn sm" onclick="goBack()">‹ Back</button>':'<span></span>'}<button class="btn sm" onclick="closeDrawer()">Close</button></div>`;
 function goBack(){STACK.pop();const t=STACK.pop();if(!t)return closeDrawer();t.k==='p'?openPage(t.id):openTable(t.id)}
 function openPage(id,keep){if(!keep&&!$('#drawer').classList.contains('on'))STACK=[];STACK.push({k:'p',id});const p=pageOf(id);
   if(!p)return showDrawer(backBar()+`<div class="empty">${NP?'This page wasn\'t in the Notion export.':'Pages load once sync is connected (Settings → Sync).'}</div>`,1);
   showDrawer(backBar()+(EDIT===id?`<input type="text" id="pgT" value="${esc(p.title)}" style="font:700 22px 'Inter Tight',sans-serif;margin-bottom:8px"><textarea id="pgM" style="min-height:60vh;font-size:14px;font-family:'JetBrains Mono',monospace">${esc(p.md)}</textarea><div class="sub" style="margin:6px 0">Links to other pages look like [Name](#p:…) — leave those as they are.</div><button class="btn pri" onclick="savePage('${id}')">Done editing</button>`
-   :`<div class="row between"><h1 style="font-size:26px">${esc(p.title)}</h1><button class="btn sm" onclick="EDIT='${id}';STACK.pop();openPage('${id}',1)">Edit</button></div>${(p.props||[]).length?`<div class="row wrap" style="gap:6px;margin:10px 0">${p.props.filter(([k])=>!/^(Is |Helper|Current Balance)/.test(k)).map(([k,v])=>`<span class="pill">${esc(k)}: ${esc(v)}</span>`).join('')}</div>`:''}<div class="md">${mdHTML(p.md)||'<div class="empty">Empty page.</div>'}</div>`),1)}
+   :`<div class="row between"><h1 style="font-size:26px">${esc(p.title)}</h1><div class="row"><button class="btn sm" onclick="addMdTable('${id}')">+ Table</button><button class="btn sm" onclick="addDbTable('${id}')">+ Examples table</button><button class="btn sm" onclick="EDIT='${id}';STACK.pop();openPage('${id}',1)">Edit text</button></div></div>${(p.props||[]).length?`<div class="row wrap" style="gap:6px;margin:10px 0">${p.props.filter(([k])=>!/^(Is |Helper|Current Balance)/.test(k)).map(([k,v])=>`<span class="pill">${esc(k)}: ${esc(v)}</span>`).join('')}</div>`:''}<div class="md">${mdHTML(p.md,id)||'<div class="empty">Empty page.</div>'}</div>`),/(^|\n)\|/.test(p.md)||(TED&&TED.pid===id)?'full':1)}
 function savePage(id){S.pageEdits[id]={title:$('#pgT').value,md:$('#pgM').value,at:new Date().toISOString()};EDIT=null;save();syncSoon();STACK.pop();openPage(id,1);toast('Saved')}
-function openTable(id){if(!$('#drawer').classList.contains('on'))STACK=[];STACK.push({k:'t',id});const t=NP&&NP.tables[id];
-  showDrawer(backBar()+(t?`<h1 style="font-size:24px;margin-bottom:10px">${esc(t.title==='Untitled'?'Table':t.title)} <span class="sub">${t.rows.length} rows</span></h1>
-   <div class="scroll" style="max-height:78vh"><table class="tbl mt"><tr>${t.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${t.rows.map((r,i)=>`<tr>${r.map((c,j)=>`<td>${j===0&&t.links[i]?`<button class="plink" onclick="openPage('${t.links[i]}',1)">${esc(c||'Untitled')}</button>`:inline(c)}</td>`).join('')}</tr>`).join('')}</table></div>`
-   :'<div class="empty">Tables load once sync is connected.</div>'),1)}
-function tableInline(id){const t=NP&&NP.tables[id];if(!t)return '';
-  return `<div class="card" style="margin-top:14px"><header><h2>${esc(t.title==='Untitled'?'Table':t.title)}</h2><button class="btn sm" onclick="openTable('${id}')">Full table</button></header><div class="scroll"><table class="tbl mt"><tr>${t.cols.slice(0,6).map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${t.rows.map((r,i)=>`<tr>${r.slice(0,6).map((c,j)=>`<td>${j===0&&t.links[i]?`<button class="plink" onclick="openPage('${t.links[i]}')"><b>${esc(c||'Untitled')}</b></button>`:inline(c)}</td>`).join('')}</tr>`).join('')}</table></div></div>`}
+/* ---------- tables: view + edit (Notion tables and tables written in pages) ---------- */
+const SEP=/^\|(\s*:?-{2,}:?\s*\|)+$/;
+const cells=l=>l.split('|').slice(1,-1).map(c=>c.trim());
+const hex32=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+function tableOf(id){return (S.tableEdits&&S.tableEdits[id])||(NP&&NP.tables[id])||null}
+let TED=null,TW=null; /* table being edited + its working copy (only saved on Done) */
+const numLike=c=>/^[-+−]?[$£]?\d[\d,]*(\.\d+)?\s*(%|R|h|x|min)?$/.test(String(c).trim());
+function colNum(rows,j){const v=rows.map(r=>r[j]).filter(c=>c!=null&&String(c).trim()&&String(c).trim()!=='—');return v.length>0&&v.filter(numLike).length/v.length>=.8}
+function cellView(c){const s=String(c??'').trim();if(!s)return'';
+  if(/^https?:\/\/\S+$/.test(s))return `<a class="btn sm" href="${esc(s)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open ↗</a>`;
+  const h=inline(s);return s.length>110?`<div class="cl" title="Tap to expand" onclick="this.classList.toggle('open')">${h}</div>`:h}
+function gridView(cols,rows,o){o=o||{};const R=cols.map((_,j)=>colNum(rows,j));
+  return `<div class="tw">${o.head!==false?`<div class="tbar"><b>${o.title?esc(o.title):''}</b><span class="sub">${rows.length} rows · ${cols.length} columns</span><span style="flex:1"></span>${o.full?`<button class="btn sm" onclick="${o.full}">Full screen</button>`:''}${o.edit?`<button class="btn sm" onclick="${o.edit}">Edit table</button>`:''}</div>`:''}
+  <div class="scroll"><table class="dt"><thead><tr>${cols.map((c,j)=>`<th class="${R[j]?'r':''}">${inline(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr>${cols.map((_,j)=>{const c=r[j]??'';
+    return `<td class="${R[j]?'r':''}">${j===0&&o.tid?`<button class="plink" onclick="openRow('${o.tid}',${i})"><b>${esc(c||'Untitled')}</b></button>`:cellView(c)}</td>`}).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length||1}" class="sub">No rows yet.</td></tr>`}</tbody></table></div></div>`}
+function gridEdit(){const w=TW,db=TED.k==='t';
+  return `<div class="tw ed"><div class="tbar">${db?`<input id="twT" value="${esc(w.title||'')}" oninput="TW.title=this.value" style="width:auto;flex:0 1 260px;font-weight:600">`:'<b>Editing table</b>'}<span class="sub">${w.rows.length} rows · ${w.cols.length} columns</span><span style="flex:1"></span>
+   <button class="btn sm" onclick="tAddRow()">+ Row</button><button class="btn sm" onclick="tAddCol()">+ Column</button>${db?'':`<button class="btn sm" onclick="if(this.dataset.s)tDelTable();else{this.dataset.s=1;this.textContent='Tap again to delete'}">Delete table</button>`}<button class="btn sm" onclick="tCancel()">Cancel</button><button class="btn sm pri" onclick="tDone()">Done</button></div>
+  <div class="scroll"><table class="dt edit"><thead><tr><th class="rh"></th>${w.cols.map((c,j)=>`<th><div class="hc"><div contenteditable="plaintext-only" data-r="-1" data-c="${j}" oninput="TW.cols[${j}]=this.innerText.trim()" onkeydown="tKey(event)">${esc(c)}</div><span class="cb"><button class="x" title="Move left" onclick="tMoveCol(${j},-1)">‹</button><button class="x" title="Move right" onclick="tMoveCol(${j},1)">›</button><button class="x" title="Delete column" onclick="tDelCol(${j})">✕</button></span></div></th>`).join('')}</tr></thead>
+  <tbody>${w.rows.map((r,i)=>`<tr><td class="rh"><button class="x" title="Delete row" onclick="tDelRow(${i})">✕</button><button class="x" title="Insert row below" onclick="tAddRow(${i})">+</button></td>${w.cols.map((_,j)=>`<td><div contenteditable="plaintext-only" data-r="${i}" data-c="${j}" oninput="TW.rows[${i}][${j}]=this.innerText" onkeydown="tKey(event)">${esc(r[j]??'')}</div></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="sub" style="padding:8px 10px">Enter = next row · Shift+Enter = new line · nothing saves until Done</div></div>`}
+function tKey(e){if(e.key!=='Enter'||e.shiftKey)return;e.preventDefault();const r=+e.target.dataset.r,c=e.target.dataset.c;let n=document.querySelector(`.tw.ed [data-r="${r+1}"][data-c="${c}"]`);if(!n){tAddRow();n=document.querySelector(`.tw.ed [data-r="${r+1}"][data-c="${c}"]`)}if(n)n.focus()}
+function pad(w){w.rows=w.rows.map(r=>{r=[...r];while(r.length<w.cols.length)r.push('');return r.slice(0,w.cols.length)});if(w.links)while(w.links.length<w.rows.length)w.links.push('');return w}
+function redraw(){const d=$('#drawer'),on=d.classList.contains('on'),sy=on?d.scrollTop:scrollY,sc=$('.tw.ed .scroll'),sx=sc?sc.scrollLeft:0,st=sc?sc.scrollTop:0;
+  if(on){const t=STACK.pop();t.k==='p'?openPage(t.id,1):openTable(t.id)}else render();
+  if(on)d.scrollTop=sy;else scrollTo(0,sy);const n=$('.tw.ed .scroll');if(n){n.scrollLeft=sx;n.scrollTop=st}}
+function tEditDb(id){const t=tableOf(id);if(!t)return;TW=pad(JSON.parse(JSON.stringify({title:t.title,cols:t.cols,rows:t.rows,links:t.links||[]})));TED={k:'t',id};redraw()}
+function mdTablesRaw(md){const L=(md||'').split('\n'),out=[];for(let i=0;i<L.length;){if(/^\|/.test(L[i])){const s0=i,rows=[];while(i<L.length&&/^\|/.test(L[i])){if(!SEP.test(L[i].trim()))rows.push(cells(L[i]));i++}out.push({s:s0,e:i,rows})}else i++}return out}
+function tEditMd(pid,n){const tb=mdTablesRaw(pageOf(pid).md)[n];if(!tb)return toast("Couldn't find that table");TW=pad({cols:[...(tb.rows[0]||['Column 1'])],rows:tb.rows.slice(1).map(r=>[...r])});TED={k:'m',pid,i:n};redraw()}
+function tAddRow(at){const r=TW.cols.map(()=>'');if(at==null){TW.rows.push(r);if(TW.links)TW.links.push('')}else{TW.rows.splice(at+1,0,r);if(TW.links)TW.links.splice(at+1,0,'')}redraw()}
+function tAddCol(){TW.cols.push('Column '+(TW.cols.length+1));TW.rows.forEach(r=>r.push(''));redraw()}
+function tDelRow(i){TW.rows.splice(i,1);if(TW.links)TW.links.splice(i,1);redraw()}
+function tDelCol(j){if(TW.cols.length<2)return toast('A table needs at least 1 column');TW.cols.splice(j,1);TW.rows.forEach(r=>r.splice(j,1));redraw()}
+function tMoveCol(j,d){const k=j+d;if(k<0||k>=TW.cols.length)return;const sw=a=>{[a[j],a[k]]=[a[k],a[j]]};sw(TW.cols);TW.rows.forEach(sw);redraw()}
+const mdCell=c=>String(c??'').replace(/\|/g,'/').replace(/\s*\n+\s*/g,' ').trim();
+const mdTable=w=>['| '+w.cols.map(mdCell).join(' | ')+' |','| '+w.cols.map(()=>'---').join(' | ')+' |',...w.rows.map(r=>'| '+r.map(mdCell).join(' | ')+' |')];
+function setPageMd(pid,md){const p=pageOf(pid);S.pageEdits[pid]={title:p?p.title:'',md,at:new Date().toISOString()}}
+function tDone(){const now=new Date().toISOString();
+  if(TED.k==='t'){S.tableEdits[TED.id]={title:TW.title||'Table',cols:TW.cols,rows:TW.rows,links:TW.links||[],at:now}}
+  else{const md=pageOf(TED.pid).md,tb=mdTablesRaw(md)[TED.i],L=md.split('\n');L.splice(tb.s,tb.e-tb.s,...mdTable(TW));setPageMd(TED.pid,L.join('\n'))}
+  TED=TW=null;save();syncSoon();redraw();toast('Table saved')}
+function tCancel(){TED=TW=null;redraw()}
+function tDelTable(){const md=pageOf(TED.pid).md,tb=mdTablesRaw(md)[TED.i],L=md.split('\n');L.splice(tb.s,tb.e-tb.s);setPageMd(TED.pid,L.join('\n'));TED=TW=null;save();syncSoon();redraw();toast('Table deleted')}
+function mdTableHTML(rows,pid,n){if(pid&&TED&&TED.k==='m'&&TED.pid===pid&&TED.i===n)return gridEdit();
+  return gridView(rows[0]||[],rows.slice(1),{edit:pid?`tEditMd('${pid}',${n})`:'',head:!!pid})}
+function addMdTable(pid){const p=pageOf(pid)||{title:'',md:''},md=(p.md||'').replace(/\s*$/,'')+'\n\n| Column 1 | Column 2 | Column 3 |\n| --- | --- | --- |\n|  |  |  |\n|  |  |  |\n';
+  setPageMd(pid,md);save();TW=pad({cols:['Column 1','Column 2','Column 3'],rows:[['','',''],['','','']]});TED={k:'m',pid,i:mdTablesRaw(md).length-1};redraw()}
+function addDbTable(pid){const id=hex32(),p=pageOf(pid)||{title:'',md:''};S.tableEdits[id]={title:'New table',cols:['Name','Notes'],rows:[['',''],['','']],links:[],at:new Date().toISOString()};
+  setPageMd(pid,(p.md||'').replace(/\s*$/,'')+`\n\n[New table](#t:${id})\n`);save();
+  TW=pad(JSON.parse(JSON.stringify(S.tableEdits[id])));TED={k:'t',id};if($('#drawer').classList.contains('on'))openTable(id);else render()}
+function openRow(tid,i){const t=tableOf(tid);let l=(t.links||[])[i];
+  if(!l){const w=pad(JSON.parse(JSON.stringify({title:t.title,cols:t.cols,rows:t.rows,links:t.links||[]})));l=w.links[i]=hex32();const now=new Date().toISOString();
+    S.tableEdits[tid]={...w,at:now};S.pageEdits[l]={title:w.rows[i][0]||'Untitled',md:'',at:now};save();syncSoon()}
+  openPage(l,$('#drawer').classList.contains('on')?1:0)}
+function openTable(id){if(!$('#drawer').classList.contains('on'))STACK=[];STACK.push({k:'t',id});const t=tableOf(id);
+  showDrawer(backBar()+(t?`<h1 style="font-size:24px;margin-bottom:10px">${esc(t.title==='Untitled'?'Table':t.title)}</h1>`+(TED&&TED.k==='t'&&TED.id===id?gridEdit():gridView(t.cols,t.rows,{tid:id,edit:`tEditDb('${id}')`}))
+   :'<div class="empty">Tables load once sync is connected.</div>'),'full')}
+function tableInline(id){const t=tableOf(id);if(!t)return '';
+  return TED&&TED.k==='t'&&TED.id===id?gridEdit():gridView(t.cols,t.rows,{tid:id,title:t.title==='Untitled'?'Table':t.title,edit:`tEditDb('${id}')`,full:`openTable('${id}')`})}
 function rootPage(id,title){const p=pageOf(id),tids=p?[...new Set([...p.md.matchAll(/\(#t:([0-9a-f]{32})\)/g)].map(m=>m[1]))]:[];
-  return `<div class="hero"><h1>${title}</h1>${p?`<button class="btn sm" onclick="openPage('${id}')">Edit page</button>`:''}</div>${tids.map(tableInline).join('')}<div class="card md" style="margin-top:14px">${p?mdHTML(p.md):`<div class="empty">${ls.get(SY.TK)?'Loading your Notion pages…':'Connect sync in Settings to load this page.'}</div>`}</div>`}
+  return `<div class="hero"><h1>${title}</h1>${p?`<div class="row"><button class="btn sm" onclick="addMdTable('${id}')">+ Table</button><button class="btn sm" onclick="addDbTable('${id}')">+ Examples table</button><button class="btn sm" onclick="openPage('${id}')">Edit page</button></div>`:''}</div>${tids.map(tableInline).join('')}${(()=>{if(!p)return `<div class="card md" style="margin-top:14px"><div class="empty">${ls.get(SY.TK)?'Loading your Notion pages…':'Connect sync in Settings to load this page.'}</div></div>`;
+  const h=mdHTML(p.md.split('\n').filter(l=>!/^\s*\[[^\]]*\]\(#t:[0-9a-f]{32}\)\s*$/.test(l)).join('\n').replace(/<aside>\s*<\/aside>/g,''),id);return h.replace(/<[^>]+>/g,'').trim()||h.includes('<table')?`<div class="card md" style="margin-top:14px">${h}</div>`:''})()}`}
 function libraryPage(){return `<div class="hero"><h1>Library</h1></div><div class="grid">${LIB.map(([n,id])=>`<div class="card c4"><header><h2>${n}</h2><button class="btn sm" onclick="openPage('${id}')">Open</button></header><div class="sub">${pageOf(id)?esc((pageOf(id).md.replace(/[#*>\[\]()|<\/a-z>-]+/g,' ').replace(/\s+/g,' ').trim()).slice(0,140))+'…':'Loads with sync'}</div></div>`).join('')}</div>`}
 
 /* ---------- Reports (worked out live, replaces Notion report views) ---------- */
@@ -667,6 +744,7 @@ const toArr=o=>Object.entries(o||{}).map(([id,v])=>({id,...v})),toObj=a=>Object.
 function mergeAll(b,l,r){const o={...r,...l};
   ['accounts','capital','systems','trades','journal','gc','belts'].forEach(k=>o[k]=merge3(b&&b[k],l[k]||[],r[k]||[]));
   o.pageEdits=toObj(merge3(toArr(b&&b.pageEdits),toArr(l.pageEdits),toArr(r.pageEdits)));
+  o.tableEdits=toObj(merge3(toArr(b&&b.tableEdits),toArr(l.tableEdits),toArr(r.tableEdits)));
   o.check=toObj(merge3(toArr(b&&b.check),toArr(l.check),toArr(r.check)));
   o.startedAt=[l.startedAt,r.startedAt].filter(Boolean).sort()[0]||'';o.v=Math.max(l.v||0,r.v||0);return o}
 async function syncNow(quiet){
