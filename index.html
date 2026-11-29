@@ -178,7 +178,7 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <aside class="drawer" id="drawer"></aside>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v8';
+const TRADER_VERSION='trader-v9';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -202,6 +202,8 @@ function migrate(){
   S.beltPath??=[];
   /* v4: GC week 23 Nov 2026 is week 93 */
   S.gc.forEach(w=>{if(w.id==='gw69-2026-11-23'&&w.weekNumber===69)w.weekNumber=93});
+  /* v5: GC weeks run Sunday to Sunday — week 93 = 29 Nov – 6 Dec 2026 */
+  S.gc.forEach(w=>{if(w.id==='gw69-2026-11-23'&&w.weekStart==='2026-11-23')w.weekStart='2026-11-29'});
   if(!S.belts.length)S.belts=[{id:'b-white',name:'White',from:'2024-08-26'},{id:'b-blue',name:'Blue',from:'2024-10-03'},{id:'b-purple',name:'Purple',from:'2026-02-19'}];
 }
 const save=()=>{if(!ls.set(KEY,JSON.stringify(S)))toast('Could not save on this device — storage full?')};
@@ -715,7 +717,7 @@ function gcTask(w,t,tier,editable){const isD=t.type==='done'&&(+t.done||0)>=1,bd
 function ring(pct,c,size){const r=26,C=2*Math.PI*r;return `<svg width="${size||64}" height="${size||64}" viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--panel2)" stroke-width="7"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C*Math.min(pct,100)/100} ${C}" transform="rotate(-90 32 32)" style="transition:stroke-dasharray .6s"/></svg>`}
 function gcWeekHTML(w,editable){if(!w)return '<div class="empty">No week here yet.</div>';const{total,bd}=gcPoints(w),pct=total*10,bc=pct>=70?'#3DA882':pct>=50?'#C8912A':'#C0442A';
   const msg=total>=10?'Perfect week. Claim your top reward.':total>=9?'Outstanding — 9+ reward unlocked.':total>=8?'8+ reward unlocked. Push for 9.':total>=7?'Reward unlocked. Push for 8.':(7-total).toFixed(1)+'pt to unlock your first reward.';
-  const reviewed=RQ.some(([k])=>(w.review||{})[k]&&w.review[k].trim()),ws=w.weekStart,we=ws?addD(ws,6):'';
+  const reviewed=RQ.some(([k])=>(w.review||{})[k]&&w.review[k].trim()),ws=w.weekStart,we=ws?addD(ws,7):'';
   return `<div class="card gcsheet">
    <div class="gchead">
     <div class="wkbadge" title="Tap to change the week number"><span>WEEK</span>${editable?`<input class="wknum" type="number" min="1" value="${w.weekNumber}" onchange="gcNum('${w.id}',this.value)">`:`<b>${w.weekNumber}</b>`}</div>
@@ -749,7 +751,7 @@ function gcType(id,tier,tid){const t=gcFind(id).tasks[tier].find(x=>String(x.id)
 function gcStart(){S.gc.push({id:'gw1-'+monday(today()),weekNumber:1,weekStart:monday(today()),focus:'',tasks:{focus:[],progress:[],maintain:[]},rewards:{},review:{},archived:false});gcSave()}
 function gcNew(){const c=gcCur();if(!c)return gcStart();const reviewed=RQ.some(([k])=>(c.review||{})[k]&&c.review[k].trim());
   if(!confirm(reviewed?'Start a new week? This week saves to history.':`You haven't reviewed week ${c.weekNumber} yet. Start a new week anyway?`))return;
-  c.archived=true;c.finalScore=+gcPoints(c).total.toFixed(2);const n=c.weekNumber+1,ws=monday(today());
+  c.archived=true;c.finalScore=+gcPoints(c).total.toFixed(2);const n=c.weekNumber+1,ws=c.weekStart?addD(c.weekStart,7):today();
   S.gc.push({id:'gw'+n+'-'+ws,weekNumber:n,weekStart:ws,focus:'',tasks:{focus:[],progress:[],maintain:[]},rewards:{},review:{},archived:false});GT='current';commit('Week '+n+' started')}
 function gcReview(id){const w=gcFind(id);w.review??={};
   showDrawer(`<div class="row between" style="margin-bottom:14px"><h2>Week ${w.weekNumber} review</h2><button class="btn sm" onclick="closeDrawer()">Done</button></div><div class="col">${RQ.map(([k,q])=>`<label class="f">${q}<textarea rows="3" oninput="gcFind('${id}').review['${k}']=this.value;gcSave(1)">${esc(w.review[k]||'')}</textarea></label>`).join('')}</div>`)}
