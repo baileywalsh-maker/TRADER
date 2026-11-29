@@ -178,7 +178,7 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <aside class="drawer" id="drawer"></aside>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v7';
+const TRADER_VERSION='trader-v8';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -569,7 +569,7 @@ async function syncPages(){const f='trader-pages.json',r=await fetch(api(f),{hea
   const raw=await fetch(api(f)+'?r='+Date.now(),{headers:hdr({Accept:'application/vnd.github.raw+json'}),cache:'no-store'});if(!raw.ok)return;
   const t=await raw.text();NP=JSON.parse(t);try{const c=await caches.open('trader-pages');await c.put('./pages.json',new Response(t));ls.set('trader_pages_sha',j.sha)}catch(e){}}
 /* pages are ~5MB, too big for localStorage, so they live in the browser's cache store */
-(async()=>{try{if(NP)return;const c=await caches.open('trader-pages'),r=await c.match('./pages.json');if(r&&!NP){NP=await r.json();if(!$('#drawer').classList.contains('on'))render()}}catch(e){}})();
+(async()=>{try{if(NP)return;const c=await caches.open('trader-pages'),r=await c.match('./pages.json');if(r&&!NP){NP=await r.json();if(!$('#drawer').classList.contains('on'))renderSoon()}}catch(e){}})();
 const IMG={};
 async function loadImg(n,el){try{if(!IMG[n]){const r=await fetch(api('img/'+n),{headers:hdr({Accept:'application/vnd.github.raw+json'})});if(!r.ok)throw 0;IMG[n]=URL.createObjectURL(await r.blob())}el.src=IMG[n]}catch(e){el.alt='Image needs sync'}}
 function hydrateImgs(root){(root||document).querySelectorAll('img[data-img]').forEach(el=>{if(!el.src)loadImg(el.dataset.img,el)})}
@@ -743,7 +743,7 @@ function gcNum(id,v){v=Math.round(+v);if(!(v>0))return render();gcFind(id).weekN
 function gcW(id,k,v){gcFind(id)[k]=v;gcSave(1)}
 function gcR(id,k,v){(gcFind(id).rewards??={})[k]=v;gcSave(1)}
 function gcSet(id,tier,tid,k,v,quiet){const t=gcFind(id).tasks[tier].find(x=>String(x.id)===String(tid));t[k]=v;gcSave(quiet)}
-function gcAdd(id,tier){gcFind(id).tasks[tier].push({id:Date.now()+Math.random(),name:'',type:'done',done:0,target:1});gcSave()}
+function gcAdd(id,tier){const nid=Date.now()+Math.random();gcFind(id).tasks[tier].push({id:nid,name:'',type:'done',done:0,target:1});gcSave();const el=[...document.querySelectorAll('.gtask input.bare')].find(e=>(e.getAttribute('oninput')||'').includes("'"+nid+"'"));if(el)el.focus()}
 function gcDel(id,tier,tid){const w=gcFind(id);w.tasks[tier]=w.tasks[tier].filter(x=>String(x.id)!==String(tid));gcSave()}
 function gcType(id,tier,tid){const t=gcFind(id).tasks[tier].find(x=>String(x.id)===String(tid));t.type=t.type==='done'?'qty':'done';t.done=0;t.target=t.type==='qty'?20:1;gcSave()}
 function gcStart(){S.gc.push({id:'gw1-'+monday(today()),weekNumber:1,weekStart:monday(today()),focus:'',tasks:{focus:[],progress:[],maintain:[]},rewards:{},review:{},archived:false});gcSave()}
@@ -845,17 +845,29 @@ async function syncNow(quiet){
       if(rem){const R=JSON.parse(rem.text).data;if(!base){ls.set('trader_pre_sync_backup',JSON.stringify(S));next=R}else next=mergeAll(base,S,R)}else next=S;
       next.calc=S.calc;S=next;migrate();autoJournal();save();
       if(rem&&JSON.stringify(JSON.parse(rem.text).data)===JSON.stringify(S)){ls.set(SY.BASE,JSON.stringify(S));break}
-      const res=await ghPut(SY.file,JSON.stringify({__traderSync:1,updatedAt:new Date().toISOString(),updatedBy:'app',data:S}),rem&&rem.sha);if(res==='conflict')continue;
-      ls.set(SY.BASE,JSON.stringify(S));break}
+      const sent=JSON.stringify(S);/* base = exactly what was sent, so typing during the upload still counts as a new change */
+      const res=await ghPut(SY.file,'{"__traderSync":1,"updatedAt":'+JSON.stringify(new Date().toISOString())+',"updatedBy":"app","data":'+sent+'}',rem&&rem.sha);if(res==='conflict')continue;
+      ls.set(SY.BASE,sent);break}
     try{await syncPages()}catch(e){}
     syncState.msg='';syncState.last=lt(new Date());
   }catch(e){syncState.msg='Sync failed: '+e.message;toast('Sync failed: '+e.message)}
-  syncState.busy=false;if(!$('#drawer').classList.contains('on'))render()}
+  syncState.busy=false;if(!$('#drawer').classList.contains('on'))renderSoon()}
 let syncT=null;const syncSoon=()=>{if(!ls.get(SY.TK))return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(true),2500)};
 function commit(msg){save();syncSoon();render();if(msg)toast(msg)}
 
 /* ---------- boot ---------- */
-function render(){autoJournal();nav();const p=page();
+/* keep the cursor where it was across redraws (Bailey kept losing his typing, Nov 2026) */
+const FK=['oninput','onchange','data-r','data-c','id','placeholder'];
+const fsig=el=>FK.map(n=>el.getAttribute(n)||'').join('|');
+function focusKey(a){if(!a||a===document.body||!a.matches('input,textarea,select,[contenteditable]'))return null;const at=fsig(a);if(!at.replace(/\|/g,''))return null;
+  let ss=null,se=null;try{ss=a.selectionStart;se=a.selectionEnd}catch(e){}return{tag:a.tagName,at,ss,se}}
+function refocus(k){if(!k)return;for(const el of document.querySelectorAll(k.tag))if(fsig(el)===k.at){el.focus({preventScroll:true});try{if(k.ss!=null)el.setSelectionRange(k.ss,k.se)}catch(e){}return}}
+const typing=()=>!!focusKey(document.activeElement);
+/* background redraws (sync, page loads) wait until you click out of the box you're typing in */
+function renderSoon(){if(!typing())return render();if(renderSoon.w)return;renderSoon.w=1;
+  const f=()=>setTimeout(()=>{if(typing())return;document.removeEventListener('focusout',f);renderSoon.w=0;if(!$('#drawer').classList.contains('on'))render()},60);document.addEventListener('focusout',f)}
+function render(){const fk=focusKey(document.activeElement);renderMain();refocus(fk)}
+function renderMain(){autoJournal();nav();const p=page();
   $('#main').innerHTML=p==='dash'?dash():p==='journal'?journalPage():p==='log'?logPage():p==='accounts'?accountsPage():p==='settings'?settingsPage():p==='reports'?reportsPage():p==='library'?libraryPage():p==='goals'?goalsPage():ROOTS[p]?rootPage(ROOTS[p],PAGES.find(x=>x[0]===p)[1]):soon('');hydrateImgs($('#main'));tick()}
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 migrate();if(autoJournal())save();
