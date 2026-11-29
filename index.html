@@ -132,6 +132,34 @@ code{font-family:"JetBrains Mono",monospace;font-size:13px;background:var(--pane
 .dt .hc{display:flex;align-items:flex-start;gap:4px}.dt .hc>div{flex:1}.dt .cb{display:flex;opacity:.35}.dt th:hover .cb{opacity:1}
 .dt .x{background:none;border:0;color:var(--mute);cursor:pointer;font-size:12px;padding:3px 5px;border-radius:5px}.dt .x:hover{background:var(--panel2);color:var(--ink)}
 .tbl.mt td,.tbl.mt th{white-space:normal;min-width:90px;max-width:340px;vertical-align:top}
+.gcsheet{padding:0;overflow:hidden}
+.gchead{display:flex;gap:20px;align-items:center;padding:20px 22px;border-bottom:1px solid var(--line);background:linear-gradient(120deg,rgba(228,87,46,.10),transparent 55%);flex-wrap:wrap}
+.wkbadge{display:flex;flex-direction:column;align-items:center;justify-content:center;width:96px;height:96px;border-radius:20px;background:var(--seal);color:#fff;flex:none;box-shadow:0 8px 24px rgba(228,87,46,.25)}
+.wkbadge span{font-size:11px;font-weight:700;letter-spacing:.18em;opacity:.85}.wkbadge b{font:700 44px/1 "Inter Tight",sans-serif;letter-spacing:-.02em}
+.gcfocus{flex:1;min-width:240px}textarea.focusin{font:600 22px/1.35 "Inter Tight",sans-serif;resize:none;overflow:hidden;margin-top:2px;color:var(--ink);background:none;border:0;border-bottom:1px dashed transparent;border-radius:0;padding:2px 0;min-height:0;box-shadow:none}textarea.focusin:hover,textarea.focusin:focus{border-bottom-color:var(--faint);outline:none}
+.gcscore{display:flex;align-items:center;gap:12px}
+.gccols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.gccol{padding:14px 16px 16px;border-right:1px solid var(--line);border-top:3px solid var(--tc);min-width:0}.gccol:last-child{border-right:0}
+.gccolh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.gccolh b{color:var(--tc);font-size:15px}
+@media(max-width:820px){.gccols{grid-template-columns:1fr}.gccol{border-right:0}.wkbadge{width:72px;height:72px}.wkbadge b{font-size:32px}}
+.rwrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:820px){.rwrow{grid-template-columns:1fr 1fr}}
+.rw{display:flex;gap:8px;align-items:center;padding:9px 10px;border-radius:10px;background:color-mix(in srgb,var(--rc) 12%,transparent);border:1px solid transparent;transition:.2s}.rw b{color:var(--rc)}.rw.on{border-color:var(--rc);box-shadow:0 0 0 1px var(--rc) inset}
+.beltgrid{display:grid;gap:14px}
+.bhero{position:relative;overflow:hidden;padding:24px 24px 20px;background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--bc) 32%,transparent),transparent 60%),var(--panel);border-color:color-mix(in srgb,var(--bc) 45%,var(--line))}
+.bname{font-size:clamp(34px,4.4vw,52px);letter-spacing:-.03em;margin:6px 0 4px}.bst{font-size:.5em;letter-spacing:2px;color:#f4f1ea;vertical-align:middle}
+.bstats{display:flex;gap:26px}.bstats>div{display:flex;flex-direction:column;gap:4px}.bstats b{font-size:26px;font-weight:600}.bstats small{font-size:12px;color:var(--mute);font-weight:400}
+.bbig{margin:22px 0 18px;filter:drop-shadow(0 14px 28px rgba(0,0,0,.45));animation:bin .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes bin{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.beltsvg .sheen{animation:sheen 3.2s 0.5s ease-in-out 1 forwards}@keyframes sheen{to{transform:translateX(1300px)}}
+.beltsvg .stripe{transition:opacity .35s}
+.bpro{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.bladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}@media(max-width:900px){.bladder{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bstep{position:relative;padding:14px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);transition:transform .2s,border-color .2s}
+.bstep:hover{transform:translateY(-2px)}.bstep.cur{border-color:var(--bc);box-shadow:0 0 0 1px var(--bc) inset,0 10px 30px color-mix(in srgb,var(--bc) 22%,transparent)}
+.bstep.lock .bmini{opacity:.28;filter:grayscale(.4)}.bstep.lock b{color:var(--mute)}
+.bmini{border-radius:6px;overflow:hidden}
+.bdate{margin-top:8px;width:100%;min-height:30px;padding:3px 8px;font-size:12px;opacity:.55}.bdate:hover,.bdate:focus{opacity:1}
+.bseg{display:flex;height:14px;border-radius:99px;overflow:hidden;gap:2px;background:var(--panel2)}.bseg i{display:block}
 .gtask{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}.gtask.on input.bare{color:var(--faint);text-decoration:line-through}
 input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%}input.bare:focus{outline:none;border-bottom:1px solid var(--faint)}
 .ghost{color:var(--mute);font-size:13px;padding:4px 6px;border-radius:7px}.ghost:hover{color:var(--ink);background:var(--panel2)}
@@ -149,14 +177,14 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <aside class="drawer" id="drawer"></aside>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v5';
+const TRADER_VERSION='trader-v6';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
 /* ---------- storage ---------- */
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 /* Empty start. Your data comes from the private TRADER-sync repo (Settings → Sync) or a backup file. */
-const EMPTY=()=>({v:1,accounts:[],capital:[],systems:[],trades:[],journal:[],check:{},calc:{asset:'BTC',entry:'',sl:'',qty:''},startedAt:'',pageEdits:{},tableEdits:{},gc:[],belts:[]});
+const EMPTY=()=>({v:1,accounts:[],capital:[],systems:[],trades:[],journal:[],check:{},calc:{asset:'BTC',entry:'',sl:'',qty:''},startedAt:'',pageEdits:{},tableEdits:{},gc:[],belts:[],beltPath:[]});
 let S;try{S=JSON.parse(ls.get(KEY)||'null')}catch(e){S=null}
 if(!S)S=EMPTY();
 const RISK_NEW=['3 | Risk rules followed','1.5 | Risk rules unintentionally broken','0 | Risk rules broken'];
@@ -169,6 +197,8 @@ function migrate(){
   /* v2: TRW belt dates from the old belt widget */
   /* v3: tableEdits store (edited/new tables) */
   S.tableEdits??={};
+  /* v4: belt stripes + path to next belt */
+  S.beltPath??=[];
   if(!S.belts.length)S.belts=[{id:'b-white',name:'White',from:'2024-08-26'},{id:'b-blue',name:'Blue',from:'2024-10-03'},{id:'b-purple',name:'Purple',from:'2026-02-19'}];
 }
 const save=()=>{if(!ls.set(KEY,JSON.stringify(S)))toast('Could not save on this device — storage full?')};
@@ -273,7 +303,7 @@ function checklistHTML(d){const all=CHECK.flatMap(g=>g[1]),done=all.filter(([k])
   CHECK.map(([g,items])=>`<div class="lab" style="margin-top:10px">${g}</div>`+items.map(([k,n,a])=>`<div class="chk ${checkVal(d,k)?'on':''}" onclick="toggleCheck('${d}','${k}')"><span class="box ${checkVal(d,k)?'on':''}"></span><span>${n}</span>${a?'<span class="pill" style="margin-left:auto">opens note</span>':''}</div>`).join('')).join('')}
 
 /* ---------- nav ---------- */
-const PAGES=[['dash','Dashboard'],['journal','Journal'],['log','Trade Log'],['accounts','Accounts'],['playbook','Playbook'],['backtest','Backtesting'],['sa','Scenario analysis'],['reports','Reports'],['library','Library'],['goals','Goals & Belt'],['settings','Settings']];
+const PAGES=[['dash','Dashboard'],['journal','Journal'],['log','Trade Log'],['accounts','Accounts'],['playbook','Playbook'],['backtest','Backtesting'],['sa','Scenario analysis'],['reports','Reports'],['library','Library'],['goals','GC & Belt'],['settings','Settings']];
 const READY=PAGES.map(p=>p[0]);
 const page=()=>location.hash.slice(1)||'dash';
 function nav(){const dc=dueCount();$('#nav').innerHTML=PAGES.map(([id,n])=>`<a href="#${id}" class="${page()===id?'on':''} ${READY.includes(id)?'':'soon'}">${n}${id==='journal'&&dc?`<span class="badge">${dc}</span>`:''}</a>`).join('')}
@@ -679,23 +709,29 @@ function gcTask(w,t,tier,editable){const isD=t.type==='done'&&(+t.done||0)>=1,bd
    <span class="num sub" style="font-size:11px">${((t.type==='done'?(isD?1:0):Math.min((+t.done||0)/(+t.target||1),1))*bd.per).toFixed(2)}pt</span>
    ${editable?`<button class="ghost" title="Switch type" onclick="gcType('${w.id}','${tier.key}','${t.id}')">${t.type==='done'?'#':'✓'}</button><button class="ghost" title="Delete" onclick="gcDel('${w.id}','${tier.key}','${t.id}')">✕</button>`:''}</div>
    ${t.type==='qty'?`<div class="row" style="gap:8px;margin-top:6px"><div class="gbar" style="flex:1"><i style="left:0;width:${Math.min((+t.done||0)/(+t.target||1),1)*100}%;background:${tier.c}"></i></div><input type="number" class="qn" value="${t.done||0}" ${editable?`onchange="gcSet('${w.id}','${tier.key}','${t.id}','done',Math.max(0,+this.value||0))"`:'readonly'}><span class="sub">/</span><input type="number" class="qn" value="${t.target||1}" ${editable?`onchange="gcSet('${w.id}','${tier.key}','${t.id}','target',Math.max(1,+this.value||1))"`:'readonly'}></div>`:''}</div>`}
+function ring(pct,c,size){const r=26,C=2*Math.PI*r;return `<svg width="${size||64}" height="${size||64}" viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--panel2)" stroke-width="7"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C*Math.min(pct,100)/100} ${C}" transform="rotate(-90 32 32)" style="transition:stroke-dasharray .6s"/></svg>`}
 function gcWeekHTML(w,editable){if(!w)return '<div class="empty">No week here yet.</div>';const{total,bd}=gcPoints(w),pct=total*10,bc=pct>=70?'#3DA882':pct>=50?'#C8912A':'#C0442A';
   const msg=total>=10?'Perfect week. Claim your top reward.':total>=9?'Outstanding — 9+ reward unlocked.':total>=8?'8+ reward unlocked. Push for 9.':total>=7?'Reward unlocked. Push for 8.':(7-total).toFixed(1)+'pt to unlock your first reward.';
-  const reviewed=RQ.some(([k])=>(w.review||{})[k]&&w.review[k].trim());
-  return `<div class="grid"><div class="col c8" style="gap:14px">
-   <div class="card"><div class="lab">${editable?"This week's focus":'Focus'}</div><input class="bare" style="font-size:17px;margin-top:4px" value="${esc(w.focus||'')}" placeholder="What are you zeroing in on this week?" ${editable?`oninput="gcW('${w.id}','focus',this.value)"`:'readonly'}></div>
-   ${TIERS.map(t=>`<div class="card" style="border-top:2px solid ${t.c}"><header><h2>${t.label}</h2><span class="sub num">${bd[t.key].total.toFixed(1)}pt${(w.tasks[t.key]||[]).length?' · '+bd[t.key].per.toFixed(1)+' each':''}</span></header>
-     ${(w.tasks[t.key]||[]).map(x=>gcTask(w,x,t,editable)).join('')||'<div class="empty">No tasks.</div>'}
-     ${editable?`<button class="ghost" style="margin-top:6px" onclick="gcAdd('${w.id}','${t.key}')">+ Add ${t.label.toLowerCase()} task</button>`:''}</div>`).join('')}</div>
-   <div class="col c4" style="gap:14px"><div class="card"><div class="lab">Score</div><div class="row between"><div class="big">${total.toFixed(1)}<span class="sub" style="font-size:16px"> / 10</span></div><span class="num" style="color:${bc}">${pct.toFixed(0)}%</span></div><div class="gbar" style="margin:10px 0"><i style="left:0;width:${pct}%;background:${bc}"></i></div><div class="sub">${msg}</div></div>
-   <div class="card"><div class="lab" style="margin-bottom:8px">Rewards</div>${RT.map(r=>`<div class="row" style="gap:8px;margin:6px 0;padding:6px 8px;border-radius:9px;background:${r.c}1f;${pct>=r.pct?'outline:1.5px solid '+r.c:''}"><b style="color:${r.c};width:28px">${r.label}</b><input class="bare" value="${esc((w.rewards||{})[r.label]||'')}" placeholder="Reward…" ${editable?`oninput="gcR('${w.id}','${r.label}',this.value)"`:'readonly'}></div>`).join('')}</div>
-   <div class="row wrap"><button class="btn ${reviewed?'':'pri'}" onclick="gcReview('${w.id}')">${reviewed?'✓ Reviewed':'✎ Review week'}</button>${editable?`<button class="btn" onclick="gcNew()">New week ↻</button>`:''}</div></div></div>`}
+  const reviewed=RQ.some(([k])=>(w.review||{})[k]&&w.review[k].trim()),ws=w.weekStart,we=ws?addD(ws,6):'';
+  return `<div class="card gcsheet">
+   <div class="gchead">
+    <div class="wkbadge"><span>WEEK</span><b>${w.weekNumber}</b></div>
+    <div class="gcfocus"><div class="sub">${ws?nice(ws,{day:'numeric',month:'short'})+' – '+nice(we,{day:'numeric',month:'short',year:'numeric'}):''}${w.archived?' · finished':''}</div>
+     <div class="lab" style="margin-top:6px">Week ${w.weekNumber} focus</div>
+     <textarea class="bare focusin" rows="1" placeholder="What are you zeroing in on this week?" ${editable?`oninput="gcW('${w.id}','focus',this.value);this.style.height='auto';this.style.height=this.scrollHeight+'px'"`:'readonly'}>${esc(w.focus||'')}</textarea></div>
+    <div class="gcscore">${ring(pct,bc,78)}<div><div class="big" style="margin:0">${total.toFixed(1)}<span class="sub" style="font-size:15px"> /10</span></div><div class="sub" style="max-width:170px">${msg}</div></div></div>
+   </div>
+   <div class="gccols">${TIERS.map(t=>`<div class="gccol" style="--tc:${t.c}"><div class="gccolh"><b>${t.label}</b><span class="sub num">${bd[t.key].earned.toFixed(1)} / ${bd[t.key].total.toFixed(1)}pt</span></div>
+     ${(w.tasks[t.key]||[]).map(x=>gcTask(w,x,t,editable)).join('')||'<div class="empty" style="padding:14px 0">No tasks.</div>'}
+     ${editable?`<button class="ghost" style="margin-top:6px" onclick="gcAdd('${w.id}','${t.key}')">+ Add task</button>`:''}</div>`).join('')}</div>
+  </div>
+  <div class="grid" style="margin-top:14px"><div class="card c8"><div class="lab" style="margin-bottom:8px">Rewards</div><div class="rwrow">${RT.map(r=>`<div class="rw ${pct>=r.pct?'on':''}" style="--rc:${r.c}"><b>${r.label}</b><input class="bare" value="${esc((w.rewards||{})[r.label]||'')}" placeholder="Reward…" ${editable?`oninput="gcR('${w.id}','${r.label}',this.value)"`:'readonly'}></div>`).join('')}</div></div>
+   <div class="card c4 col" style="justify-content:center"><button class="btn ${reviewed?'':'pri'}" onclick="gcReview('${w.id}')">${reviewed?'✓ Reviewed':'✎ Review week '+w.weekNumber}</button>${editable&&!w.archived?`<button class="btn" onclick="gcNew()">Start week ${w.weekNumber+1} ↻</button>`:''}</div></div>`}
 function goalsPage(){const ws=gcWeeks(),cur=gcCur(),prev=ws.filter(w=>w.archived)[0],hist=ws.filter(w=>w.archived).slice(1);
-  if(!S.gc.length)return `<div class="hero"><h1>Goals & Belt</h1></div><div class="grid"><div class="card c8"><header><h2>Goal Crushers</h2></header><p class="sub" style="margin-top:0">Bring your weeks across from the old widget so nothing's lost.</p>
-   <div class="col"><p class="sub" style="margin:0">Open <a class="lk" href="https://www.notion.so/3f06605257458113ad96f7def6244156" target="_blank" rel="noopener">Goal Crushers in Notion</a> and press <b>Move to TRADER ↗</b> at the top of the widget. Your weeks land here automatically.</p><div class="row wrap"><button class="btn" onclick="gcTryLocal()">Import from this browser</button><label class="btn">Import backup file<input type="file" accept=".json" hidden onchange="gcFile(this.files[0])"></label><button class="btn" onclick="gcPaste()">Paste backup</button><button class="btn" onclick="gcStart()">Start fresh at week 1</button></div></div></div>${beltCard()}</div>`;
-  return `<div class="hero"><div><div class="sub">Week ${cur?cur.weekNumber:'—'}${cur&&cur.weekStart?' · w/c '+nice(cur.weekStart,{day:'numeric',month:'short'}):''}</div><h1>Goals & Belt</h1></div>
+  if(!S.gc.length&&GT!=='belt')return `<div class="hero"><h1>GC & Belt</h1></div><div class="card"><header><h2>Goal Crushers</h2></header><div class="row wrap"><button class="btn pri" onclick="gcStart()">Start week 1</button><label class="btn">Import backup file<input type="file" accept=".json" hidden onchange="gcFile(this.files[0])"></label></div></div>`;
+  return `<div class="hero"><div><div class="sub">${GT==='belt'?'TRW trading belts':'Goal Crushers · week '+(cur?cur.weekNumber:'—')}</div><h1>GC & Belt</h1></div>
    <div class="seg">${[['current','Current week'],['prev','Previous week'],['hist','History'],['belt','Belt']].map(([k,n])=>`<button class="${GT===k?'on':''}" onclick="GT='${k}';render()">${n}</button>`).join('')}</div></div>
-   ${GT==='current'?gcWeekHTML(cur,1):GT==='prev'?gcWeekHTML(prev,1):GT==='belt'?`<div class="grid">${beltCard()}</div>`:
+   ${GT==='current'?gcWeekHTML(cur,1):GT==='prev'?gcWeekHTML(prev,1):GT==='belt'?beltPage():
    `<div class="card">${hist.length?hist.map(w=>{const sc=w.finalScore??gcPoints(w).total;return `<div class="jrow" onclick="GOPEN=GOPEN==='${w.id}'?null:'${w.id}';render()"><span class="jdot" style="background:${sc>=7?'#3DA882':sc>=5?'#C8912A':'#C0442A'}"></span><div style="flex:1"><div>Week ${w.weekNumber}</div><div class="sub">${w.weekStart?'w/c '+nice(w.weekStart,{day:'numeric',month:'short',year:'numeric'}):''}${w.focus?' · '+esc(w.focus):''}</div></div><b class="num">${(+sc).toFixed(1)}</b></div>${GOPEN===w.id?`<div style="padding:4px 6px 14px 28px">${RQ.map(([k,q])=>(w.review||{})[k]?`<div class="sub" style="margin-top:8px">${q}</div><div>${esc(w.review[k])}</div>`:'').join('')||'<div class="empty">No review.</div>'}<div class="row" style="margin-top:10px"><button class="btn sm" onclick="event.stopPropagation();GT='week:${w.id}';render()">Open week</button></div></div>`:''}`}).join(''):'<div class="empty">No completed weeks yet.</div>'}</div>`}
    ${GT.startsWith('week:')?gcWeekHTML(S.gc.find(w=>w.id===GT.slice(5)),1):''}`}
 function gcFind(id){return S.gc.find(w=>w.id===id)}
@@ -713,14 +749,59 @@ function gcNew(){const c=gcCur();if(!c)return gcStart();const reviewed=RQ.some((
   S.gc.push({id:'gw'+n+'-'+ws,weekNumber:n,weekStart:ws,focus:'',tasks:{focus:[],progress:[],maintain:[]},rewards:{},review:{},archived:false});GT='current';commit('Week '+n+' started')}
 function gcReview(id){const w=gcFind(id);w.review??={};
   showDrawer(`<div class="row between" style="margin-bottom:14px"><h2>Week ${w.weekNumber} review</h2><button class="btn sm" onclick="closeDrawer()">Done</button></div><div class="col">${RQ.map(([k,q])=>`<label class="f">${q}<textarea rows="3" oninput="gcFind('${id}').review['${k}']=this.value;gcSave(1)">${esc(w.review[k]||'')}</textarea></label>`).join('')}</div>`)}
-function beltCard(){const b=[...S.belts].sort((x,y)=>x.from.localeCompare(y.from)),t=today(),days=(a,z)=>Math.max(0,Math.round((new Date(z+'T12:00:00Z')-new Date(a+'T12:00:00Z'))/864e5));
-  const tot=b.length?days(b[0].from,t):0,COL={White:'#9aa0a8',Blue:'#4f8fe8',Purple:'#9a7be0',Brown:'#a0703c',Black:'#2b2b2b'};
-  return `<div class="card c4"><header><h2>TRW belt</h2><span class="sub">${tot.toLocaleString()} days in TRW</span></header>
-  ${b.map((x,i)=>{const end=b[i+1]?b[i+1].from:t,d=days(x.from,end),c=COL[x.name]||'#8d939c';return `<div style="margin:12px 0"><div class="row between"><span><span style="color:${c}">●</span> <b>${esc(x.name)}</b> ${!b[i+1]?'<span class="pill g">current</span>':''}</span><span class="num">${d} days</span></div>
-   <div class="sub">${nice(x.from,{day:'numeric',month:'short',year:'numeric'})} → ${b[i+1]?nice(end,{day:'numeric',month:'short',year:'numeric'}):'now'} · ${tot?Math.round(d/tot*100):0}%</div><div class="gbar" style="margin-top:6px"><i style="left:0;width:${tot?d/tot*100:0}%;background:${c}"></i></div></div>`}).join('')}
-  <button class="ghost" onclick="beltAdd()">+ New belt</button></div>`}
-function beltAdd(){const n=prompt('Belt name (e.g. Brown)');if(!n)return;const d=prompt('Date you got it (YYYY-MM-DD)',today());if(!/^\d{4}-\d\d-\d\d$/.test(d||''))return toast('Use YYYY-MM-DD');S.belts.push({id:uid('b'),name:n.trim(),from:d});commit('Belt added')}
-
+/* ---------- TRW belts (BJJ-style ranks) ---------- */
+const BELTS=[{n:'White',c:'#ece8df',c2:'#cfc9bc',bar:'#151515',ink:'#151515'},{n:'Blue',c:'#2f63c4',c2:'#1f4690',bar:'#151515',ink:'#fff'},{n:'Purple',c:'#7046b0',c2:'#4f2f86',bar:'#151515',ink:'#fff'},{n:'Brown',c:'#7a4a28',c2:'#55321a',bar:'#151515',ink:'#fff'},{n:'Black',c:'#1d1d1f',c2:'#0b0b0c',bar:'#c0262b',ink:'#fff'}];
+const bInfo=n=>BELTS.find(x=>x.n.toLowerCase()===String(n).trim().toLowerCase())||{n,c:'#8d939c',c2:'#5c626b',bar:'#151515',ink:'#fff'};
+const dBetween=(a,z)=>Math.max(0,Math.round((new Date(z+'T12:00:00Z')-new Date(a+'T12:00:00Z'))/864e5));
+let BSEQ=0;
+function beltSVG(name,stripes,o){o=o||{};const B=bInfo(name),id='bg'+(BSEQ++),W=o.w||900,H=o.h||110,bw=W*.17,bx=W*.74;
+  return `<svg class="beltsvg ${o.cls||''}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:auto;display:block">
+  <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${B.c2}"/><stop offset=".18" stop-color="${B.c}"/><stop offset=".55" stop-color="${B.c}"/><stop offset=".85" stop-color="${B.c2}"/><stop offset="1" stop-color="${B.c2}"/></linearGradient>
+  <linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <clipPath id="${id}c"><rect x="0" y="0" width="${W}" height="${H}" rx="${H*.12}"/></clipPath></defs>
+  <g clip-path="url(#${id}c)"><rect width="${W}" height="${H}" fill="url(#${id})"/>
+  ${[.16,.32,.68,.84].map(f=>`<line x1="0" x2="${W}" y1="${H*f}" y2="${H*f}" stroke="${B.ink}" stroke-opacity=".16" stroke-width="1.2" stroke-dasharray="7 5"/>`).join('')}
+  <rect x="${bx}" y="0" width="${bw}" height="${H}" fill="${B.bar}"/>
+  ${Array.from({length:4},(_,i)=>`<rect class="stripe ${i<stripes?'on':''}" x="${bx+bw*(.14+i*.2)}" y="0" width="${bw*.1}" height="${H}" fill="#f4f1ea" opacity="${i<stripes?1:.07}"/>`).join('')}
+  ${o.shine?`<rect class="sheen" x="-300" y="0" width="260" height="${H}" fill="url(#${id}s)"/>`:''}</g></svg>`}
+function beltPage(){const b=[...S.belts].sort((x,y)=>x.from.localeCompare(y.from)),t=today();
+  if(!b.length)return `<div class="card"><div class="empty">No belts yet.</div><button class="btn pri" onclick="beltPromote('White')">Start at White belt</button></div>`;
+  const cur=b[b.length-1],CB=bInfo(cur.name),onCur=dBetween(cur.from,t),tot=dBetween(b[0].from,t),idx=BELTS.findIndex(x=>x.n===CB.n),next=BELTS[idx+1],st=+cur.stripes||0;
+  const done=b.slice(0,-1).map((x,i)=>dBetween(x.from,b[i+1].from)),avg=done.length?Math.round(done.reduce((a,z)=>a+z,0)/done.length):0;
+  const ladder=BELTS.map((B,i)=>{const e=b.find(x=>bInfo(x.name).n===B.n),ei=e?b.indexOf(e):-1,end=e?(b[ei+1]?b[ei+1].from:t):'',d=e?dBetween(e.from,end):0,isCur=e===cur;
+    return `<div class="bstep ${e?'got':'lock'} ${isCur?'cur':''}" style="--bc:${B.c}"><div class="bmini">${beltSVG(B.n,e?(isCur?st:4):0,{w:300,h:44})}</div>
+     <div class="row between" style="margin-top:10px"><b>${B.n}</b>${isCur?'<span class="pill g">now</span>':e?'<span class="sub">✓</span>':'<span class="sub">🔒</span>'}</div>
+     <div class="sub">${e?`${nice(e.from,{day:'numeric',month:'short',year:'numeric'})}`:B.n===(next&&next.n)?'Next up':'Locked'}</div>
+     ${e?`<div class="num" style="margin-top:4px">${d.toLocaleString()} <span class="sub">days${isCur?' so far':''}</span></div>`:'<div class="num sub" style="margin-top:4px">—</div>'}
+     ${e?`<input type="date" class="bdate" value="${e.from}" title="Change date" onchange="beltDate('${e.id}',this.value)">`:''}</div>`}).join('');
+  const seg=b.map((x,i)=>{const end=b[i+1]?b[i+1].from:t,d=dBetween(x.from,end),B=bInfo(x.name);return `<i style="flex:${Math.max(d,1)};background:${B.c}" title="${esc(x.name)} · ${d} days"></i>`}).join('');
+  return `<div class="beltgrid">
+  <div class="card bhero" style="--bc:${CB.c};--bc2:${CB.c2}">
+   <div class="row between wrap" style="align-items:flex-end;gap:18px">
+    <div><div class="lab">Current rank · TRW trading</div><h1 class="bname">${esc(CB.n)} belt${st?` <span class="bst">${'▮'.repeat(st)}</span>`:''}</h1>
+     <div class="sub">Since ${nice(cur.from,{weekday:'short',day:'numeric',month:'long',year:'numeric'})}</div></div>
+    <div class="bstats"><div><span class="lab">At this belt</span><b class="num">${onCur.toLocaleString()}<small> days</small></b></div><div><span class="lab">In TRW</span><b class="num">${tot.toLocaleString()}<small> days</small></b></div><div><span class="lab">Avg per belt</span><b class="num">${avg?avg.toLocaleString():'—'}<small>${avg?' days':''}</small></b></div></div>
+   </div>
+   <div class="bbig">${beltSVG(CB.n,st,{shine:1,h:78})}</div>
+   <div class="row wrap" style="gap:8px"><button class="btn" onclick="beltStripe(1)" ${st>=4?'disabled':''}>+ Stripe</button>${st?`<button class="btn" onclick="beltStripe(-1)">− Stripe</button>`:''}
+    ${next?`<span style="flex:1"></span><button class="btn pri" onclick="BPRO=!BPRO;render()">Promote to ${next.n} →</button>`:''}</div>
+   ${BPRO&&next?`<div class="bpro"><span>Date you got <b>${next.n}</b></span><input type="date" id="bproD" value="${t}" style="width:auto"><button class="btn pri" onclick="beltPromote('${next.n}',$('#bproD').value)">Confirm</button><button class="btn" onclick="BPRO=false;render()">Cancel</button></div>`:''}
+  </div>
+  <div class="card"><header><h2>The journey</h2><span class="sub">White → Black</span></header><div class="bladder">${ladder}</div>
+   <div class="lab" style="margin:18px 0 8px">Time at each belt</div><div class="bseg">${seg}</div></div>
+  <div class="card"><header><h2>Path to ${next?next.n:'mastery'}</h2><span class="sub">${(S.beltPath||[]).filter(x=>x.done).length}/${(S.beltPath||[]).length} done</span></header>
+   ${(S.beltPath||[]).map(x=>`<div class="chk ${x.done?'on':''}"><span class="box ${x.done?'on':''}" onclick="bpTog('${x.id}')"></span><input class="bare" value="${esc(x.t)}" placeholder="Requirement…" oninput="bpSet('${x.id}',this.value)"><button class="ghost" onclick="bpDel('${x.id}')">✕</button></div>`).join('')||'<div class="empty">Add what you need for your next belt.</div>'}
+   <button class="ghost" style="margin-top:6px" onclick="bpAdd()">+ Add requirement</button></div>
+  </div>`}
+let BPRO=false;
+function beltPromote(n,d){d=d||today();if(!/^\d{4}-\d\d-\d\d$/.test(d))return toast('Pick a date');S.belts.push({id:uid('b'),name:n,from:d,stripes:0});BPRO=false;commit(n+' belt 🥋')}
+function beltStripe(k){const b=[...S.belts].sort((x,y)=>x.from.localeCompare(y.from)),c=b[b.length-1];c.stripes=Math.max(0,Math.min(4,(+c.stripes||0)+k));commit(k>0?'Stripe added':'Stripe removed')}
+function beltDate(id,d){const x=S.belts.find(z=>z.id===id);if(x&&/^\d{4}-\d\d-\d\d$/.test(d)){x.from=d;commit('Date updated')}}
+function bpAdd(){(S.beltPath??=[]).push({id:uid('bp'),t:'',done:false});commit()}
+function bpSet(id,v){S.beltPath.find(x=>x.id===id).t=v;save();syncSoon()}
+function bpTog(id){const x=S.beltPath.find(z=>z.id===id);x.done=!x.done;commit()}
+function bpDel(id){S.beltPath=S.beltPath.filter(x=>x.id!==id);commit()}
+function beltAdd(){BPRO=true;GT='belt';render()}
 /* ---------- backup ---------- */
 function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='trader-backup-'+today()+'.json';a.click()}
 function restore(f){if(!f)return;f.text().then(t=>{const d=JSON.parse(t);const x=d.data||d;if(!x.trades)throw 0;if(!confirm('Replace data on this device with this backup?'))return;ls.set('trader_pre_restore',JSON.stringify(S));S=x;migrate();commit('Restored')}).catch(()=>toast('That file is not a TRADER backup'))}
@@ -742,7 +823,7 @@ function merge3(b,l,r){const js=JSON.stringify,B=new Map((b||[]).map(x=>[x.id,x]
   return out}
 const toArr=o=>Object.entries(o||{}).map(([id,v])=>({id,...v})),toObj=a=>Object.fromEntries(a.map(({id,...v})=>[id,v]));
 function mergeAll(b,l,r){const o={...r,...l};
-  ['accounts','capital','systems','trades','journal','gc','belts'].forEach(k=>o[k]=merge3(b&&b[k],l[k]||[],r[k]||[]));
+  ['accounts','capital','systems','trades','journal','gc','belts','beltPath'].forEach(k=>o[k]=merge3(b&&b[k],l[k]||[],r[k]||[]));
   o.pageEdits=toObj(merge3(toArr(b&&b.pageEdits),toArr(l.pageEdits),toArr(r.pageEdits)));
   o.tableEdits=toObj(merge3(toArr(b&&b.tableEdits),toArr(l.tableEdits),toArr(r.tableEdits)));
   o.check=toObj(merge3(toArr(b&&b.check),toArr(l.check),toArr(r.check)));
