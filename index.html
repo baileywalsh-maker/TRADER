@@ -202,7 +202,7 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <aside class="drawer" id="drawer"></aside>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v12';
+const TRADER_VERSION='trader-v13';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -238,6 +238,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt$=(n,d=2)=>n==null||isNaN(n)?'—':(n<0?'-$':'$')+Math.abs(n).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
 const fmtR=n=>(n>0?'+':'')+(n||0).toFixed(2)+'R';
 const cls=n=>n>0?'up':n<0?'dn':'';
+/* trade length, worked out live from open → close (never stored) */
+const durOf=t=>t&&t.open&&t.close?asDate(t.close)-asDate(t.open):null;
+function fmtDur(ms){if(ms==null||isNaN(ms)||ms<0)return'';const m=Math.round(ms/60000),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;return d?`${d}d ${h}h`:h?`${h}h ${mm}m`:`${mm}m`}
 const asDate=s=>new Date(!s?Date.now():s.length<=10?s+'T12:00:00Z':s.replace(' ','T'));
 const ld=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:TZ});
 const lt=d=>new Date(d).toLocaleTimeString('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
@@ -460,8 +463,8 @@ function journalPage(){
    <div class="card c12"><header><h2>Trades · ${lab}</h2><span class="sub">${tr.length} trades</span></header>${statStrip(tr)}<div style="margin-top:12px">${tr.length?table(tr):''}</div></div>
   </div>`}
 function table(list){
-  return `<div class="scroll"><table class="tbl"><tr><th>Closed</th><th>Asset</th><th>Dir</th><th>System</th><th>Session</th><th>Exit</th><th class="r">P&L</th><th class="r">R</th><th>Result</th></tr>
-  ${list.map(t=>`<tr class="click" onclick="openTrade('${t.id}')"><td class="num sub">${asDate(t.close).toLocaleDateString('en-GB',{day:'2-digit',month:'short',timeZone:TZ})}</td><td><b>${esc(t.asset)}</b></td><td>${sideOf(t)==='Short'?'<span class="dn">Short</span>':sideOf(t)==='Long'?'<span class="up">Long</span>':'—'}</td><td>${esc(t.system||'—')}</td><td class="sub">${esc(t.session||'—')}</td><td class="sub">${esc(t.exitType||'—')}</td><td class="r num ${cls(t.pnl)}">${fmt$(t.pnl)}</td><td class="r num ${cls(t.R)}">${fmtR(t.R)}</td><td><span class="pill ${t.result==='Win'?'g':t.result==='Loss'?'r':''}">${t.result||'—'}</span></td></tr>`).join('')}</table></div>`}
+  return `<div class="scroll"><table class="tbl"><tr><th>Closed</th><th>Asset</th><th>Dir</th><th>System</th><th>Session</th><th class="r">Length</th><th>Exit</th><th class="r">P&L</th><th class="r">R</th><th>Result</th></tr>
+  ${list.map(t=>`<tr class="click" onclick="openTrade('${t.id}')"><td class="num sub">${asDate(t.close).toLocaleDateString('en-GB',{day:'2-digit',month:'short',timeZone:TZ})}</td><td><b>${esc(t.asset)}</b></td><td>${sideOf(t)==='Short'?'<span class="dn">Short</span>':sideOf(t)==='Long'?'<span class="up">Long</span>':'—'}</td><td>${esc(t.system||'—')}</td><td class="sub">${esc(t.session||'—')}</td><td class="r num sub">${fmtDur(durOf(t))||'—'}</td><td class="sub">${esc(t.exitType||'—')}</td><td class="r num ${cls(t.pnl)}">${fmt$(t.pnl)}</td><td class="r num ${cls(t.R)}">${fmtR(t.R)}</td><td><span class="pill ${t.result==='Win'?'g':t.result==='Loss'?'r':''}">${t.result||'—'}</span></td></tr>`).join('')}</table></div>`}
 let F={sys:'',res:'',per:'all'};
 function logPage(){
   let l=trades().reverse();const t=today();
@@ -557,8 +560,8 @@ function openTrade(id){
   const inp=(k,lab,type='number')=>`<label class="f">${lab}<input data-k="${k}" type="${type}" step="any" ${type==='number'?'inputmode="decimal"':''} value="${esc(type==='datetime-local'&&t[k]?toLocalInput(t[k]):t[k]??'')}"></label>`;
   $('#drawer').className='drawer';
   $('#drawer').innerHTML=`<div class="row between" style="margin-bottom:14px"><h2>${id?esc(t.asset)+' trade':'Log trade'}</h2><button class="btn sm" onclick="closeDrawer()">Close</button></div>
-  ${id?`<div class="row wrap" style="margin-bottom:14px"><span class="pill ${t.R>0?'g':t.R<0?'r':''} num">${fmtR(t.R)}</span><span class="pill num">Bal at open ${fmt$(t._bo)}</span>${t.fees!=null?`<span class="pill num">Fees ${fmt$(t.fees)}</span>`:''}</div>`:''}
-  <div class="fg">${inp('asset','Asset','text')}<label class="f">System<select data-k="system">${S.systems.map(s=>`<option ${t.system===s.name?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
+  ${!id?`<div class="row wrap" style="margin-bottom:14px"><span id="tLen" class="pill num"></span></div>`:''}${id?`<div class="row wrap" style="margin-bottom:14px"><span class="pill ${t.R>0?'g':t.R<0?'r':''} num">${fmtR(t.R)}</span><span id="tLen" class="pill num"></span><span class="pill num">Bal at open ${fmt$(t._bo)}</span>${t.fees!=null?`<span class="pill num">Fees ${fmt$(t.fees)}</span>`:''}</div>`:''}
+  <div class="fg">${inp('asset','Asset','text')}<label class="f">System<select data-k="system"><option value="" ${t.system?'':'selected'}></option>${S.systems.map(s=>`<option ${t.system===s.name?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
   ${inp('open','Opened (London)','datetime-local')}${inp('close','Closed (London)','datetime-local')}${inp('entry','Entry price')}${inp('sl','SL price')}${inp('tp','TP price')}${inp('exit','Exit price')}${inp('size','Position size')}${inp('pnl','P&L ($, from Hyperliquid)')}
   ${sel('result','Result')}${sel('exitType','Exit')}${sel('session','Session')}${sel('order','Order type')}${sel('type','Trade type')}${inp('balOpen','Balance at open (only if needed)')}</div>
   <div id="tradeR" style="margin-top:12px"></div>
@@ -569,7 +572,8 @@ function openTrade(id){
   const bo=id&&t._bo?t._bo:balanceNow();$('#drawer').oninput=()=>tradeR(bo);tradeR(bo);
   $('#drawer').classList.add('on');$('#dim').classList.add('on');hydrateImgs($('#drawer'))}
 /* live R while logging: 1R = 1% of balance at open */
-function tradeR(bo){const v=k=>{const el=$(`#drawer [data-k="${k}"]`);return el&&el.value!==''?+el.value:null};
+function tradeR(bo){{const o=$('#drawer [data-k="open"]'),c=$('#drawer [data-k="close"]'),L=$('#tLen');if(o&&c&&L){const ms=o.value&&c.value?new Date(c.value)-new Date(o.value):null;L.textContent=ms!=null&&ms>=0?'Length '+fmtDur(ms):'';L.style.display=L.textContent?'':'none'}}
+  const v=k=>{const el=$(`#drawer [data-k="${k}"]`);return el&&el.value!==''?+el.value:null};
   const e=v('entry'),sl=v('sl'),tp=v('tp'),sz=v('size'),pnl=v('pnl'),b=v('balOpen')||bo,dist=e!=null&&sl!=null?Math.abs(e-sl):0;
   const plan=sz&&dist?sz*dist:null,rr=dist&&tp!=null?Math.abs(tp-e)/dist:null,R=pnl!=null&&b?pnl/b*100:null;
   const res=$('#drawer [data-k="result"]');if(R!=null&&res&&!res.value&&!res.dataset.touched)res.value=R>0.2?'Win':R<-0.2?'Loss':'Breakeven';
