@@ -170,6 +170,26 @@ code{font-family:"JetBrains Mono",monospace;font-size:13px;background:var(--pane
 .rwrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:820px){.rwrow{grid-template-columns:1fr 1fr}}
 .rw{display:flex;gap:8px;align-items:center;padding:9px 10px;border-radius:10px;background:color-mix(in srgb,var(--rc) 12%,transparent);border:1px solid transparent;transition:.2s}.rw b{color:var(--rc)}.rw.on{border-color:var(--rc);box-shadow:0 0 0 1px var(--rc) inset}
 .beltgrid{display:grid;gap:14px}
+.pgcard{padding:22px 26px}.pgtitle{all:unset;display:block;box-sizing:border-box;width:100%;font:700 30px/1.2 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;padding:2px 6px;margin:0 0 10px -6px;border-radius:8px}.pgtitle:hover,.pgtitle:focus{background:var(--panel2)}
+.pgbody{display:flex;flex-direction:column;gap:2px}
+.blk{position:relative;border-radius:8px;padding:2px 8px 2px 34px;margin-left:-34px;cursor:text;transition:background .12s}
+.blk:hover{background:color-mix(in srgb,var(--panel2) 55%,transparent)}.blk.k-table,.blk.k-db{cursor:default}.blk.k-table:hover,.blk.k-db:hover{background:none}
+.blkg{position:absolute;left:2px;top:6px;display:flex;flex-direction:column;gap:2px;opacity:0;transition:opacity .12s}.blk:hover .blkg{opacity:1}
+.blkg button{all:unset;cursor:pointer;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:var(--faint);font-size:14px}.blkg button:hover{background:var(--panel2);color:var(--ink)}.blkg .bdel{font-size:11px}.blkg .bdel.warn{width:auto;padding:0 6px;color:var(--dn);background:var(--panel2);opacity:1}
+.blkc>:first-child{margin-top:4px}.blkc>:last-child{margin-bottom:4px}.blkc p{margin:6px 0}
+.blk.ed{cursor:auto;padding:4px 0;margin-left:0}.blk.ed:hover{background:none}
+.blkta{width:100%;min-height:40px;resize:none;overflow:hidden;background:var(--panel2);border:1px solid color-mix(in srgb,var(--seal) 55%,transparent);border-radius:10px;padding:10px 12px;font:14.5px/1.6 Inter,sans-serif;color:var(--ink)}
+.blkhint{font-size:11.5px;color:var(--faint);margin:4px 2px}
+.pgempty{color:var(--faint);padding:14px 12px;border:1px dashed var(--line);border-radius:10px;margin-left:0}
+.blkadd{margin-top:6px}.blkadd .ghost{color:var(--faint)}.blkadd .ghost:hover{color:var(--ink)}
+.bmenu{position:fixed;z-index:200;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 18px 40px -10px rgba(0,0,0,.6);display:grid;grid-template-columns:1fr 1fr;gap:2px;width:340px;animation:sain .15s ease}
+.bmenu button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font-size:13.5px;color:var(--ink)}.bmenu button:hover{background:var(--panel2)}
+.bmenu button span{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;background:var(--panel2);color:var(--mute);font:600 12px "JetBrains Mono",monospace;flex:none}
+.pgc .pgico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:700 16px "Inter Tight",sans-serif;color:#111;background:var(--sc)}
+.pbtop{padding:16px 20px;margin-bottom:14px}.pbstrip{display:flex;gap:30px;flex-wrap:wrap;align-items:flex-end}.pbstrip>div{display:flex;flex-direction:column;gap:4px}.pbstrip b{font-size:22px;font-weight:600}
+.btres{--rc:var(--mute)}.btgrid{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;margin:16px 0}.btbig{display:flex;flex-direction:column;gap:4px}.btbig b{font-size:44px;line-height:1;font-weight:700;letter-spacing:-.03em}
+.bteq{width:100%;height:120px;display:block}
+@media(max-width:700px){.btgrid{grid-template-columns:1fr}.blk{margin-left:0;padding-left:8px}.blkg{position:static;flex-direction:row;opacity:1;margin-bottom:2px}.pgcard{padding:16px}}
 .sanew{border-color:var(--seal);margin-bottom:16px;animation:sain .25s ease}
 .sastats{display:flex;align-items:center;gap:30px;flex-wrap:wrap;margin:4px 0 18px}.sastats>div:not(.seg){display:flex;flex-direction:column}.sastats b{font-size:26px;font-weight:700;line-height:1.1}.sastats span{font-size:12px;color:var(--mute)}
 .sagrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
@@ -252,14 +272,14 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <aside class="drawer" id="drawer"></aside>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v18';
+const TRADER_VERSION='trader-v19';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
 /* ---------- storage ---------- */
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 /* Empty start. Your data comes from the private TRADER-sync repo (Settings → Sync) or a backup file. */
-const EMPTY=()=>({v:1,accounts:[],capital:[],systems:[],trades:[],journal:[],check:{},calc:{asset:'BTC',entry:'',sl:'',qty:''},startedAt:'',pageEdits:{},tableEdits:{},gc:[],belts:[],beltPath:[],sas:[]});
+const EMPTY=()=>({v:1,accounts:[],capital:[],systems:[],trades:[],journal:[],check:{},calc:{asset:'BTC',entry:'',sl:'',qty:''},startedAt:'',pageEdits:{},tableEdits:{},gc:[],belts:[],beltPath:[],sas:[],bts:[],lib:[],pb:[]});
 let S;try{S=JSON.parse(ls.get(KEY)||'null')}catch(e){S=null}
 if(!S)S=EMPTY();
 const RISK_NEW=['3 | Risk rules followed','1.5 | Risk rules unintentionally broken','0 | Risk rules broken'];
@@ -688,7 +708,7 @@ function inline(t){if(/^-?\d+\.\d{4,}$/.test(String(t).trim()))t=String(+(+t).to
   t=t.replace(/(^|[\s(])(https?:\/\/[^\s<]+)/g,(m,s,u)=>`${s}<a class="lk" href="${u}" target="_blank" rel="noopener">${u.length>48?u.slice(0,46)+'…':u}</a>`);
   t=t.replace(/\*\*\*([^*]+)\*\*\*/g,'<b><i>$1</i></b>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*{4}/g,'').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<i>$2</i>').replace(/`([^`]+)`/g,'<code>$1</code>');
   return t}
-function mdHTML(src,pid){let tix=0;
+function mdHTML(src,pid,off){let tix=off||0;
   src=(src||'').replace(/<img [^>]*>/g,'').replace(/<\/?u>/g,'').replace(/<br\s*\/?>/g,'\n').replace(/<\/?(span|div|p)[^>]*>/g,'');
   const L=src.split('\n'),o=[];let i=0;
   while(i<L.length){let l=L[i];
@@ -714,7 +734,7 @@ function goBack(){STACK.pop();const t=STACK.pop();if(!t)return closeDrawer();t.k
 function openPage(id,keep){if(!keep&&!$('#drawer').classList.contains('on'))STACK=[];STACK.push({k:'p',id});const p=pageOf(id);
   if(!p)return showDrawer(backBar()+`<div class="empty">${NP?'This page wasn\'t in the Notion export.':'Pages load once sync is connected (Settings → Sync).'}</div>`,1);
   showDrawer(backBar()+(EDIT===id?`<input type="text" id="pgT" value="${esc(p.title)}" style="font:700 22px 'Inter Tight',sans-serif;margin-bottom:8px"><textarea id="pgM" style="min-height:60vh;font-size:14px;font-family:'JetBrains Mono',monospace">${esc(p.md)}</textarea><div class="sub" style="margin:6px 0">Links to other pages look like [Name](#p:…) — leave those as they are.</div><button class="btn pri" onclick="savePage('${id}')">Done editing</button>`
-   :`<div class="row between"><h1 style="font-size:26px">${esc(p.title)}</h1><div class="row"><button class="btn sm" onclick="addMdTable('${id}')">+ Table</button><button class="btn sm" onclick="addDbTable('${id}')">+ Examples table</button><button class="btn sm" onclick="EDIT='${id}';STACK.pop();openPage('${id}',1)">Edit text</button></div></div>${(p.props||[]).length?`<div class="row wrap" style="gap:6px;margin:10px 0">${p.props.filter(([k])=>!/^(Is |Helper|Current Balance)/.test(k)).map(([k,v])=>`<span class="pill">${esc(k)}: ${esc(v)}</span>`).join('')}</div>`:''}<div class="md">${mdHTML(p.md,id)||'<div class="empty">Empty page.</div>'}</div>`),/(^|\n)\||#t:/.test(p.md)||(TED&&TED.pid===id)?'full':1)}
+   :`<div class="row between" style="gap:10px;align-items:flex-start">${pgHead(id,p)}<button class="btn sm" title="Edit the raw text" onclick="EDIT='${id}';STACK.pop();openPage('${id}',1)">Markdown</button></div>${(p.props||[]).length?`<div class="row wrap" style="gap:6px;margin:10px 0">${p.props.filter(([k])=>!/^(Is |Helper|Current Balance)/.test(k)).map(([k,v])=>`<span class="pill">${esc(k)}: ${esc(v)}</span>`).join('')}</div>`:''}${pageBody(id)}`),/(^|\n)\||#t:/.test(p.md)||(TED&&TED.pid===id)?'full':1)}
 function savePage(id){S.pageEdits[id]={title:$('#pgT').value,md:$('#pgM').value,at:new Date().toISOString()};EDIT=null;save();syncSoon();STACK.pop();openPage(id,1);toast('Saved')}
 /* ---------- tables: view + edit (Notion tables and tables written in pages) ---------- */
 const SEP=/^\|(\s*:?-{2,}:?\s*\|)+$/;
@@ -860,7 +880,6 @@ function tableInline(id){return tableOf(id)?dbGrid(id):''}
 function rootPage(id,title){const p=pageOf(id),tids=p?[...new Set([...p.md.matchAll(/\(#t:([0-9a-f]{32})\)/g)].map(m=>m[1]))]:[];
   return `<div class="hero"><h1>${title}</h1>${p?`<div class="row"><button class="btn sm" onclick="addMdTable('${id}')">+ Table</button><button class="btn sm" onclick="addDbTable('${id}')">+ Examples table</button><button class="btn sm" onclick="openPage('${id}')">Edit page</button></div>`:''}</div>${tids.map(tableInline).join('')}${(()=>{if(!p)return `<div class="card md" style="margin-top:14px"><div class="empty">${ls.get(SY.TK)?'Loading your Notion pages…':'Connect sync in Settings to load this page.'}</div></div>`;
   const h=mdHTML(p.md.split('\n').filter(l=>!/^\s*\[[^\]]*\]\(#t:[0-9a-f]{32}\)\s*$/.test(l)).join('\n').replace(/<aside>\s*<\/aside>/g,''),id);return h.replace(/<[^>]+>/g,'').trim()||h.includes('<table')?`<div class="card md" style="margin-top:14px">${h}</div>`:''})()}`}
-function libraryPage(){return `<div class="hero"><h1>Library</h1></div><div class="grid">${LIB.map(([n,id])=>`<div class="card c4"><header><h2>${n}</h2><button class="btn sm" onclick="openPage('${id}')">Open</button></header><div class="sub">${pageOf(id)?esc((pageOf(id).md.replace(/[#*>\[\]()|<\/a-z>-]+/g,' ').replace(/\s+/g,' ').trim()).slice(0,140))+'…':'Loads with sync'}</div></div>`).join('')}</div>`}
 
 /* ---------- Reports (worked out live, replaces Notion report views) ---------- */
 let RF='all';
@@ -1025,7 +1044,7 @@ function saHub(){saImport();const L=(S.sas||[]).filter(s=>!s.deleted),order={'In
     <h3>${esc(s.name)}</h3><p>${esc((s.summary||'').split('\n')[0]||(s.questions&&s.questions[0]&&s.questions[0].q)||'No brief yet')}</p>
     <div class="satfs">${(s.tf||[]).map(t=>`<span>${t}</span>`).join('')}</div>
     <div class="safoot">${saRing(a,n,c)}<div><b class="num">${a}/${n}</b><span class="sub">answered</span></div><div><b class="num">${e.toLocaleString()}</b><span class="sub">examples</span></div><span class="saarrow">→</span></div></a>`}).join('')||'<div class="empty">No studies here yet.</div>'}</div>`}
-function saPageSec(pid,title,empty){const p=pid&&pageOf(pid);if(!p)return '';return `<div class="card sasec"><header><h2>${title}</h2><button class="btn sm" onclick="openPage('${pid}')">Edit</button></header><div class="md">${mdHTML(p.md,pid)||`<div class="empty">${empty||'Empty.'}</div>`}</div></div>`}
+function saPageSec(pid,title){const p=pid&&pageOf(pid);if(!p)return '';return `<div class="card pgcard"><div class="lab">${title}</div>${pageBody(pid)}</div>`}
 const auto='class="auto-h"';
 addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches('textarea.auto-h')){t.style.height='auto';t.style.height=t.scrollHeight+'px'}});
 function saBrief(s){const qs=s.questions||[];
@@ -1040,8 +1059,8 @@ function saBrief(s){const qs=s.questions||[];
   <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn sm" onclick="if(this.dataset.s)saDel('${s.id}');else{this.dataset.s=1;this.textContent='Tap again to delete this SA'}">Delete SA</button></div>`}
 function saData(s){const pid=s.pages&&s.pages.data;if(!pid||!pageOf(pid)){const dp=hex32();s.pages=s.pages||{};s.pages.data=dp;S.pageEdits[dp]={title:'Data / results',md:'',at:new Date().toISOString()};saTouch(s)}
   const p=pageOf(s.pages.data);
-  return `<div class="row wrap" style="gap:8px;margin-bottom:12px"><span class="sub">${saExamples(s).toLocaleString()} examples logged</span><span style="flex:1"></span><button class="btn sm" onclick="addDbTable('${s.pages.data}')">+ Examples table</button><button class="btn sm" onclick="addMdTable('${s.pages.data}')">+ Results table</button><button class="btn sm" onclick="openPage('${s.pages.data}')">Edit text</button></div>
-  <div class="md sadata">${mdHTML(p.md,s.pages.data)||'<div class="empty">No data yet. Add an examples table to start logging.</div>'}</div>`}
+  return `<div class="row wrap" style="gap:8px;margin-bottom:12px"><span class="sub">${saExamples(s).toLocaleString()} examples logged</span><span style="flex:1"></span><button class="btn sm" onclick="addDbTable('${s.pages.data}')">+ Examples table</button><button class="btn sm" onclick="addMdTable('${s.pages.data}')">+ Results table</button></div>
+  <div class="sadata">${pageBody(s.pages.data)}</div>`}
 function saFind(s){const qs=(s.questions||[]).filter(q=>q.q.trim()),a=saAns(s),c=saCol(s.status);
   const head=s.pages&&s.pages.head&&pageOf(s.pages.head)?pageOf(s.pages.head).md.split('\n').filter(l=>!/^\s*\[[^\]]*\]\(#[pt]:[0-9a-f]{32}\)\s*$/.test(l)).join('\n').trim():'';
   return `<div class="card sasec"><div class="row between wrap" style="gap:12px"><div><h2 style="margin:0">Answers</h2><div class="sub">Each question from your Brief, ready to answer</div></div><div class="saprog"><div class="bar"><i style="width:${qs.length?a/qs.length*100:0}%;background:${c}"></i></div><span class="num">${a}/${qs.length} answered</span></div></div></div>
@@ -1066,6 +1085,181 @@ function saPage(){const[,id,tab='brief']=page().split('/');if(!id)return saHub()
    <input class="satitle" value="${esc(s.name)}" onchange="saSet('${s.id}','name',this.value.trim()||'Untitled')">
    <div class="satabs">${[['brief','1','Brief',`${n} question${n===1?'':'s'}`],['data','2','Data',`${e.toLocaleString()} examples`],['find','3','Findings',`${a}/${n} answered`]].map(([k,num,nm,sub])=>`<a href="#sa/${s.id}/${k}" class="${tab===k?'on':''}"><span class="tn">${num}</span><span><b>${nm}</b><small>${sub}</small></span></a>`).join('')}</div></div>
   <div class="sabody">${tab==='data'?saData(s):tab==='find'?saFind(s):saBrief(s)}</div>`}
+/* ---------- page editor: click a block to type in it; + adds text, headings, lists, tables… where you want them ---------- */
+let BE=null,LASTC=null;
+const LISTRE=/^\s*([-*]|\d+[.)])\s/;
+function blocksOf(md){const L=(md||'').split('\n'),B=[];let i=0;
+  while(i<L.length){const l=L[i],t=l.trim();if(!t){i++;continue}const s=i;let k='p';
+    if(/^\|/.test(l)){while(i<L.length&&/^\|/.test(L[i]))i++;k='table'}
+    else if(/^<aside/.test(t)){let d=0;do{const x=L[i];d+=(x.match(/<aside/g)||[]).length-(x.match(/<\/aside>/g)||[]).length;i++}while(i<L.length&&d>0);k='aside'}
+    else if(/^```/.test(t)){i++;while(i<L.length&&!/^```/.test(L[i].trim()))i++;i++;k='code'}
+    else if(/^\[[^\]]*\]\(#t:[0-9a-f]{32}\)$/.test(t)){i++;k='db'}
+    else if(/^#{1,4}\s/.test(l)){i++;k='h'}
+    else if(/^---+$/.test(t)){i++;k='hr'}
+    else if(LISTRE.test(l)){while(i<L.length&&(LISTRE.test(L[i])||/^\s{2,}\S/.test(L[i])))i++;k='list'}
+    else if(/^>/.test(l)){while(i<L.length&&/^>/.test(L[i]))i++;k='quote'}
+    else{while(i<L.length&&L[i].trim()&&!/^(#{1,4}\s|\||>|\s*([-*]|\d+[.)])\s|---+$|<\/?aside|```|\[[^\]]*\]\(#t:)/.test(L[i]))i++;if(i===s)i++}
+    B.push({s,e:i,k,t:L.slice(s,i).join('\n')})}
+  return B}
+const tidyMd=L=>L.join('\n').replace(/\n{3,}/g,'\n\n').replace(/^\n+/,'');
+function fixI(pid,i){if(LASTC&&LASTC.stale&&LASTC.pid===pid&&i>LASTC.pos)i+=LASTC.delta;if(LASTC)LASTC.stale=false;return i}
+function blkTa(pid,txt){return `<div class="blk ed"><textarea class="auto-h blkta" id="blkTa" data-tok="${BE.tok}" rows="1" placeholder="Type here…  (# heading · - list · **bold**)" onblur="blkBlur(this)" onkeydown="blkKey(event)">${esc(txt)}</textarea><div class="blkhint">Esc or click away to finish</div></div>`}
+function pageBody(pid,o){o=o||{};const p=pageOf(pid);if(!p)return '<div class="empty">This page isn\'t loaded yet.</div>';
+  const B=blocksOf(p.md),L=p.md.split('\n');let html=BE&&BE.pid===pid&&BE.ins===-1?blkTa(pid,BE.init||''):'';
+  B.forEach((b,i)=>{if(o.hideDb&&b.k==='db')return;
+    if(BE&&BE.pid===pid&&BE.i===i)html+=blkTa(pid,b.t);
+    else{const off=mdTablesRaw(L.slice(0,b.s).join('\n')).length;
+      html+=`<div class="blk k-${b.k}" onmousedown="blkDown(event,'${pid}',${i},'${b.k}')"><div class="blkg"><button class="bpl" title="Add below" onmousedown="event.stopPropagation()" onclick="blkMenu(event,'${pid}',${i})">+</button><button class="bdel" title="Delete" onmousedown="event.stopPropagation()" onclick="if(this.dataset.s)blkDel('${pid}',${i});else{this.dataset.s=1;this.textContent='Delete?';this.classList.add('warn')}">✕</button></div><div class="blkc">${mdHTML(b.t,pid,off)}</div></div>`}
+    if(BE&&BE.pid===pid&&BE.ins===i)html+=blkTa(pid,BE.init||'')});
+  if(!B.length&&!(BE&&BE.pid===pid))html=`<div class="blk pgempty" onmousedown="event.preventDefault();blkNew('${pid}',-1,'')">Click here and start typing…</div>`;
+  return `<div class="pgbody md">${html}<div class="blkadd"><button class="ghost" onclick="blkMenu(event,'${pid}',${B.length-1})">+ Add</button></div></div>`}
+function blkFocus(){const t=$('#blkTa');if(t){t.style.height='auto';t.style.height=t.scrollHeight+'px';t.focus();t.setSelectionRange(t.value.length,t.value.length)}}
+function blkCommit(){const ta=BE&&document.querySelector(`#blkTa[data-tok="${BE.tok}"]`);if(!BE||!ta){BE=null;return null}const v=ta.value.replace(/\s+$/,''),pid=BE.pid,p=pageOf(pid),L=p.md.split('\n'),B=blocksOf(p.md);let pos,md;
+  if(BE.ins!=null){pos=BE.ins;BE=null;if(!v.trim())return{pid,pos,delta:0};const at=pos<0?0:B[pos].e;L.splice(at,0,'',...v.split('\n'),'');md=tidyMd(L)}
+  else{pos=BE.i;BE=null;const b=B[pos];if(!b||v===b.t)return{pid,pos,delta:0};L.splice(b.s,b.e-b.s,...(v.trim()?v.split('\n'):[]));md=tidyMd(L)}
+  const delta=blocksOf(md).length-B.length;setPageMd(pid,md);save();syncSoon();return{pid,pos,delta}}
+function blkBlur(el){if(!BE||!el||el.dataset.tok!==BE.tok||!el.isConnected)return;const r=blkCommit();if(!r)return;LASTC={...r,stale:true};setTimeout(()=>{if(LASTC&&LASTC.stale){LASTC.stale=false;if(!BE)redraw()}},220)}
+function blkKey(e){if(e.key==='Escape'){e.preventDefault();e.target.blur()}}
+function blkDown(e,pid,i,k){if(k==='table'||k==='db'||k==='hr')return;if(e.target.closest('a,button,input,select,textarea,.tw,img,.plink'))return;
+  e.preventDefault();const r=blkCommit();if(r&&r.pid===pid&&i>r.pos)i+=r.delta;BE={pid,i,tok:hex32()};redraw();blkFocus()}
+function blkNew(pid,i,init){i=fixI(pid,i);const r=blkCommit();if(r&&r.pid===pid&&i>r.pos)i+=r.delta;BE={pid,ins:i,init,tok:hex32()};redraw();blkFocus()}
+function insLines(pid,i,lines){const p=pageOf(pid)||{md:''},L=(p.md||'').split('\n'),B=blocksOf(p.md),at=i<0||!B[i]?(i<0?0:L.length):B[i].e;L.splice(at,0,'',...lines,'');const md=tidyMd(L);setPageMd(pid,md);save();syncSoon();return{md,at}}
+function blkDel(pid,i){i=fixI(pid,i);const p=pageOf(pid),L=p.md.split('\n'),b=blocksOf(p.md)[i];if(!b)return;L.splice(b.s,b.e-b.s);setPageMd(pid,tidyMd(L));save();syncSoon();redraw();toast('Deleted')}
+const BKINDS=[['p','Text','¶',''],['h2','Heading','H','## '],['h3','Small heading','h','### '],['ul','Bullet list','•','- '],['ol','Numbered list','1.','1. '],['todo','To-do list','☐','- [ ] '],['quote','Callout','❝','> '],['hr','Divider','—'],['table','Table','▦'],['db','Examples table','▤'],['page','Sub-page','↗']];
+function blkMenu(e,pid,i){e.stopPropagation();closeBM();const r=e.currentTarget.getBoundingClientRect(),m=document.createElement('div');m.className='bmenu';m.id='bmenu';
+  m.innerHTML=BKINDS.map(([k,n,ic])=>`<button onmousedown="event.preventDefault()" onclick="blkAdd('${pid}',${i},'${k}')"><span>${ic}</span>${n}</button>`).join('');
+  document.body.appendChild(m);const h=m.offsetHeight,top=r.bottom+6+h>innerHeight?Math.max(8,r.top-h-6):r.bottom+6;m.style.top=top+'px';m.style.left=Math.min(innerWidth-m.offsetWidth-8,r.left)+'px';
+  setTimeout(()=>addEventListener('mousedown',closeBMo,{once:true}),0)}
+function closeBMo(e){if(e.target.closest&&e.target.closest('#bmenu'))return addEventListener('mousedown',closeBMo,{once:true});closeBM()}
+function closeBM(){const m=$('#bmenu');if(m)m.remove()}
+function blkAdd(pid,i,k){closeBM();i=fixI(pid,i);const r=blkCommit();if(r&&r.pid===pid&&i>r.pos)i+=r.delta;const K=BKINDS.find(x=>x[0]===k);
+  if(K&&K[3]!=null)return blkNew(pid,i,K[3]);
+  if(k==='hr'){insLines(pid,i,['---']);return redraw()}
+  if(k==='table'){const{md,at}=insLines(pid,i,['| Column 1 | Column 2 | Column 3 |','| --- | --- | --- |','|  |  |  |','|  |  |  |']);const n=mdTablesRaw(md.split('\n').slice(0,at+2).join('\n')).length-1;return tEditMd(pid,n)}
+  if(k==='db'){const id=hex32();S.tableEdits[id]={title:'New table',cols:['Name','Notes'],meta:[{t:'title'},{t:'text'}],rows:[['','']],links:[],at:new Date().toISOString()};insLines(pid,i,[`[New table](#t:${id})`]);return redraw()}
+  if(k==='page'){const id=hex32();S.pageEdits[id]={title:'Untitled',md:'',at:new Date().toISOString()};insLines(pid,i,[`[Untitled](#p:${id})`]);redraw();openPage(id,$('#drawer').classList.contains('on')?1:0);setTimeout(()=>{const t=$('#drawer .pgtitle');if(t){t.focus();t.select()}},40)}}
+function pgTitle(pid,v){const p=pageOf(pid);if(!p)return;v=v.trim()||'Untitled';S.pageEdits[pid]={title:v,md:p.md,at:new Date().toISOString()};
+  /* keep links to this page showing the new name */
+  const re=new RegExp('\\[[^\\]]*\\]\\(#p:'+pid+'\\)','g');Object.keys(S.pageEdits).forEach(k=>{const e=S.pageEdits[k];if(e.md&&re.test(e.md)){e.md=e.md.replace(re,`[${v.replace(/[\[\]]/g,'')}](#p:${pid})`)}});
+  if(NP)for(const k in NP.pages){if(!S.pageEdits[k]&&re.test(NP.pages[k].md)){re.lastIndex=0;S.pageEdits[k]={title:NP.pages[k].title,md:NP.pages[k].md.replace(re,`[${v.replace(/[\[\]]/g,'')}](#p:${pid})`),at:new Date().toISOString()}}re.lastIndex=0}
+  save();syncSoon()}
+const pgHead=(pid,p)=>`<input class="pgtitle" value="${esc(p.title||'')}" placeholder="Untitled" onchange="pgTitle('${pid}',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}">`;
+/* ---------- shared bits for page-style sections ---------- */
+const snip=md=>String(md||'').replace(/\[([^\]]*)\]\(#[pt]:[0-9a-f]{32}\)/g,'$1').replace(/<[^>]+>/g,' ').replace(/[#*>|`_~-]+/g,' ').replace(/\s+/g,' ').trim();
+const ago=iso=>{if(!iso)return'';const d=(Date.now()-new Date(iso))/864e5;return d<1?'today':d<2?'yesterday':d<30?Math.floor(d)+' days ago':nice(iso.slice(0,10),{day:'numeric',month:'short',year:'numeric'})};
+function fullPage(sec,pid,backLbl,top){const p=pageOf(pid);if(!p)return `<a class="saback" href="#${sec}">← ${backLbl}</a><div class="card"><div class="empty">${NP?'Page not found.':'Loading your pages…'}</div></div>`;
+  return `<a class="saback" href="#${sec}">← ${backLbl}</a>${top||''}<div class="card pgcard">${pgHead(pid,p)}${pageBody(pid)}</div>`}
+
+/* ---------- Library: your pages ---------- */
+function libraryPage(){const[,pid]=page().split('/');if(pid)return fullPage('library',pid,'Library');
+  const mine=(S.lib||[]).filter(x=>!x.deleted),all=[...LIB.map(([n,id])=>({id,fixed:1})),...mine];
+  return `<div class="hero"><div><div class="sub">Notes, guides, checklists — normal pages to write in</div><h1>Library</h1></div><button class="btn pri" onclick="libNew()">+ New page</button></div>
+  <div class="sagrid">${all.map((x,i)=>{const p=pageOf(x.id),t=p?p.title||'Untitled':'Loading…',sn=p?snip(p.md):'',at=(S.pageEdits[x.id]||{}).at;
+    return `<a class="sacard pgc" href="#library/${x.id}" style="--sc:${['#4f8fe8','#9a7be0','#46b37b','#e0b23f','#d264a4'][i%5]};animation-delay:${i*40}ms"><div class="row between"><span class="pgico">${esc(t.slice(0,1).toUpperCase())}</span><span class="sub">${at?'edited '+ago(at):''}</span></div>
+     <h3>${esc(t)}</h3><p>${esc(sn.slice(0,160))||'Empty page'}</p><div class="safoot"><span class="sub">${sn?sn.split(' ').length.toLocaleString()+' words':'—'}</span>${x.fixed?'':`<button class="x" style="margin-left:auto" title="Delete page" onclick="event.preventDefault();event.stopPropagation();if(this.dataset.s)libDel('${x.id}');else{this.dataset.s=1;this.textContent='Delete?';this.classList.add('warn')}">✕</button>`}<span class="saarrow" ${x.fixed?'':'style="margin-left:8px"'}>→</span></div></a>`}).join('')}</div>`}
+function libNew(){const id=hex32(),now=new Date().toISOString();S.pageEdits[id]={title:'Untitled',md:'',at:now};S.lib=S.lib||[];S.lib.push({id,at:now});save();syncSoon();location.hash='library/'+id;setTimeout(()=>{const t=$('.pgtitle');if(t){t.focus();t.select()}},60)}
+function libDel(id){const x=(S.lib||[]).find(z=>z.id===id);if(x){x.deleted=true;x.at=new Date().toISOString();save();syncSoon();render();toast('Page deleted')}}
+
+/* ---------- Playbook: one page per system, live numbers from the trade log ---------- */
+const PB_ROWS='15366052574582849e59816ae5a14b18',PB_STALE=['15366052574582849e59816ae5a14b18','426660525745821298f6012c434688c7'];
+function pbList(){const T=NP&&NP.tables[PB_ROWS],out=[];
+  if(T)T.rows.forEach((r,i)=>{const n=String(r[0]||'').trim();if(n&&T.links[i]&&!/^no system$/i.test(n))out.push({id:T.links[i],name:n})});
+  (S.pb||[]).filter(x=>!x.deleted).forEach(x=>{if(!out.some(o=>o.id===x.id))out.push({id:x.id,name:x.name})});return out}
+const sysOf=n=>S.systems.find(s=>s.name.trim()===n.trim());
+function pbStats(n){return stats(trades().filter(t=>(t.system||'').trim()===n.trim()))}
+function pbStrip(n){const st=pbStats(n),s=sysOf(n);return `<div class="pbstrip">${[['Trades',st.n],['Win rate',st.n?st.wr.toFixed(0)+'%':'—'],['Total R',st.n?fmtR(st.tot):'—',st.tot],['EV',st.n?fmtR(st.ev):'—',st.ev],['Profit factor',st.n&&st.pf?st.pf.toFixed(2):'—']].map(([l,v,c])=>`<div><span class="lab">${l}</span><b class="num ${c==null?'':cls(c)}">${v}</b></div>`).join('')}
+  ${s?`<div style="margin-left:auto"><span class="lab">Status</span><select class="sast" style="--sc:${s.status==='Active'?'#46b37b':s.status==='Retired'?'#8d939c':'#e0b23f'}" onchange="sysSt('${esc(s.name)}',this.value)">${['Active','Testing','Retired'].map(o=>`<option ${s.status===o?'selected':''}>${o}</option>`).join('')}</select></div>`:''}</div>`}
+function sysSt(n,v){const s=sysOf(n);if(s){s.status=v;commit('Status: '+v)}}
+function pbClean(){ /* the Notion playbook page held two old rollup tables; live numbers replace them */
+  const id=ROOTS.playbook,p=pageOf(id);if(!p||!PB_STALE.some(t=>p.md.includes(t)))return;
+  const md=p.md.split('\n').filter(l=>!PB_STALE.some(t=>l.includes('#t:'+t))).join('\n').replace(/<aside>\s*<\/aside>/g,'').replace(/<aside>\s*(<aside>[\s\S]*?<\/aside>)\s*<\/aside>/,'$1');setPageMd(id,tidyMd(md.split('\n')));save();syncSoon()}
+function playbookPage(){const[,pid]=page().split('/');pbClean();
+  if(pid){const x=pbList().find(o=>o.id===pid);return fullPage('playbook',pid,'Playbook',x?`<div class="card pbtop">${pbStrip(x.name)}</div>`:'')}
+  const L=pbList(),stOrd={Active:0,Testing:1,Retired:2};L.sort((a,b)=>((stOrd[(sysOf(a.name)||{}).status]??1)-(stOrd[(sysOf(b.name)||{}).status]??1)));
+  return `<div class="hero"><div><div class="sub">How each system is traded · numbers live from your trade log</div><h1>Playbook</h1></div><button class="btn pri" onclick="pbNew()">+ New system</button></div>
+  <div class="sagrid">${L.map((x,i)=>{const s=sysOf(x.name),st=pbStats(x.name),c=!s?'#8d939c':s.status==='Active'?'#46b37b':s.status==='Retired'?'#8d939c':'#e0b23f',p=pageOf(x.id);
+   return `<a class="sacard" href="#playbook/${x.id}" style="--sc:${c};animation-delay:${i*40}ms"><div class="row between"><span class="sachip"><i></i>${s?s.status:'Not in trade log'}</span><span class="sub">${st.n} trades</span></div>
+    <h3>${esc(x.name)}</h3><p>${esc(p?snip(p.md).slice(0,150):'')||'No rules written yet'}</p>
+    <div class="safoot"><div><b class="num ${cls(st.tot)}">${st.n?fmtR(st.tot):'—'}</b><span class="sub">total R</span></div><div><b class="num ${cls(st.ev)}">${st.n?fmtR(st.ev):'—'}</b><span class="sub">per trade</span></div><div><b class="num">${st.n?st.wr.toFixed(0)+'%':'—'}</b><span class="sub">win rate</span></div><span class="saarrow">→</span></div></a>`}).join('')}</div>
+  <div class="card pgcard" style="margin-top:18px"><div class="lab" style="margin-bottom:6px">Approach · risk rules for every system</div>${pageBody(ROOTS.playbook,{hideDb:1})}</div>`}
+function pbNew(){const n=(prompt('Name of the new system')||'').trim();if(!n)return;const id=hex32(),now=new Date().toISOString();
+  S.pageEdits[id]={title:n,md:'## Entry\n\n- \n\n## Stop\n\n- \n\n## Exit\n\n- \n\n## Confluences that add EV\n\n- \n\n## Confluences that remove EV\n\n- \n',at:now};
+  S.pb=S.pb||[];S.pb.push({id,name:n,at:now});if(!sysOf(n))S.systems.push({id:uid('s'),name:n,status:'Testing'});save();syncSoon();location.hash='playbook/'+id}
+
+/* ---------- Backtesting: hub of tests → Plan · Trades · Results (stats worked out from the trades table) ---------- */
+const BT_ROWS='fe62692d25db4ee7b0a30da3832d3b6c',BT_ST=[['Planned','#4f8fe8'],['Testing','#e0b23f'],['Complete','#46b37b']],BT_EV=[['Positive','#46b37b'],['Negative','#e5534b'],['Needs Work','#e0b23f'],['Untested','#8d939c']];
+let BTF='all',BTNEW=false;
+const btGet=id=>(S.bts||[]).find(x=>x.id===id),btCol=(L,v)=>(L.find(x=>x[0]===v)||L[L.length-1])[1];
+function btImport(){const T=NP&&NP.tables[BT_ROWS];if(!T)return;let n=0;S.bts=S.bts||[];
+  T.rows.forEach((r,i)=>{const id=T.links[i];if(!id||btGet(id))return;const p=NP.pages[id];if(!p)return;const kids={};
+    [...p.md.matchAll(/\[([^\]]*)\]\(#p:([0-9a-f]{32})\)/g)].forEach(([,nm,pid])=>{const k=/^the q/i.test(nm)?'q':/^meth/i.test(nm)?'method':/^data/i.test(nm)?'data':/^concl/i.test(nm)?'find':/^scen|reflect/i.test(nm)?'refl':'';if(k)kids[k]=pid});
+    const g=c=>r[T.cols.indexOf(c)]||'',st=g('Status');
+    S.bts.push({id,name:String(r[0]||'Untitled').trim(),status:st==='Complete'?'Complete':st==='Testing'?'Testing':'Planned',ev:BT_EV.some(x=>x[0]===g('EV Stage'))?g('EV Stage'):'Untested',notes:g('Notes'),conclusion:'',rcol:{},created:'',pages:{main:id,...kids},at:new Date().toISOString()});n++});
+  if(n){save();syncSoon()}}
+function btTables(b){const ids=[];[b.pages.data,b.pages.main].forEach(pid=>{const p=pid&&pageOf(pid);if(p)[...p.md.matchAll(/\]\(#t:([0-9a-f]{32})\)/g)].forEach(m=>{if(!ids.includes(m[1])&&tableOf(m[1]))ids.push(m[1])})});return ids}
+const numV=v=>{const x=parseFloat(String(v??'').replace(/[−–]/g,'-').replace(/[^\d.+-]/g,''));return isFinite(x)?x:null};
+function guessR(t){const M=metaOf(t),c=t.cols.map((n,j)=>({n,j})).filter(({n,j})=>/(^|\s)R$|^R(\s|$)|\bR\b/i.test(n)&&t.rows.some(r=>numV(r[j])!=null));
+  const pick=re=>c.find(x=>re.test(x.n));return (pick(/^R$/i)||pick(/result|final|exit|net/i)||c[0]||{}).n||''}
+function btStats(t,col){const j=t.cols.indexOf(col);if(j<0)return null;const M=metaOf(t);let dj=M.findIndex(m=>m.t==='date');if(dj<0)dj=t.cols.findIndex(c=>/date|time/i.test(c));
+  const rows=t.rows.map((r,i)=>({R:numV(r[j]),d:dj>=0?nDate(r[dj]||''):'',i})).filter(x=>x.R!=null);if(rows.some(x=>x.d))rows.sort((a,b)=>(a.d||'9').localeCompare(b.d||'9')||a.i-b.i);
+  let c=0,pk=0,dd=0;const eq=[0];rows.forEach(x=>{c+=x.R;pk=Math.max(pk,c);dd=Math.max(dd,pk-c);eq.push(c)});
+  const w=rows.filter(x=>x.R>0),l=rows.filter(x=>x.R<0),gw=w.reduce((a,x)=>a+x.R,0),gl=-l.reduce((a,x)=>a+x.R,0),n=rows.length;
+  const sorted=[...rows].sort((a,b)=>b.R-a.R),no5=n>5?sorted.slice(5).reduce((a,x)=>a+x.R,0)/(n-5):null;
+  return{n,wr:n?w.length/n*100:0,tot:c,ev:n?c/n:0,pf:gl?gw/gl:0,dd,best:n?sorted[0].R:0,worst:n?sorted[n-1].R:0,no5,eq}}
+function eqSVG(eq,col){const W=600,H=120,lo=Math.min(0,...eq)-.5,hi=Math.max(1,...eq)+.5,Y=v=>(H-(v-lo)/(hi-lo)*H).toFixed(1),X=i=>(i/(eq.length-1||1)*W).toFixed(1);
+  const d=eq.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join('');return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="bteq" style="color:${col}"><line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" class="r3zero"/><path d="${d}L${W} ${Y(lo)}L0 ${Y(lo)}Z" fill="currentColor" opacity=".12"/><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
+function btHub(){btImport();const L=(S.bts||[]).filter(b=>!b.deleted),ord={Testing:0,Planned:1,Complete:2},evo={Positive:0,'Needs Work':1,Untested:2,Negative:3};
+  const list=L.filter(b=>BTF==='all'||b.ev===BTF||b.status===BTF).sort((a,b)=>(ord[a.status]-ord[b.status])||(evo[a.ev]-evo[b.ev]));
+  const tr=L.reduce((a,b)=>a+btTables(b).reduce((x,id)=>x+tableOf(id).rows.length,0),0);
+  return `<div class="hero"><div><div class="sub">Rules → trades → results · judged on raw R</div><h1>Backtesting</h1></div><button class="btn pri" onclick="BTNEW=!BTNEW;render();setTimeout(()=>{const e=$('#btName');if(e)e.focus()},30)">+ New backtest</button></div>
+  ${BTNEW?`<div class="card sanew"><div class="lab">New backtest</div><div class="row wrap" style="gap:10px;margin-top:8px"><input id="btName" placeholder="System name, e.g. London open sweep" style="flex:1 1 320px;font-size:17px" onkeydown="if(event.key==='Enter')btNew(this.value);if(event.key==='Escape'){BTNEW=false;render()}"><button class="btn pri" onclick="btNew($('#btName').value)">Create</button><button class="btn" onclick="BTNEW=false;render()">Cancel</button></div><div class="sub" style="margin-top:8px">Comes with a Plan page for the rules, a trades table (R works out the results), and a Results page.</div></div>`:''}
+  <div class="sastats"><div><b class="num">${L.length}</b><span>systems tested</span></div><div><b class="num" style="color:${btCol(BT_EV,'Positive')}">${L.filter(b=>b.ev==='Positive').length}</b><span>positive EV</span></div><div><b class="num" style="color:${btCol(BT_EV,'Negative')}">${L.filter(b=>b.ev==='Negative').length}</b><span>negative</span></div><div><b class="num">${tr.toLocaleString()}</b><span>trades logged</span></div>
+   <div class="seg" style="margin-left:auto">${[['all','All'],['Testing','Testing'],['Positive','Positive'],['Negative','Negative']].map(([k,n])=>`<button class="${BTF===k?'on':''}" onclick="BTF='${k}';render()">${n}</button>`).join('')}</div></div>
+  <div class="sagrid">${list.map((b,i)=>{const c=btCol(BT_EV,b.ev),ts=btTables(b),n=ts.reduce((a,id)=>a+tableOf(id).rows.length,0);
+   return `<a class="sacard" href="#backtest/${b.id}/plan" style="--sc:${c};animation-delay:${i*40}ms"><div class="row between"><span class="sachip"><i></i>${esc(b.ev==='Untested'?'Untested':b.ev+' EV')}</span><span class="sub">${esc(b.status)}</span></div>
+    <h3>${esc(b.name)}</h3><p>${esc(b.notes||'No summary yet')}</p>
+    <div class="safoot"><div><b class="num">${n.toLocaleString()}</b><span class="sub">trades</span></div><div><b class="num">${ts.length}</b><span class="sub">table${ts.length===1?'':'s'}</span></div><span class="saarrow">→</span></div></a>`}).join('')||'<div class="empty">Nothing here yet.</div>'}</div>`}
+function btTouch(b){b.at=new Date().toISOString();save();clearTimeout(cellT);cellT=setTimeout(syncSoon,1200)}
+function btSet(id,k,v){const b=btGet(id);if(b){b[k]=v;btTouch(b)}}
+function btNew(name){name=(name||'').trim();if(!name)return toast('Give it a name');const id=hex32(),main=hex32(),dp=hex32(),tid=hex32(),now=new Date().toISOString();
+  S.tableEdits[tid]={title:name+' trades',cols:['Trade','Date / time','Asset','Side','Entry','Stop','Exit','R','Chart','Notes'],
+    meta:[{t:'title'},{t:'date'},{t:'select',o:[{n:'BTC',c:'orange'},{n:'ETH',c:'blue'},{n:'SOL',c:'purple'}]},{t:'select',o:[{n:'Long',c:'green'},{n:'Short',c:'red'}]},{t:'num',f:'$'},{t:'num',f:'$'},{t:'num',f:'$'},{t:'num',f:'#'},{t:'link'},{t:'text'}],rows:[],links:[],at:now};
+  S.pageEdits[main]={title:name+' — rules',md:'## Idea\n\n\n\n## Entry\n\n- \n\n## Stop\n\n- \n\n## Exit\n\n- \n\n## Filters\n\n- \n',at:now};
+  S.pageEdits[dp]={title:name+' — trades',md:`[${name} trades](#t:${tid})\n`,at:now};
+  S.bts=S.bts||[];S.bts.push({id,name,status:'Testing',ev:'Untested',notes:'',conclusion:'',rcol:{[tid]:'R'},created:today(),pages:{main,data:dp},at:now});BTNEW=false;save();syncSoon();location.hash='backtest/'+id+'/plan'}
+function btPlan(b){return `<div class="card sasec"><header><h2>Summary</h2><span class="sub">one or two lines · shows on the card</span></header><textarea ${auto} placeholder="What the system is, and where it stands." oninput="btSet('${b.id}','notes',this.value)">${esc(b.notes||'')}</textarea>
+   <div class="row wrap" style="gap:18px;margin-top:14px"><div><div class="lab" style="margin-bottom:6px">EV stage</div><div class="tfpick">${BT_EV.map(([k,c])=>`<button class="${b.ev===k?'on':''}" style="${b.ev===k?`background:${c};border-color:${c}`:''}" onclick="btSet('${b.id}','ev','${k}');render()">${k}</button>`).join('')}</div></div></div></div>
+  ${b.pages.q?`<div class="card pgcard"><div class="lab">The question/s</div>${pageBody(b.pages.q)}</div>`:''}
+  ${b.pages.method?`<div class="card pgcard"><div class="lab">Method</div>${pageBody(b.pages.method)}</div>`:''}
+  ${!b.pages.q&&!b.pages.method&&b.pages.main?`<div class="card pgcard"><div class="lab">Rules & notes</div>${pageBody(b.pages.main,{hideDb:1})}</div>`:''}
+  <div class="row" style="justify-content:flex-end"><button class="btn sm" onclick="if(this.dataset.s)btDel('${b.id}');else{this.dataset.s=1;this.textContent='Tap again to delete this backtest'}">Delete backtest</button></div>`}
+function btTrades(b){const ts=btTables(b),host=b.pages.data||b.pages.main;
+  return `<div class="row wrap" style="gap:8px;margin-bottom:12px"><span class="sub">${ts.reduce((a,id)=>a+tableOf(id).rows.length,0).toLocaleString()} trades across ${ts.length} table${ts.length===1?'':'s'}</span><span style="flex:1"></span><button class="btn sm" onclick="btAddTable('${b.id}')">+ Trades table</button></div>
+  <div class="md">${ts.map(id=>dbGrid(id)).join('')||'<div class="card"><div class="empty">No trades table yet.</div></div>'}</div>`}
+function btAddTable(id){const b=btGet(id),host=b.pages.data||b.pages.main,src=btTables(b).map(tableOf)[0],tid=hex32();
+  S.tableEdits[tid]=src?{title:'New trades table',cols:[...src.cols],meta:JSON.parse(JSON.stringify(metaOf(src))),rows:[],links:[],at:new Date().toISOString()}:{title:'New trades table',cols:['Trade','Date / time','R','Notes'],meta:[{t:'title'},{t:'date'},{t:'num',f:'#'},{t:'text'}],rows:[],links:[],at:new Date().toISOString()};
+  insLines(host,blocksOf((pageOf(host)||{md:''}).md).length-1,[`[New trades table](#t:${tid})`]);render()}
+function btResults(b){const ts=btTables(b);
+  return `${ts.map(id=>{const t=tableOf(id),M=metaOf(t),col=(b.rcol||{})[id]||guessR(t),st=col?btStats(t,col):null,nums=t.cols.filter((c,j)=>M[j].t==='num'||t.rows.some(r=>numV(r[j])!=null)&&j>0);
+    const c=st&&st.ev>0?'var(--up)':st&&st.ev<0?'var(--dn)':'var(--mute)';
+    return `<div class="card btres" style="--rc:${c}"><div class="row between wrap" style="gap:10px"><h2 style="margin:0">${esc(t.title==='Untitled'?'Trades':t.title)}</h2>
+     <label class="sub" style="display:flex;gap:8px;align-items:center">R column<select style="width:auto;min-height:0;padding:4px 8px" onchange="btR('${b.id}','${id}',this.value)"><option value="">—</option>${nums.map(n=>`<option ${n===col?'selected':''}>${esc(n)}</option>`).join('')}</select></label></div>
+     ${st&&st.n?`<div class="btgrid"><div class="btbig"><span class="lab">EV per trade</span><b class="num" style="color:${c}">${fmtR(st.ev)}</b><span class="sub">${st.n} trades · ${fmtR(st.tot)} total</span></div>${eqSVG(st.eq,c)}</div>
+     <div class="r3foot">${[['Win rate',st.wr.toFixed(0)+'%'],['Profit factor',st.pf?st.pf.toFixed(2):'—'],['Max drawdown',st.dd?'−'+st.dd.toFixed(2)+'R':'0R'],['Best',fmtR(st.best)],['Worst',fmtR(st.worst)],['EV without best 5',st.no5==null?'—':fmtR(st.no5)]].map(([l,v])=>`<div><span class="lab">${l}</span><b class="num">${v}</b></div>`).join('')}</div>`
+     :`<div class="empty">${col?'No R values in this table yet.':'Pick the column that holds each trade\'s R.'}</div>`}</div>`}).join('')||'<div class="card"><div class="empty">Add a trades table to see results.</div></div>'}
+  <div class="card sasec"><header><h2>Conclusion</h2><span class="sub">is there an edge, and what next</span></header><textarea ${auto} placeholder="Raw R verdict first, then what you'd change or test next." oninput="btSet('${b.id}','conclusion',this.value)">${esc(b.conclusion||'')}</textarea></div>
+  ${b.pages.find?`<div class="card pgcard"><div class="lab">Conclusion/s (from Notion)</div>${pageBody(b.pages.find)}</div>`:''}
+  ${b.pages.refl?`<div class="card pgcard"><div class="lab">Reflection</div>${pageBody(b.pages.refl)}</div>`:''}`}
+function btR(id,tid,v){const b=btGet(id);b.rcol=b.rcol||{};b.rcol[tid]=v;btTouch(b);render()}
+function btDel(id){const b=btGet(id);b.deleted=true;btTouch(b);location.hash='backtest';toast('Backtest deleted')}
+function backtestPage(){const[,id,tab='plan']=page().split('/');if(!id)return btHub();btImport();const b=btGet(id);if(!b||b.deleted)return btHub();
+  const c=btCol(BT_EV,b.ev),ts=btTables(b),n=ts.reduce((a,x)=>a+tableOf(x).rows.length,0),first=ts[0]&&tableOf(ts[0]),col=first&&((b.rcol||{})[ts[0]]||guessR(first)),st=col?btStats(first,col):null;
+  setTimeout(()=>document.querySelectorAll('textarea.auto-h').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'}),0);
+  return `<a class="saback" href="#backtest">← All backtests</a>
+  <div class="card sahead" style="--sc:${c}"><div class="row wrap" style="gap:10px;align-items:center"><select class="sast" style="--sc:${btCol(BT_ST,b.status)}" onchange="btSet('${b.id}','status',this.value);render()">${BT_ST.map(([k])=>`<option ${b.status===k?'selected':''}>${k}</option>`).join('')}</select><span class="sachip" style="--sc:${c}"><i></i>${esc(b.ev==='Untested'?'Untested':b.ev+' EV')}</span></div>
+   <input class="satitle" value="${esc(b.name)}" onchange="btSet('${b.id}','name',this.value.trim()||'Untitled')">
+   <div class="satabs">${[['plan','1','Plan','rules & idea'],['trades','2','Trades',`${n.toLocaleString()} logged`],['results','3','Results',st&&st.n?`${fmtR(st.ev)} per trade`:'worked out for you']].map(([k,num,nm,sub])=>`<a href="#backtest/${b.id}/${k}" class="${tab===k?'on':''}"><span class="tn">${num}</span><span><b>${nm}</b><small>${sub}</small></span></a>`).join('')}</div></div>
+  <div class="sabody">${tab==='trades'?btTrades(b):tab==='results'?btResults(b):btPlan(b)}</div>`}
 function beltPage(){const b=[...S.belts].sort((x,y)=>x.from.localeCompare(y.from)),t=today();
   if(!b.length)return `<div class="card"><div class="empty">No belts yet.</div><button class="btn pri" onclick="beltPromote('White')">Start at White belt</button></div>`;
   const cur=b[b.length-1],CB=bInfo(cur.name),onCur=dBetween(cur.from,t),tot=dBetween(b[0].from,t),idx=BELTS.findIndex(x=>x.n===CB.n),next=BELTS[idx+1],st=+cur.stripes||0;
@@ -1126,7 +1320,7 @@ function merge3(b,l,r){const js=JSON.stringify,B=new Map((b||[]).map(x=>[x.id,x]
   return out}
 const toArr=o=>Object.entries(o||{}).map(([id,v])=>({id,...v})),toObj=a=>Object.fromEntries(a.map(({id,...v})=>[id,v]));
 function mergeAll(b,l,r){const o={...r,...l};
-  ['accounts','capital','systems','trades','journal','gc','belts','beltPath','sas'].forEach(k=>o[k]=merge3(b&&b[k],l[k]||[],r[k]||[]));
+  ['accounts','capital','systems','trades','journal','gc','belts','beltPath','sas','bts','lib','pb'].forEach(k=>o[k]=merge3(b&&b[k],l[k]||[],r[k]||[]));
   o.pageEdits=toObj(merge3(toArr(b&&b.pageEdits),toArr(l.pageEdits),toArr(r.pageEdits)));
   o.tableEdits=toObj(merge3(toArr(b&&b.tableEdits),toArr(l.tableEdits),toArr(r.tableEdits)));
   o.check=toObj(merge3(toArr(b&&b.check),toArr(l.check),toArr(r.check)));
@@ -1167,7 +1361,7 @@ function renderSoon(){if(!typing())return render();if(renderSoon.w)return;render
   const f=()=>setTimeout(()=>{if(typing())return;document.removeEventListener('focusout',f);renderSoon.w=0;if(!$('#drawer').classList.contains('on'))render()},60);document.addEventListener('focusout',f)}
 function render(){const fk=focusKey(document.activeElement);renderMain();refocus(fk)}
 function renderMain(){autoJournal();nav();const p=page();
-  $('#main').innerHTML=p==='dash'?dash():p==='journal'?journalPage():p==='log'?logPage():p==='accounts'?accountsPage():p==='settings'?settingsPage():p==='reports'?reportsPage():p==='library'?libraryPage():p==='goals'?goalsPage():p.split('/')[0]==='sa'?saPage():ROOTS[p]?rootPage(ROOTS[p],PAGES.find(x=>x[0]===p)[1]):soon('');hydrateImgs($('#main'));tick()}
+  $('#main').innerHTML=p==='dash'?dash():p==='journal'?journalPage():p==='log'?logPage():p==='accounts'?accountsPage():p==='settings'?settingsPage():p==='reports'?reportsPage():p.split('/')[0]==='library'?libraryPage():p.split('/')[0]==='playbook'?playbookPage():p.split('/')[0]==='backtest'?backtestPage():p==='goals'?goalsPage():p.split('/')[0]==='sa'?saPage():ROOTS[p]?rootPage(ROOTS[p],PAGES.find(x=>x[0]===p)[1]):soon('');hydrateImgs($('#main'));tick()}
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 migrate();if(autoJournal())save();
 if(location.hash.startsWith('#gcimport=')){try{const d=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(location.hash.slice(10))))));history.replaceState(null,'','#goals');gcImport(d.gc_v3||d,'widget')}catch(e){history.replaceState(null,'','#goals');toast('Could not read the Goal Crushers data')}}
