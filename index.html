@@ -272,7 +272,7 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <aside class="drawer" id="drawer"></aside>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v19';
+const TRADER_VERSION='trader-v20';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -1013,6 +1013,8 @@ const saCol=st=>(SA_ST.find(x=>x[0]===st)||SA_ST[0])[1];
 const saGet=id=>(S.sas||[]).find(x=>x.id===id);
 function saImport(){ /* bring the Notion SAs in once, with fixed ids so devices never duplicate */
   const T=NP&&NP.tables[SA_ROWS];if(!T)return;let n=0;S.sas=S.sas||[];
+  (S.sas||[]).forEach(s=>{const p=NP.pages[s.id];if(!p||!s.pages)return;const m=[...p.md.matchAll(/\[([^\]]*)\]\(#p:([0-9a-f]{32})\)/g)].find(([,nm])=>/^data/i.test(nm));
+    if(m&&s.pages.data!==m[2]){const cur=s.pages.data&&S.pageEdits[s.pages.data];if(!s.pages.data||!NP.pages[s.pages.data]&&(!cur||!String(cur.md||'').trim())){s.pages.data=m[2];s.at=new Date().toISOString();n++}}});
   T.rows.forEach((r,i)=>{const id=T.links[i];if(!id||saGet(id))return;const p=NP.pages[id];if(!p)return;
     const kids={};[...p.md.matchAll(/\[([^\]]*)\]\(#p:([0-9a-f]{32})\)/g)].forEach(([,nm,pid])=>{const k=/^the q/i.test(nm)?'q':/^meth/i.test(nm)?'method':/^data/i.test(nm)?'data':/^concl/i.test(nm)?'find':/^scen|reflect/i.test(nm)?'refl':'';if(k)kids[k]=pid});
     const qmd=kids.q&&NP.pages[kids.q]?NP.pages[kids.q].md:'',qs=[],sum=[];let tf=[];
@@ -1057,7 +1059,7 @@ function saBrief(s){const qs=s.questions||[];
    <button class="ghost" style="margin-top:8px" onclick="saQAdd('${s.id}')">+ Add question</button></div>
   ${s.pages&&s.pages.method?saPageSec(s.pages.method,'How it\'s done'):`<div class="card sasec"><header><h2>How it's done</h2><span class="sub">definitions, what counts, how you log</span></header><textarea ${auto} placeholder="Definitions and logging steps, so every example is logged the same way." oninput="saSet('${s.id}','method',this.value);this.style.height='auto';this.style.height=this.scrollHeight+'px'">${esc(s.method||'')}</textarea></div>`}
   <div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn sm" onclick="if(this.dataset.s)saDel('${s.id}');else{this.dataset.s=1;this.textContent='Tap again to delete this SA'}">Delete SA</button></div>`}
-function saData(s){const pid=s.pages&&s.pages.data;if(!pid||!pageOf(pid)){const dp=hex32();s.pages=s.pages||{};s.pages.data=dp;S.pageEdits[dp]={title:'Data / results',md:'',at:new Date().toISOString()};saTouch(s)}
+function saData(s){const pid=s.pages&&s.pages.data;if(pid&&!pageOf(pid))return `<div class="card"><div class="empty">${NP?'Data page not found.':'Loading your data…'}</div></div>`;if(!pid){const dp=hex32();s.pages=s.pages||{};s.pages.data=dp;S.pageEdits[dp]={title:'Data / results',md:'',at:new Date().toISOString()};saTouch(s)}
   const p=pageOf(s.pages.data);
   return `<div class="row wrap" style="gap:8px;margin-bottom:12px"><span class="sub">${saExamples(s).toLocaleString()} examples logged</span><span style="flex:1"></span><button class="btn sm" onclick="addDbTable('${s.pages.data}')">+ Examples table</button><button class="btn sm" onclick="addMdTable('${s.pages.data}')">+ Results table</button></div>
   <div class="sadata">${pageBody(s.pages.data)}</div>`}
