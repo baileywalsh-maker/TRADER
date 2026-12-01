@@ -202,7 +202,7 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <aside class="drawer" id="drawer"></aside>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v11';
+const TRADER_VERSION='trader-v12';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -320,6 +320,19 @@ function autoJournal(){
 /* notifications = notes due now, or missed since yesterday; gone once done or dismissed */
 function alerts(){return S.journal.filter(j=>{if(j.done||j.dismissed)return false;const s=status(j);return s==='due'||(s==='missed'&&j.date>=addD(today(),-1))}).sort((a,b)=>a.date.localeCompare(b.date))}
 function dueCount(){return alerts().length}
+/* trade notifications: any trade from TRADER's start (25 Nov 2026) with a blank field; gone once filled in or dismissed.
+   The nightly check fills what Hyperliquid knows; Bailey fills the rest. TP and notes are optional (some systems have no TP). */
+const TREQ=[['system','System'],['entry','Entry'],['sl','Stop'],['exit','Exit'],['size','Size'],['pnl','P&L'],['result','Result'],['exitType','Exit type'],['session','Session'],['order','Order'],['type','Type'],['news','News'],['risk','Risk score'],['mgmt','Trade mgmt score'],['psych','Psychology score'],['plan','Plan score'],['prep','Prep score']];
+/* direction: from the stop if set, else from exit vs entry and the P&L sign */
+function sideOf(t){if(t.sl!=null&&t.sl!==''&&t.entry!=null)return +t.sl>+t.entry?'Short':'Long';if(t.exit!=null&&t.entry!=null&&t.pnl!=null&&+t.exit!==+t.entry)return (+t.exit>+t.entry)===(+t.pnl>=0)?'Long':'Short';return''}
+const blankV=v=>v==null||v===''||(Array.isArray(v)&&!v.length);
+function tMissing(t){const m=TREQ.filter(([k])=>blankV(t[k])).map(([,n])=>n),sc=['Risk score','Trade mgmt score','Psychology score','Plan score','Prep score'];
+  return m.filter(x=>!sc.includes(x)).concat(sc.every(x=>m.includes(x))?['Scores']:m.filter(x=>sc.includes(x)))}
+function tAlerts(){return trades().filter(t=>!t.dismissed&&(t._d||'')>='2026-11-25'&&tMissing(t).length).reverse()}
+function tDismiss(id){const t=S.trades.find(x=>x.id===id);if(!t)return;t.dismissed=true;commit('Notification cleared')}
+function tAlertsHTML(){const al=tAlerts();if(!al.length)return'';
+  return `<div class="card alertbox" style="margin-bottom:14px"><header><h2>Needs filling in <span class="badge">${al.length}</span></h2><span class="sub">clears when filled in or dismissed</span></header>${al.map(t=>{const side=sideOf(t);
+  return `<div class="jrow" onclick="openTrade('${t.id}')"><span class="jdot" style="background:${t.pnl>0?'var(--up)':t.pnl<0?'var(--dn)':'var(--mute)'}"></span><div style="flex:1"><div>${esc(t.asset||'?')} ${side} · ${nice(t._d)} · ${t.pnl!=null?(t.pnl>=0?'+':'−')+'$'+Math.abs(t.pnl).toFixed(2):''}</div><div class="sub">Missing: ${tMissing(t).join(', ')}</div></div><button class="btn sm pri" onclick="event.stopPropagation();openTrade('${t.id}')">Fill in</button><button class="btn sm" title="Dismiss notification" onclick="event.stopPropagation();tDismiss('${t.id}')">✕</button></div>`}).join('')}</div>`}
 function dismissJ(id){const j=S.journal.find(x=>x.id===id);if(!j)return;j.dismissed=true;commit('Notification cleared')}
 function alertsHTML(){const al=alerts();if(!al.length)return'';
   return `<div class="card c12 alertbox"><header><h2>Needs attention <span class="badge">${al.length}</span></h2><span class="sub">clears when done or dismissed</span></header>${al.map(j=>{const s=status(j),[lab,c]=STAT[s];
@@ -335,7 +348,7 @@ function checklistHTML(d){const all=CHECK.flatMap(g=>g[1]),done=all.filter(([k])
 const PAGES=[['dash','Dashboard'],['journal','Journal'],['log','Trade Log'],['accounts','Accounts'],['playbook','Playbook'],['backtest','Backtesting'],['sa','Scenario analysis'],['reports','Reports'],['library','Library'],['goals','GC & Belt'],['settings','Settings']];
 const READY=PAGES.map(p=>p[0]);
 const page=()=>location.hash.slice(1)||'dash';
-function nav(){const dc=dueCount();$('#nav').innerHTML=PAGES.map(([id,n])=>`<a href="#${id}" class="${page()===id?'on':''} ${READY.includes(id)?'':'soon'}">${n}${id==='journal'&&dc?`<span class="badge">${dc}</span>`:''}</a>`).join('')}
+function nav(){const dc=dueCount(),tc=tAlerts().length;$('#nav').innerHTML=PAGES.map(([id,n])=>`<a href="#${id}" class="${page()===id?'on':''} ${READY.includes(id)?'':'soon'}">${n}${id==='journal'&&dc?`<span class="badge">${dc}</span>`:''}${id==='log'&&tc?`<span class="badge">${tc}</span>`:''}</a>`).join('')}
 function tick(){$('#clock').textContent=new Date().toISOString().slice(11,16)+' UTC';const s=$('#sess');if(s)s.innerHTML=sessions()}
 
 /* ---------- widgets ---------- */
@@ -448,7 +461,7 @@ function journalPage(){
   </div>`}
 function table(list){
   return `<div class="scroll"><table class="tbl"><tr><th>Closed</th><th>Asset</th><th>Dir</th><th>System</th><th>Session</th><th>Exit</th><th class="r">P&L</th><th class="r">R</th><th>Result</th></tr>
-  ${list.map(t=>`<tr class="click" onclick="openTrade('${t.id}')"><td class="num sub">${asDate(t.close).toLocaleDateString('en-GB',{day:'2-digit',month:'short',timeZone:TZ})}</td><td><b>${esc(t.asset)}</b></td><td>${t.sl>t.entry?'<span class="dn">Short</span>':'<span class="up">Long</span>'}</td><td>${esc(t.system||'—')}</td><td class="sub">${esc(t.session||'—')}</td><td class="sub">${esc(t.exitType||'—')}</td><td class="r num ${cls(t.pnl)}">${fmt$(t.pnl)}</td><td class="r num ${cls(t.R)}">${fmtR(t.R)}</td><td><span class="pill ${t.result==='Win'?'g':t.result==='Loss'?'r':''}">${t.result||'—'}</span></td></tr>`).join('')}</table></div>`}
+  ${list.map(t=>`<tr class="click" onclick="openTrade('${t.id}')"><td class="num sub">${asDate(t.close).toLocaleDateString('en-GB',{day:'2-digit',month:'short',timeZone:TZ})}</td><td><b>${esc(t.asset)}</b></td><td>${sideOf(t)==='Short'?'<span class="dn">Short</span>':sideOf(t)==='Long'?'<span class="up">Long</span>':'—'}</td><td>${esc(t.system||'—')}</td><td class="sub">${esc(t.session||'—')}</td><td class="sub">${esc(t.exitType||'—')}</td><td class="r num ${cls(t.pnl)}">${fmt$(t.pnl)}</td><td class="r num ${cls(t.R)}">${fmtR(t.R)}</td><td><span class="pill ${t.result==='Win'?'g':t.result==='Loss'?'r':''}">${t.result||'—'}</span></td></tr>`).join('')}</table></div>`}
 let F={sys:'',res:'',per:'all'};
 function logPage(){
   let l=trades().reverse();const t=today();
@@ -459,7 +472,7 @@ function logPage(){
   <div class="row wrap"><select style="width:auto" onchange="F.sys=this.value;render()"><option value="">All systems</option>${S.systems.map(s=>`<option ${F.sys===s.name?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
   <select style="width:auto" onchange="F.res=this.value;render()"><option value="">All results</option>${['Win','Loss','Breakeven'].map(r=>`<option ${F.res===r?'selected':''}>${r}</option>`).join('')}</select>
   <div class="seg">${[['all','All'],['y','Year'],['m','Month'],['w','Week']].map(([k,n])=>`<button class="${F.per===k?'on':''}" onclick="F.per='${k}';render()">${n}</button>`).join('')}</div>
-  <button class="btn pri" onclick="openTrade()">+ Log trade</button></div></div>
+  <button class="btn pri" onclick="openTrade()">+ Log trade</button></div></div>${tAlertsHTML()}
   <div class="card">${l.length?table(l):'<div class="empty">No trades.</div>'}</div>`}
 function accountsPage(){const bal=balanceNow();
   return `<div class="hero"><div><div class="sub">Starting ${fmt$(acct().start)} · now ${fmt$(bal)}</div><h1>Accounts</h1></div><button class="btn pri" onclick="openCap()">+ Capital entry</button></div>
