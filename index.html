@@ -202,7 +202,7 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <aside class="drawer" id="drawer"></aside>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v15';
+const TRADER_VERSION='trader-v16';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -330,8 +330,8 @@ function dueCount(){return alerts().length}
 const TREQ=[['system','System'],['entry','Entry'],['sl','Stop'],['exit','Exit'],['size','Size'],['pnl','P&L'],['result','Result'],['exitType','Exit type'],['session','Session'],['order','Order'],['type','Type'],['redNews','Red folder news'],['risk','Risk score'],['mgmt','Trade mgmt score'],['psych','Psychology score'],['plan','Plan score'],['prep','Prep score']];
 /* direction: from the stop if set, else from exit vs entry and the P&L sign */
 function sideOf(t){if(t.sl!=null&&t.sl!==''&&t.entry!=null)return +t.sl>+t.entry?'Short':'Long';if(t.exit!=null&&t.entry!=null&&t.pnl!=null&&+t.exit!==+t.entry)return (+t.exit>+t.entry)===(+t.pnl>=0)?'Long':'Short';return''}
-/* 'Did early invalidation save me?' only shows on a loss smaller than a full stop: between −0.2R and −0.85R */
-const EI_MIN=-0.85,eiAsk=R=>R!=null&&R<-0.2&&R>EI_MIN;
+/* 'Did early invalidation save me?' only shows on breakeven-zone trades: between −0.2R and +0.2R (Bailey, 1 Dec 2026) */
+const eiAsk=R=>R!=null&&R>=-0.2&&R<=0.2;
 const blankV=v=>v==null||v===''||(Array.isArray(v)&&!v.length);
 function tMissing(t){const m=TREQ.filter(([k])=>blankV(t[k])).map(([,n])=>n),sc=['Risk score','Trade mgmt score','Psychology score','Plan score','Prep score'];
   const ex=[];if(blankV(t.scEntry)||blankV(t.scExit))ex.push('SC');if(blankV(t.vibe))ex.push('Vibe');if(eiAsk(t.R)&&blankV(t.eiSaved))ex.push('Early invalidation');
