@@ -202,7 +202,7 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <aside class="drawer" id="drawer"></aside>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v14';
+const TRADER_VERSION='trader-v15';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -214,6 +214,8 @@ let S;try{S=JSON.parse(ls.get(KEY)||'null')}catch(e){S=null}
 if(!S)S=EMPTY();
 const RISK_NEW=['3 | Risk rules followed','1.5 | Risk rules unintentionally broken','0 | Risk rules broken'];
 function migrate(){
+  /* v15: red folder news Yes/No from the old Notion news tags (CPI/FOMC/NFP/Red folder news = Yes, No news = No) */
+  (S.trades||[]).forEach(t=>{if(t.redNews==null&&Array.isArray(t.news)&&t.news.length)t.redNews=t.news.some(x=>x!=='No news')?'Yes':'No'});
   const e=EMPTY();for(const k in e)if(S[k]==null)S[k]=e[k];
   if(!S.v)S.v=1;
   /* v1: risk management wording → followed / unintentionally broken / broken (matched by score) */
@@ -325,14 +327,14 @@ function alerts(){return S.journal.filter(j=>{if(j.done||j.dismissed)return fals
 function dueCount(){return alerts().length}
 /* trade notifications: any trade from TRADER's start (25 Nov 2026) with a blank field; gone once filled in or dismissed.
    The nightly check fills what Hyperliquid knows; Bailey fills the rest. TP and notes are optional (some systems have no TP). */
-const TREQ=[['system','System'],['entry','Entry'],['sl','Stop'],['exit','Exit'],['size','Size'],['pnl','P&L'],['result','Result'],['exitType','Exit type'],['session','Session'],['order','Order'],['type','Type'],['news','News'],['risk','Risk score'],['mgmt','Trade mgmt score'],['psych','Psychology score'],['plan','Plan score'],['prep','Prep score']];
+const TREQ=[['system','System'],['entry','Entry'],['sl','Stop'],['exit','Exit'],['size','Size'],['pnl','P&L'],['result','Result'],['exitType','Exit type'],['session','Session'],['order','Order'],['type','Type'],['redNews','Red folder news'],['risk','Risk score'],['mgmt','Trade mgmt score'],['psych','Psychology score'],['plan','Plan score'],['prep','Prep score']];
 /* direction: from the stop if set, else from exit vs entry and the P&L sign */
 function sideOf(t){if(t.sl!=null&&t.sl!==''&&t.entry!=null)return +t.sl>+t.entry?'Short':'Long';if(t.exit!=null&&t.entry!=null&&t.pnl!=null&&+t.exit!==+t.entry)return (+t.exit>+t.entry)===(+t.pnl>=0)?'Long':'Short';return''}
 /* 'Did early invalidation save me?' only shows on a loss smaller than a full stop: between −0.2R and −0.85R */
 const EI_MIN=-0.85,eiAsk=R=>R!=null&&R<-0.2&&R>EI_MIN;
 const blankV=v=>v==null||v===''||(Array.isArray(v)&&!v.length);
 function tMissing(t){const m=TREQ.filter(([k])=>blankV(t[k])).map(([,n])=>n),sc=['Risk score','Trade mgmt score','Psychology score','Plan score','Prep score'];
-  const ex=[];if(blankV(t.vibe))ex.push('Vibe');if(eiAsk(t.R)&&blankV(t.eiSaved))ex.push('Early invalidation');
+  const ex=[];if(blankV(t.scEntry)||blankV(t.scExit))ex.push('SC');if(blankV(t.vibe))ex.push('Vibe');if(eiAsk(t.R)&&blankV(t.eiSaved))ex.push('Early invalidation');
   return m.filter(x=>!sc.includes(x)).concat(sc.every(x=>m.includes(x))?['Scores']:m.filter(x=>sc.includes(x)),ex)}
 function tAlerts(){return trades().filter(t=>!t.dismissed&&(t._d||'')>='2026-11-25'&&tMissing(t).length).reverse()}
 function tDismiss(id){const t=S.trades.find(x=>x.id===id);if(!t)return;t.dismissed=true;commit('Notification cleared')}
@@ -553,7 +555,7 @@ function setF(id,k,v){const j=S.journal.find(x=>x.id===id);j.f[k]=v;save();clear
 function markJ(id,on){const j=S.journal.find(x=>x.id===id);j.done=on;if(on){j.late=status({...j,done:false})==='missed';j.doneAt=nowL()}else{delete j.doneAt;delete j.late;delete j.dismissed}if(on){closeDrawer();commit('Done')}else{commit('Reopened');openJ(id)}}
 
 /* ---------- trade + capital drawers ---------- */
-const SEL={vibe:['Yes','No','Unsure'],eiSaved:['Yes','No'],result:['Win','Loss','Breakeven'],exitType:['TP','SL','Early invalidation'],session:['Asia','London','New York'],order:['Market','Limit'],type:['Intraday','Swing'],
+const SEL={redNews:['Yes','No'],vibe:['Yes','No','Unsure'],eiSaved:['Yes','No'],result:['Win','Loss','Breakeven'],exitType:['TP','SL','Early invalidation'],session:['Asia','London','New York'],order:['Market','Limit'],type:['Intraday','Swing'],
 risk:RISK_NEW,mgmt:['2 | Managed correctly','1 | Unintentional management error','0 | Poor trade handling'],psych:['2 | Decisions followed process','1 | Emotional decision','0 | Traded emotionally throughout'],plan:['2 | Traded planned setup exactly','1 | Deviated due to market shift','0 | Traded outside of plan'],prep:['1 | Full pre-market done','0.5 | Rushed or partial prep','0 | No preparation']};
 function scCls(k,v){if(!v||!MET.some(m=>m[0]===k))return'';const i=SEL[k].indexOf(v);return['sc-g','sc-y','sc-r'][i]||''}
 function openTrade(id){
@@ -569,7 +571,8 @@ function openTrade(id){
   ${sel('result','Result')}${sel('exitType','Exit')}${sel('session','Session')}${sel('order','Order type')}${sel('type','Trade type')}${inp('balOpen','Balance at open (only if needed)')}</div>
   <div id="tradeR" style="margin-top:12px"></div>
   <h3 style="margin:18px 0 8px">Scores</h3><div class="fg">${sel('risk','Risk management')}${sel('mgmt','Trade management')}${sel('psych','Psychology')}${sel('plan','Plan followed')}${sel('prep','Preparation')}</div>
-  <h3 style="margin:18px 0 8px">Review</h3><div class="fg">${sel('vibe','Thought it would win? (vibes)')}<div id="eiWrap" style="${eiAsk(t.R)?'':'display:none'}">${sel('eiSaved','Early invalidation got me out before a full loss?')}</div></div>
+  <h3 style="margin:18px 0 8px">Review</h3><div class="fg">${sel('redNews','Red folder news?')}${sel('vibe','Thought it would win? (vibes)')}<div id="eiWrap" style="${eiAsk(t.R)?'':'display:none'}">${sel('eiSaved','Early invalidation got me out before a full loss?')}</div></div>
+  <h3 style="margin:18px 0 8px">SC</h3><div class="fg">${[['scEntry','Entry SC (setup)'],['scExit','Exit SC (result)']].map(([k,l])=>`<label class="f">${l}<div class="row"><input data-k="${k}" type="url" inputmode="url" placeholder="Paste TradingView link" value="${esc(t[k]||'')}" oninput="this.nextElementSibling.outerHTML=openBtn(this.value.trim())">${openBtn(t[k])}</div></label>`).join('')}</div>
   <label class="f" style="margin-top:12px">Notes<textarea data-k="notes" rows="4">${esc(t.notes||'')}</textarea></label>
   ${pageOf(t.id)&&pageOf(t.id).md?`<div class="card" style="margin-top:12px"><header><h2>Trade notes from Notion</h2><button class="btn sm" onclick="openPage('${t.id}')">Open / edit</button></header><div class="md">${mdHTML(pageOf(t.id).md)}</div></div>`:''}
   <div class="row" style="margin-top:18px"><button class="btn pri" onclick="saveTrade('${t.id}')">Save</button>${id?`<button class="btn" style="margin-left:auto" onclick="delTrade('${t.id}')">Delete</button>`:''}</div>`;
@@ -590,7 +593,7 @@ function fromLocalInput(v){ /* London wall time → UTC string */
   return new Date(guess-off*60000).toISOString().slice(0,16).replace('T',' ')+':00Z'}
 function saveTrade(id){
   let t=S.trades.find(x=>x.id===id),isNew=!t;if(!t)t={id,news:[]};const oldPnl=t.pnl;
-  document.querySelectorAll('#drawer [data-k]').forEach(el=>{const k=el.dataset.k;let v=el.value;if(el.type==='number')v=v===''?null:+v;else if(el.type==='datetime-local')v=v?fromLocalInput(v):'';t[k]=v});
+  document.querySelectorAll('#drawer [data-k]').forEach(el=>{const k=el.dataset.k;let v=el.value;if(el.type==='number')v=v===''?null:+v;else if(el.type==='datetime-local')v=v?fromLocalInput(v):'';if(k==='scEntry'||k==='scExit')v=String(v||'').trim();t[k]=v});
   {const ew=$('#eiWrap');if(ew&&ew.style.display==='none')t.eiSaved=''}
   if(!t.close)t.close=new Date().toISOString().slice(0,16).replace('T',' ')+':00Z';
   if(t.cumBal!=null&&t.pnl!==oldPnl)t.cumBal=null; /* Notion's balance chain only holds while P&L is untouched */
