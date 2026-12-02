@@ -14,9 +14,9 @@ Data lives in the browser (localStorage key `trader_data_v1`) and syncs with the
 
 ## How the maths works (keep exactly)
 - R = P&L ÷ balance at open × 100 (1R = 1% of the account). Balance at open = `balOpen` if set, else Notion's `cumBal − pnl` (imported trades), else the running balance (start + capital log + P&L in time order).
-- **Fixed-risk plan from 2 Dec 2026** (`data.riskSteps`, list of {id, from, base, unit}): trades opened on/after a step's `from` use R = P&L ÷ unit. First step `rs-start`: base $500, 1R = $5. $5 stays as the account grows; if the balance falls to 10% below the base, `riskCheck()` adds a step: base = balance then, unit = 1% of it (id `rs-<limit in cents>` so devices don't duplicate). Trades before 2 Dec keep the old 1%-of-balance R. Never rewrite past steps.
+- **Risk plan from 2 Dec 2026** (`data.riskSteps`, list of {id, from, base, unit}): for trades opened on/after a step's `from`, 1R = max(unit, 1% of balance at open). First step `rs-start`: base $500, unit $5 → above $500 risk is dynamic 1%, below $500 it floors at $5. If the balance falls to 10% below the base, `riskCheck()` adds a step: base = balance then, unit = 1% of it (id `rs-<limit in cents>`). Trades before 2 Dec keep the old 1%-of-balance R. Never rewrite past steps.
 - Totals on the dashboard leave out systems with status Retired (matches Notion's Total R view).
-- Risk calculator: suggested size = 95% of the size that risks the current fixed unit ($5) — or 1% of live balance if no plan; expected loss = suggested size × |entry − SL|.
+- Risk calculator: suggested size = 95% of the size that risks the current 1R (1% of live balance, floored at the plan's unit); expected loss = suggested size × |entry − SL|.
 - Loss limits: −3R day, −6R week (Mon–Sun), −12R month, London dates.
 - Performance score = average of each score ÷ its max (Risk /3, Trade mgmt /2, Psychology /2, Plan /2, Prep /1).
 

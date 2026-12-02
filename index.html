@@ -273,7 +273,7 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <aside class="drawer" id="drawer"></aside>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v22';
+const TRADER_VERSION='trader-v23';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -341,18 +341,20 @@ function trades(){
     if(e.k==='c'){bal+=e.c.amount;continue}
     const t=e.t,p=t.pnl||0;
     const bo=t.balOpen!=null&&t.balOpen!==''?+t.balOpen:(t.cumBal!=null?t.cumBal-p:bal);
-    const st=stepAt(asDate(t.open||t.close));t._bo=bo;t._unit=st?st.unit:null;t.R=st?p/st.unit:bo?p/bo*100:0;bal+=p;t._bal=bal;t._d=ld(asDate(t.close));
+    const st=stepAt(asDate(t.open||t.close));t._bo=bo;t._unit=st?unitFor(st,bo):null;t.R=st?p/t._unit:bo?p/bo*100:0;bal+=p;t._bal=bal;t._d=ld(asDate(t.close));
   }
   return ts;
 }
-/* ---------- risk plan (from 2 Dec 2026): fixed $ risk per trade. 1R = $5 off a $500 base; stays $5 as the account grows.
-   If the balance falls 10% below the base, risk resets to 1% of the balance then, and the next reset is 10% below that. Earlier trades keep 1R = 1% of balance at open. ---------- */
+/* ---------- risk plan (from 2 Dec 2026): 1R = 1% of balance, but never less than 1% of the base ($500 → $5 floor).
+   So above $500 risk is dynamic (e.g. $523 → $5.23); below $500 it stays $5. If the balance falls 10% below the base,
+   the base resets to the balance then (floor = 1% of it) and the next reset is 10% below that. Earlier trades keep 1R = 1% of balance at open. ---------- */
+const unitFor=(st,bal)=>st?Math.max(st.unit,(bal||0)/100):(bal||0)/100;
 const riskSteps=()=>[...(S.riskSteps||[])].filter(x=>!x.deleted).sort((a,b)=>String(a.from).localeCompare(b.from));
 function stepAt(ms){let u=null;for(const st of riskSteps())if(new Date(st.from).getTime()<=ms)u=st;return u}
 const curStep=()=>{const L=riskSteps();return L[L.length-1]||null};
 function riskCheck(){const st=curStep();if(!st)return null;const bal=balanceNow(),lim=Math.round(st.base*0.9*100)/100;
   if(bal<=lim){const id='rs-'+Math.round(lim*100);if(!(S.riskSteps||[]).some(x=>x.id===id)){S.riskSteps.push({id,from:new Date().toISOString(),base:Math.round(bal*100)/100,unit:Math.round(bal)/100});save();syncSoon();toast('Account down 10% — risk reset to '+fmt$(Math.round(bal)/100)+' per trade')}}
-  const c=curStep();return{...c,lim:Math.round(c.base*0.9*100)/100,bal}}
+  const c=curStep();return{...c,floor:c.unit,unit:unitFor(c,bal),dyn:bal>=c.base,lim:Math.round(c.base*0.9*100)/100,bal}}
 function balanceNow(){return acct().start+S.trades.reduce((a,t)=>a+(t.pnl||0),0)+S.capital.reduce((a,c)=>a+c.amount,0)}
 function stats(list){
   const n=list.length,w=list.filter(t=>t.result==='Win').length,l=list.filter(t=>t.result==='Loss').length;
@@ -487,12 +489,12 @@ function calcHTML(){const c=S.calc,r=calc();
   <label class="f">Account<select><option>${esc(acct().name)} · ${fmt$(r.bal)}</option></select></label>
   <label class="f">Entry<input type="number" step="any" inputmode="decimal" value="${c.entry}" oninput="S.calc.entry=this.value;save();upCalc()"></label>
   <label class="f">Stop loss<input type="number" step="any" inputmode="decimal" value="${c.sl}" oninput="S.calc.sl=this.value;save();upCalc()"></label></div>
-  ${(()=>{const rc=riskCheck();return rc?`<div class="riskplan"><div><span class="lab">Risk per trade</span><b class="num">${fmt$(rc.unit)}</b><span class="sub">fixed · 1% of ${fmt$(rc.base)}</span></div><div><span class="lab">Resets at</span><b class="num">${fmt$(rc.lim)}</b><span class="sub">${rc.bal>rc.lim?fmt$(rc.bal-rc.lim)+' above':'reset due'}</span></div><div class="rpbar"><i style="width:${Math.max(0,Math.min(100,(rc.bal-rc.lim)/(rc.base-rc.lim)*100))}%"></i></div></div>`:''})()}
+  ${(()=>{const rc=riskCheck();return rc?`<div class="riskplan"><div><span class="lab">Risk per trade</span><b class="num">${fmt$(rc.unit)}</b><span class="sub">${rc.dyn?'1% of balance':'floor · 1% of '+fmt$(rc.base)}</span></div><div><span class="lab">Resets at</span><b class="num">${fmt$(rc.lim)}</b><span class="sub">${rc.bal>rc.lim?fmt$(rc.bal-rc.lim)+' above':'reset due'}</span></div><div class="rpbar"><i style="width:${Math.max(0,Math.min(100,(rc.bal-rc.lim)/(rc.base-rc.lim)*100))}%"></i></div></div>`:''})()}
   <div id="calcout" style="margin-top:12px">${calcOut(r)}</div>
   <label class="f" style="margin-top:10px">Size I actually entered (optional)<input type="number" step="any" inputmode="decimal" value="${c.qty}" oninput="S.calc.qty=this.value?+this.value:'';save();upCalc()"></label>
   <button class="btn" style="width:100%;margin-top:10px" onclick="clearCalc()">Clear calculator</button>`}
 function clearCalc(){S.calc.entry='';S.calc.sl='';S.calc.qty='';save();render()}
-function calcOut(r){return `<div class="fg"><div class="out"><div class="lab">Suggested size</div><div class="num" style="color:var(--seal)">${r.sug?+r.sug.toPrecision(4):'—'}</div><div class="sub">95% of the ${curStep()?fmt$(curStep().unit):'1%'}-risk size</div></div>
+function calcOut(r){return `<div class="fg"><div class="out"><div class="lab">Suggested size</div><div class="num" style="color:var(--seal)">${r.sug?+r.sug.toPrecision(4):'—'}</div><div class="sub">95% of the ${fmt$(r.risk)}-risk size</div></div>
 <div class="out"><div class="lab">Expected loss</div><div class="num dn">${fmt$(-r.exp)}</div><div class="sub">${r.dir} · 1R = ${fmt$(r.risk)}</div></div></div>
 ${r.act!=null?`<div class="out" style="margin-top:10px"><div class="row between"><span class="lab">Actual risk</span><span class="num ${r.act>r.risk?'dn':''}">${fmt$(r.act)} · ${(r.act/r.bal*100).toFixed(2)}R</span></div></div>`:''}`}
 function upCalc(){const o=$('#calcout');if(o)o.innerHTML=calcOut(calc())}
@@ -515,7 +517,7 @@ function dash(){
    <div class="card c3"><div class="lab">Total R</div><div class="big ${cls(st.tot)}">${fmtR(st.tot)}</div><div class="sub">${st.n} trades · retired systems left out</div></div>
    <div class="card c3"><div class="lab">EV per trade</div><div class="big ${cls(st.ev)}">${fmtR(st.ev)}</div><div class="sub">Profit factor ${st.pf.toFixed(2)}</div></div>
    <div class="card c3"><div class="lab">Win rate</div>${wlPie(st)}</div>
-   <div class="card c4"><header><h2>Loss limits</h2><span class="sub">${curStep()?'1R = '+fmt$(curStep().unit)+' fixed':'1R = 1% of account'}</span></header><div class="col" style="gap:16px">${gauge('Today',dR,3)}${gauge('This week',wR,6)}${gauge('This month',mR,12)}</div></div>
+   <div class="card c4"><header><h2>Loss limits</h2><span class="sub">${(()=>{const rc=riskCheck();return rc?'1R = '+fmt$(rc.unit)+(rc.dyn?' (1%)':' (floor)'):'1R = 1% of account'})()}</span></header><div class="col" style="gap:16px">${gauge('Today',dR,3)}${gauge('This week',wR,6)}${gauge('This month',mR,12)}</div></div>
    <div class="card c8"><header><h2>Equity</h2><span class="sub"><span style="color:#4f8fe8">●</span> deposits & adjustments</span></header>${equity(all)}</div>
    <div class="card c4"><header><h2>Risk calculator</h2><span class="sub">live balance</span></header>${calcHTML()}</div>
    <div class="card c4"><header><h2>Market sessions</h2><span class="sub">UTC</span></header><div id="sess">${sessions()}</div>
@@ -669,12 +671,12 @@ function openTrade(id){
 function tradeR(bo){{const o=$('#drawer [data-k="open"]'),c=$('#drawer [data-k="close"]'),L=$('#tLen');if(o&&c&&L){const ms=o.value&&c.value?new Date(c.value)-new Date(o.value):null;L.textContent=ms!=null&&ms>=0?'Length '+fmtDur(ms):'';L.style.display=L.textContent?'':'none'}}
   const v=k=>{const el=$(`#drawer [data-k="${k}"]`);return el&&el.value!==''?+el.value:null};
   const e=v('entry'),sl=v('sl'),tp=v('tp'),sz=v('size'),pnl=v('pnl'),b=v('balOpen')||bo,dist=e!=null&&sl!=null?Math.abs(e-sl):0;
-  const ov=$('#drawer [data-k="open"]'),stp=stepAt(ov&&ov.value?new Date(ov.value).getTime():Date.now()),one=stp?stp.unit:b?b/100:null;
+  const ov=$('#drawer [data-k="open"]'),stp=stepAt(ov&&ov.value?new Date(ov.value).getTime():Date.now()),one=stp?unitFor(stp,b):b?b/100:null;
   const plan=sz&&dist?sz*dist:null,rr=dist&&tp!=null?Math.abs(tp-e)/dist:null,R=pnl!=null&&one?pnl/one:null;
   const res=$('#drawer [data-k="result"]');if(R!=null&&res&&!res.value&&!res.dataset.touched)res.value=R>0.2?'Win':R<-0.2?'Loss':'Breakeven';
   if(res&&!res.onchange)res.onchange=()=>res.dataset.touched=1;
   {const ew=$('#eiWrap');if(ew)ew.style.display=eiAsk(R)?'':'none'}
-  const box=$('#tradeR');if(box)box.innerHTML=`<div class="mini"><div class="out"><div class="lab">Result</div><div class="num ${cls(R)}">${R==null?'—':fmtR(R)}</div></div><div class="out"><div class="lab">Planned risk</div><div class="num">${plan==null||!one?'—':(plan/one).toFixed(2)+'R'}</div><div class="sub">${plan==null?'size × stop':fmt$(plan)}</div></div><div class="out"><div class="lab">R:R to TP</div><div class="num">${rr==null?'—':rr.toFixed(2)}</div></div><div class="out"><div class="lab">1R</div><div class="num">${one?fmt$(one):'—'}</div><div class="sub">${stp?'fixed · 1% of '+fmt$(stp.base):'1% of '+fmt$(b)}</div></div></div>`}
+  const box=$('#tradeR');if(box)box.innerHTML=`<div class="mini"><div class="out"><div class="lab">Result</div><div class="num ${cls(R)}">${R==null?'—':fmtR(R)}</div></div><div class="out"><div class="lab">Planned risk</div><div class="num">${plan==null||!one?'—':(plan/one).toFixed(2)+'R'}</div><div class="sub">${plan==null?'size × stop':fmt$(plan)}</div></div><div class="out"><div class="lab">R:R to TP</div><div class="num">${rr==null?'—':rr.toFixed(2)}</div></div><div class="out"><div class="lab">1R</div><div class="num">${one?fmt$(one):'—'}</div><div class="sub">${stp&&b<stp.base?'floor · 1% of '+fmt$(stp.base):'1% of '+fmt$(b)}</div></div></div>`}
 function toLocalInput(s){const d=asDate(s);return ld(d)+'T'+lt(d)}
 function fromLocalInput(v){ /* London wall time → UTC string */
   const guess=new Date(v+':00Z');const off=(()=>{const p=lt(guess).split(':');let diff=(+p[0]*60+ +p[1])-(guess.getUTCHours()*60+guess.getUTCMinutes());if(diff>720)diff-=1440;if(diff<-720)diff+=1440;return diff})();
