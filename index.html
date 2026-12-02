@@ -170,6 +170,7 @@ code{font-family:"JetBrains Mono",monospace;font-size:13px;background:var(--pane
 .rwrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:820px){.rwrow{grid-template-columns:1fr 1fr}}
 .rw{display:flex;gap:8px;align-items:center;padding:9px 10px;border-radius:10px;background:color-mix(in srgb,var(--rc) 12%,transparent);border:1px solid transparent;transition:.2s}.rw b{color:var(--rc)}.rw.on{border-color:var(--rc);box-shadow:0 0 0 1px var(--rc) inset}
 .beltgrid{display:grid;gap:14px}
+.riskplan{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--panel2)}.riskplan>div{display:flex;flex-direction:column;gap:2px}.riskplan b{font-size:18px}.rpbar{grid-column:1/-1;height:6px;border-radius:99px;background:color-mix(in srgb,var(--dn) 25%,transparent);overflow:hidden;margin-top:4px}.rpbar i{display:block;height:100%;border-radius:99px;background:var(--up)}
 .pgcard{padding:22px 26px}.pgtitle{all:unset;display:block;box-sizing:border-box;width:100%;font:700 30px/1.2 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;padding:2px 6px;margin:0 0 10px -6px;border-radius:8px}.pgtitle:hover,.pgtitle:focus{background:var(--panel2)}
 .pgbody{display:flex;flex-direction:column;gap:2px}
 .blk{position:relative;border-radius:8px;padding:2px 8px 2px 34px;margin-left:-34px;cursor:text;transition:background .12s}
@@ -272,18 +273,20 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <aside class="drawer" id="drawer"></aside>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v21';
+const TRADER_VERSION='trader-v22';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
 /* ---------- storage ---------- */
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 /* Empty start. Your data comes from the private TRADER-sync repo (Settings → Sync) or a backup file. */
-const EMPTY=()=>({v:1,accounts:[],capital:[],systems:[],trades:[],journal:[],check:{},calc:{asset:'BTC',entry:'',sl:'',qty:''},startedAt:'',pageEdits:{},tableEdits:{},gc:[],belts:[],beltPath:[],sas:[],bts:[],lib:[],pb:[]});
+const EMPTY=()=>({v:1,accounts:[],capital:[],systems:[],trades:[],journal:[],check:{},calc:{asset:'BTC',entry:'',sl:'',qty:''},startedAt:'',pageEdits:{},tableEdits:{},gc:[],belts:[],beltPath:[],sas:[],bts:[],lib:[],pb:[],riskSteps:[]});
 let S;try{S=JSON.parse(ls.get(KEY)||'null')}catch(e){S=null}
 if(!S)S=EMPTY();
 const RISK_NEW=['3 | Risk rules followed','1.5 | Risk rules unintentionally broken','0 | Risk rules broken'];
 function migrate(){
+  /* v22: fixed-risk plan starts 2 Dec 2026 — 1R = $5 off a $500 base (Bailey) */
+  S.riskSteps??=[];if(!S.riskSteps.some(x=>x.id==='rs-start'))S.riskSteps.push({id:'rs-start',from:'2026-12-02T00:00:00.000Z',base:500,unit:5});
   /* v15: red folder news Yes/No from the old Notion news tags (CPI/FOMC/NFP/Red folder news = Yes, No news = No) */
   (S.trades||[]).forEach(t=>{if(t.redNews==null&&Array.isArray(t.news)&&t.news.length)t.redNews=t.news.some(x=>x!=='No news')?'Yes':'No'});
   const e=EMPTY();for(const k in e)if(S[k]==null)S[k]=e[k];
@@ -338,10 +341,18 @@ function trades(){
     if(e.k==='c'){bal+=e.c.amount;continue}
     const t=e.t,p=t.pnl||0;
     const bo=t.balOpen!=null&&t.balOpen!==''?+t.balOpen:(t.cumBal!=null?t.cumBal-p:bal);
-    t._bo=bo;t.R=bo?p/bo*100:0;bal+=p;t._bal=bal;t._d=ld(asDate(t.close));
+    const st=stepAt(asDate(t.open||t.close));t._bo=bo;t._unit=st?st.unit:null;t.R=st?p/st.unit:bo?p/bo*100:0;bal+=p;t._bal=bal;t._d=ld(asDate(t.close));
   }
   return ts;
 }
+/* ---------- risk plan (from 2 Dec 2026): fixed $ risk per trade. 1R = $5 off a $500 base; stays $5 as the account grows.
+   If the balance falls 10% below the base, risk resets to 1% of the balance then, and the next reset is 10% below that. Earlier trades keep 1R = 1% of balance at open. ---------- */
+const riskSteps=()=>[...(S.riskSteps||[])].filter(x=>!x.deleted).sort((a,b)=>String(a.from).localeCompare(b.from));
+function stepAt(ms){let u=null;for(const st of riskSteps())if(new Date(st.from).getTime()<=ms)u=st;return u}
+const curStep=()=>{const L=riskSteps();return L[L.length-1]||null};
+function riskCheck(){const st=curStep();if(!st)return null;const bal=balanceNow(),lim=Math.round(st.base*0.9*100)/100;
+  if(bal<=lim){const id='rs-'+Math.round(lim*100);if(!(S.riskSteps||[]).some(x=>x.id===id)){S.riskSteps.push({id,from:new Date().toISOString(),base:Math.round(bal*100)/100,unit:Math.round(bal)/100});save();syncSoon();toast('Account down 10% — risk reset to '+fmt$(Math.round(bal)/100)+' per trade')}}
+  const c=curStep();return{...c,lim:Math.round(c.base*0.9*100)/100,bal}}
 function balanceNow(){return acct().start+S.trades.reduce((a,t)=>a+(t.pnl||0),0)+S.capital.reduce((a,c)=>a+c.amount,0)}
 function stats(list){
   const n=list.length,w=list.filter(t=>t.result==='Win').length,l=list.filter(t=>t.result==='Loss').length;
@@ -470,18 +481,19 @@ function sessions(){const n=new Date(),uh=n.getUTCHours()+n.getUTCMinutes()/60;
     const hh=x=>String(Math.floor(x)).padStart(2,'0')+':'+String(Math.round(x%1*60)).padStart(2,'0');
     return `<div class="srow"><span>${name}</span><div class="strack">${segs.map(([s,e])=>`<i style="left:${s/24*100}%;width:${(e-s)/24*100}%;background:${col}"></i>`).join('')}<span class="nowline" style="left:${uh/24*100}%"></span></div><span class="num sub ${isOpen?'open':''}">${isOpen?'OPEN':hh(a)}</span></div>`}).join('')+
   `<div class="row between sub num" style="padding-left:90px;padding-right:66px;font-size:11px"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`}
-function calc(){const c=S.calc,bal=balanceNow(),e=+c.entry,s=+c.sl,dist=Math.abs(e-s),risk=bal*0.01,full=dist?risk/dist:0,sug=full*0.95,exp=sug*dist,act=c.qty?c.qty*dist:null,dir=e&&s?(s>e?'Short':'Long'):'—';return{bal,risk,full,sug,exp,act,dir,dist}}
+function calc(){const c=S.calc,bal=balanceNow(),e=+c.entry,s=+c.sl,dist=Math.abs(e-s),rc=riskCheck(),risk=rc?rc.unit:bal*0.01,full=dist?risk/dist:0,sug=full*0.95,exp=sug*dist,act=c.qty?c.qty*dist:null,dir=e&&s?(s>e?'Short':'Long'):'—';return{bal,risk,full,sug,exp,act,dir,dist}}
 function calcHTML(){const c=S.calc,r=calc();
   return `<div class="fg"><label class="f">Asset<select onchange="S.calc.asset=this.value;save()">${['BTC','ETH','SOL','XRP','HYPE','GOLD','XMR','ZEC'].map(a=>`<option ${a===c.asset?'selected':''}>${a}</option>`).join('')}</select></label>
   <label class="f">Account<select><option>${esc(acct().name)} · ${fmt$(r.bal)}</option></select></label>
   <label class="f">Entry<input type="number" step="any" inputmode="decimal" value="${c.entry}" oninput="S.calc.entry=this.value;save();upCalc()"></label>
   <label class="f">Stop loss<input type="number" step="any" inputmode="decimal" value="${c.sl}" oninput="S.calc.sl=this.value;save();upCalc()"></label></div>
+  ${(()=>{const rc=riskCheck();return rc?`<div class="riskplan"><div><span class="lab">Risk per trade</span><b class="num">${fmt$(rc.unit)}</b><span class="sub">fixed · 1% of ${fmt$(rc.base)}</span></div><div><span class="lab">Resets at</span><b class="num">${fmt$(rc.lim)}</b><span class="sub">${rc.bal>rc.lim?fmt$(rc.bal-rc.lim)+' above':'reset due'}</span></div><div class="rpbar"><i style="width:${Math.max(0,Math.min(100,(rc.bal-rc.lim)/(rc.base-rc.lim)*100))}%"></i></div></div>`:''})()}
   <div id="calcout" style="margin-top:12px">${calcOut(r)}</div>
   <label class="f" style="margin-top:10px">Size I actually entered (optional)<input type="number" step="any" inputmode="decimal" value="${c.qty}" oninput="S.calc.qty=this.value?+this.value:'';save();upCalc()"></label>
   <button class="btn" style="width:100%;margin-top:10px" onclick="clearCalc()">Clear calculator</button>`}
 function clearCalc(){S.calc.entry='';S.calc.sl='';S.calc.qty='';save();render()}
-function calcOut(r){return `<div class="fg"><div class="out"><div class="lab">Suggested size</div><div class="num" style="color:var(--seal)">${r.sug?+r.sug.toPrecision(4):'—'}</div><div class="sub">95% of 1%-risk size</div></div>
-<div class="out"><div class="lab">Expected loss</div><div class="num dn">${fmt$(-r.exp)}</div><div class="sub">${r.dir} · 1% = ${fmt$(r.risk)}</div></div></div>
+function calcOut(r){return `<div class="fg"><div class="out"><div class="lab">Suggested size</div><div class="num" style="color:var(--seal)">${r.sug?+r.sug.toPrecision(4):'—'}</div><div class="sub">95% of the ${curStep()?fmt$(curStep().unit):'1%'}-risk size</div></div>
+<div class="out"><div class="lab">Expected loss</div><div class="num dn">${fmt$(-r.exp)}</div><div class="sub">${r.dir} · 1R = ${fmt$(r.risk)}</div></div></div>
 ${r.act!=null?`<div class="out" style="margin-top:10px"><div class="row between"><span class="lab">Actual risk</span><span class="num ${r.act>r.risk?'dn':''}">${fmt$(r.act)} · ${(r.act/r.bal*100).toFixed(2)}R</span></div></div>`:''}`}
 function upCalc(){const o=$('#calcout');if(o)o.innerHTML=calcOut(calc())}
 function wlPie(st){return `<div class="row" style="gap:14px;margin-top:6px"><div style="position:relative">${donut([{v:st.w,c:'#46b37b',l:'Win '+st.w},{v:st.be,c:'#8d939c',l:'Breakeven '+st.be},{v:st.l,c:'#e5534b',l:'Loss '+st.l}],76,11)}<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.05"><span><b class="num" style="font-size:14px">${st.wr.toFixed(0)}%</b><br><span class="faint" style="font-size:9px">with BE</span></span></div></div>
@@ -503,7 +515,7 @@ function dash(){
    <div class="card c3"><div class="lab">Total R</div><div class="big ${cls(st.tot)}">${fmtR(st.tot)}</div><div class="sub">${st.n} trades · retired systems left out</div></div>
    <div class="card c3"><div class="lab">EV per trade</div><div class="big ${cls(st.ev)}">${fmtR(st.ev)}</div><div class="sub">Profit factor ${st.pf.toFixed(2)}</div></div>
    <div class="card c3"><div class="lab">Win rate</div>${wlPie(st)}</div>
-   <div class="card c4"><header><h2>Loss limits</h2><span class="sub">1R = 1% of account</span></header><div class="col" style="gap:16px">${gauge('Today',dR,3)}${gauge('This week',wR,6)}${gauge('This month',mR,12)}</div></div>
+   <div class="card c4"><header><h2>Loss limits</h2><span class="sub">${curStep()?'1R = '+fmt$(curStep().unit)+' fixed':'1R = 1% of account'}</span></header><div class="col" style="gap:16px">${gauge('Today',dR,3)}${gauge('This week',wR,6)}${gauge('This month',mR,12)}</div></div>
    <div class="card c8"><header><h2>Equity</h2><span class="sub"><span style="color:#4f8fe8">●</span> deposits & adjustments</span></header>${equity(all)}</div>
    <div class="card c4"><header><h2>Risk calculator</h2><span class="sub">live balance</span></header>${calcHTML()}</div>
    <div class="card c4"><header><h2>Market sessions</h2><span class="sub">UTC</span></header><div id="sess">${sessions()}</div>
@@ -653,15 +665,16 @@ function openTrade(id){
   <div class="row" style="margin-top:18px"><button class="btn pri" onclick="saveTrade('${t.id}')">Save</button>${id?`<button class="btn" style="margin-left:auto" onclick="delTrade('${t.id}')">Delete</button>`:''}</div>`;
   const bo=id&&t._bo?t._bo:balanceNow();$('#drawer').oninput=()=>tradeR(bo);tradeR(bo);
   $('#drawer').classList.add('on');$('#dim').classList.add('on');hydrateImgs($('#drawer'))}
-/* live R while logging: 1R = 1% of balance at open */
+/* live R while logging: 1R = the fixed risk in force at open (from 2 Dec 2026), else 1% of balance at open */
 function tradeR(bo){{const o=$('#drawer [data-k="open"]'),c=$('#drawer [data-k="close"]'),L=$('#tLen');if(o&&c&&L){const ms=o.value&&c.value?new Date(c.value)-new Date(o.value):null;L.textContent=ms!=null&&ms>=0?'Length '+fmtDur(ms):'';L.style.display=L.textContent?'':'none'}}
   const v=k=>{const el=$(`#drawer [data-k="${k}"]`);return el&&el.value!==''?+el.value:null};
   const e=v('entry'),sl=v('sl'),tp=v('tp'),sz=v('size'),pnl=v('pnl'),b=v('balOpen')||bo,dist=e!=null&&sl!=null?Math.abs(e-sl):0;
-  const plan=sz&&dist?sz*dist:null,rr=dist&&tp!=null?Math.abs(tp-e)/dist:null,R=pnl!=null&&b?pnl/b*100:null;
+  const ov=$('#drawer [data-k="open"]'),stp=stepAt(ov&&ov.value?new Date(ov.value).getTime():Date.now()),one=stp?stp.unit:b?b/100:null;
+  const plan=sz&&dist?sz*dist:null,rr=dist&&tp!=null?Math.abs(tp-e)/dist:null,R=pnl!=null&&one?pnl/one:null;
   const res=$('#drawer [data-k="result"]');if(R!=null&&res&&!res.value&&!res.dataset.touched)res.value=R>0.2?'Win':R<-0.2?'Loss':'Breakeven';
   if(res&&!res.onchange)res.onchange=()=>res.dataset.touched=1;
   {const ew=$('#eiWrap');if(ew)ew.style.display=eiAsk(R)?'':'none'}
-  const box=$('#tradeR');if(box)box.innerHTML=`<div class="mini"><div class="out"><div class="lab">Result</div><div class="num ${cls(R)}">${R==null?'—':fmtR(R)}</div></div><div class="out"><div class="lab">Planned risk</div><div class="num">${plan==null?'—':(plan/b*100).toFixed(2)+'R'}</div><div class="sub">${plan==null?'size × stop':fmt$(plan)}</div></div><div class="out"><div class="lab">R:R to TP</div><div class="num">${rr==null?'—':rr.toFixed(2)}</div></div><div class="out"><div class="lab">1R</div><div class="num">${fmt$(b/100)}</div><div class="sub">1% of ${fmt$(b)}</div></div></div>`}
+  const box=$('#tradeR');if(box)box.innerHTML=`<div class="mini"><div class="out"><div class="lab">Result</div><div class="num ${cls(R)}">${R==null?'—':fmtR(R)}</div></div><div class="out"><div class="lab">Planned risk</div><div class="num">${plan==null||!one?'—':(plan/one).toFixed(2)+'R'}</div><div class="sub">${plan==null?'size × stop':fmt$(plan)}</div></div><div class="out"><div class="lab">R:R to TP</div><div class="num">${rr==null?'—':rr.toFixed(2)}</div></div><div class="out"><div class="lab">1R</div><div class="num">${one?fmt$(one):'—'}</div><div class="sub">${stp?'fixed · 1% of '+fmt$(stp.base):'1% of '+fmt$(b)}</div></div></div>`}
 function toLocalInput(s){const d=asDate(s);return ld(d)+'T'+lt(d)}
 function fromLocalInput(v){ /* London wall time → UTC string */
   const guess=new Date(v+':00Z');const off=(()=>{const p=lt(guess).split(':');let diff=(+p[0]*60+ +p[1])-(guess.getUTCHours()*60+guess.getUTCMinutes());if(diff>720)diff-=1440;if(diff<-720)diff+=1440;return diff})();
@@ -1322,7 +1335,7 @@ function merge3(b,l,r){const js=JSON.stringify,B=new Map((b||[]).map(x=>[x.id,x]
   return out}
 const toArr=o=>Object.entries(o||{}).map(([id,v])=>({id,...v})),toObj=a=>Object.fromEntries(a.map(({id,...v})=>[id,v]));
 function mergeAll(b,l,r){const o={...r,...l};
-  ['accounts','capital','systems','trades','journal','gc','belts','beltPath','sas','bts','lib','pb'].forEach(k=>o[k]=merge3(b&&b[k],l[k]||[],r[k]||[]));
+  ['accounts','capital','systems','trades','journal','gc','belts','beltPath','sas','bts','lib','pb','riskSteps'].forEach(k=>o[k]=merge3(b&&b[k],l[k]||[],r[k]||[]));
   o.pageEdits=toObj(merge3(toArr(b&&b.pageEdits),toArr(l.pageEdits),toArr(r.pageEdits)));
   o.tableEdits=toObj(merge3(toArr(b&&b.tableEdits),toArr(l.tableEdits),toArr(r.tableEdits)));
   o.check=toObj(merge3(toArr(b&&b.check),toArr(l.check),toArr(r.check)));
