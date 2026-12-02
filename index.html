@@ -171,6 +171,8 @@ code{font-family:"JetBrains Mono",monospace;font-size:13px;background:var(--pane
 .rw{display:flex;gap:8px;align-items:center;padding:9px 10px;border-radius:10px;background:color-mix(in srgb,var(--rc) 12%,transparent);border:1px solid transparent;transition:.2s}.rw b{color:var(--rc)}.rw.on{border-color:var(--rc);box-shadow:0 0 0 1px var(--rc) inset}
 .beltgrid{display:grid;gap:14px}
 .riskplan{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--panel2)}.riskplan>div{display:flex;flex-direction:column;gap:2px}.riskplan b{font-size:18px}.rpbar{grid-column:1/-1;height:6px;border-radius:99px;background:color-mix(in srgb,var(--dn) 25%,transparent);overflow:hidden;margin-top:4px}.rpbar i{display:block;height:100%;border-radius:99px;background:var(--up)}
+.mistbox{margin-top:14px;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--dn) 45%,transparent);background:color-mix(in srgb,var(--dn) 8%,transparent)}.mistbox .lab{color:var(--dn);margin-bottom:6px}
+.mistlog{margin-bottom:12px}.mistrow{border-left:3px solid var(--dn);margin-bottom:10px}.mistrow.done{border-left-color:var(--up)}.mistrow textarea{width:100%;margin-top:10px;resize:none;overflow:hidden;min-height:56px}
 .pgcard{padding:22px 26px}.pgtitle{all:unset;display:block;box-sizing:border-box;width:100%;font:700 30px/1.2 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;padding:2px 6px;margin:0 0 10px -6px;border-radius:8px}.pgtitle:hover,.pgtitle:focus{background:var(--panel2)}
 .pgbody{display:flex;flex-direction:column;gap:2px}
 .blk{position:relative;border-radius:8px;padding:2px 8px 2px 34px;margin-left:-34px;cursor:text;transition:background .12s}
@@ -273,7 +275,7 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <aside class="drawer" id="drawer"></aside>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v23';
+const TRADER_VERSION='trader-v24';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -331,7 +333,8 @@ function toast(m){$('#toastBox').innerHTML=`<div class="toast">${esc(m)}</div>`;
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 /* ---------- trading maths ---------- */
-function retired(name){const s=S.systems.find(x=>x.name===name);return s&&s.status==='Retired'}
+function retired(name){return false} /* Bailey, 2 Dec 2026: every system counts in every total, so $ and R always line up */
+const isMistake=t=>!String(t.system||'').trim()||/^no system$/i.test(String(t.system).trim());
 function acct(){return S.accounts[0]||{start:0,name:'Account'}}
 function trades(){
   const ts=[...S.trades].sort((a,b)=>asDate(a.close)-asDate(b.close));
@@ -417,7 +420,7 @@ function sideOf(t){if(t.sl!=null&&t.sl!==''&&t.entry!=null)return +t.sl>+t.entry
 const eiAsk=R=>R!=null&&R>=-0.2&&R<=0.2;
 const blankV=v=>v==null||v===''||(Array.isArray(v)&&!v.length);
 function tMissing(t){const m=TREQ.filter(([k])=>blankV(t[k])).map(([,n])=>n),sc=['Risk score','Trade mgmt score','Psychology score','Plan score','Prep score'];
-  const ex=[];if(blankV(t.scEntry)||blankV(t.scExit))ex.push('SC');if(blankV(t.vibe))ex.push('Vibe');if(eiAsk(t.R)&&blankV(t.eiSaved))ex.push('Early invalidation');
+  const ex=[];if(isMistake(t)&&blankV(t.mistake))ex.push('Mistake reflection');if(blankV(t.scEntry)||blankV(t.scExit))ex.push('SC');if(blankV(t.vibe))ex.push('Vibe');if(eiAsk(t.R)&&blankV(t.eiSaved))ex.push('Early invalidation');
   return m.filter(x=>!sc.includes(x)).concat(sc.every(x=>m.includes(x))?['Scores']:m.filter(x=>sc.includes(x)),ex)}
 function tAlerts(){return trades().filter(t=>!t.dismissed&&(t._d||'')>='2026-11-25'&&tMissing(t).length).reverse()}
 function tDismiss(id){const t=S.trades.find(x=>x.id===id);if(!t)return;t.dismissed=true;commit('Notification cleared')}
@@ -507,14 +510,14 @@ function statStrip(list){const st=stats(list),pf=perf(list);
 function dash(){
   const all=trades(),live=all.filter(t=>!retired(t.system)),st=stats(live),bal=balanceNow(),pf=perf(live),t=today();
   const dR=inRange(live,t,t).reduce((a,x)=>a+x.R,0),wR=inRange(live,monday(t),t).reduce((a,x)=>a+x.R,0),mR=inRange(live,t.slice(0,7)+'-01',t).reduce((a,x)=>a+x.R,0);
-  const bySys=S.systems.filter(s=>s.status!=='Retired').map(s=>({s,st:stats(live.filter(x=>x.system===s.name))})).filter(x=>x.st.n);
+  const bySys=[...S.systems.filter(s=>!/^no system$/i.test(s.name)).map(s=>({s,st:stats(live.filter(x=>x.system===s.name))})),{s:{name:'No system (mistakes)',status:'mistake'},st:stats(live.filter(isMistake))}].filter(x=>x.st.n);
   const funded=acct().start+S.capital.filter(c=>c.type!=='Adjustment').reduce((a,c)=>a+c.amount,0);
   const todayJ=S.journal.filter(j=>j.date===t||(span(j)[0]<=t&&span(j)[1]>=t&&status(j)!=='upcoming'&&!j.done));
   return `<div class="hero"><div><div class="sub">${nice(t,{weekday:'long',day:'numeric',month:'long'})}</div><h1>Trading desk</h1></div>
   <div class="row wrap"><button class="btn" onclick="openJ('mma-${t}')">MMA</button><button class="btn" onclick="openJ('eod-${t}')">EOD</button><button class="btn pri" onclick="openTrade()">+ Log trade</button></div></div>
   <div class="grid">
    <div class="card c3"><div class="lab">Balance · ${esc(acct().name)}</div><div class="big">${fmt$(bal)}</div><div class="sub">Trading P&L <span class="${cls(bal-funded)}">${fmt$(bal-funded)}</span></div></div>
-   <div class="card c3"><div class="lab">Total R</div><div class="big ${cls(st.tot)}">${fmtR(st.tot)}</div><div class="sub">${st.n} trades · retired systems left out</div></div>
+   <div class="card c3"><div class="lab">Total R</div><div class="big ${cls(st.tot)}">${fmtR(st.tot)}</div><div class="sub">${st.n} trades · all systems</div></div>
    <div class="card c3"><div class="lab">EV per trade</div><div class="big ${cls(st.ev)}">${fmtR(st.ev)}</div><div class="sub">Profit factor ${st.pf.toFixed(2)}</div></div>
    <div class="card c3"><div class="lab">Win rate</div>${wlPie(st)}</div>
    <div class="card c4"><header><h2>Loss limits</h2><span class="sub">${(()=>{const rc=riskCheck();return rc?'1R = '+fmt$(rc.unit)+(rc.dyn?' (1%)':' (floor)'):'1R = 1% of account'})()}</span></header><div class="col" style="gap:16px">${gauge('Today',dR,3)}${gauge('This week',wR,6)}${gauge('This month',mR,12)}</div></div>
@@ -530,7 +533,7 @@ function dash(){
      <div style="flex:1" class="col">${pf.parts.map((p,i)=>`<div class="row between" style="font-size:13px"><span><span style="color:${MCOL[i]}">●</span> ${p.name}</span><span class="num">${p.val==null?'—':Math.round(p.val)}</span></div>`).join('')}</div></div></div>
    <div class="card c7"><header><h2>By system</h2><span class="sub">all time</span></header>
      <table class="tbl"><tr><th>System</th><th class="r">Trades</th><th class="r">Win %</th><th class="r">EV</th><th class="r">Total R</th></tr>
-     ${bySys.map(({s,st})=>`<tr class="click" onclick="F.sys='${esc(s.name)}';location.hash='log'"><td>${esc(s.name)} ${s.status==='Testing'?'<span class="pill">testing</span>':''}</td><td class="r num">${st.n}</td><td class="r num">${st.wr.toFixed(0)}%</td><td class="r num ${cls(st.ev)}">${fmtR(st.ev)}</td><td class="r num ${cls(st.tot)}">${fmtR(st.tot)}</td></tr>`).join('')}</table></div>
+     ${bySys.map(({s,st})=>`<tr class="click" onclick="${s.status==='mistake'?"F.mist=1":`F.sys='${esc(s.name)}'`};location.hash='log'"><td>${esc(s.name)} ${s.status==='Testing'?'<span class="pill">testing</span>':s.status==='Retired'?'<span class="pill">retired</span>':''}</td><td class="r num">${st.n}</td><td class="r num">${st.wr.toFixed(0)}%</td><td class="r num ${cls(st.ev)}">${fmtR(st.ev)}</td><td class="r num ${cls(st.tot)}">${fmtR(st.tot)}</td></tr>`).join('')}</table></div>
   </div>`}
 function jrow(j){const s=status(j),[lab,c]=STAT[s];
   return `<div class="jrow" onclick="openJ('${j.id}')"><span class="jdot" style="background:${T[j.kind].color}"></span><div style="flex:1"><div>${esc(title(j))}</div><div class="sub">${nice(j.date)}${j.f.thesis?' · '+esc(j.f.thesis.slice(0,60)):''}</div></div><span class="pill ${c}">${lab}${s==='done'&&j.late?' late':''}</span></div>`}
@@ -554,7 +557,7 @@ function journalPage(){
 function table(list){
   return `<div class="scroll"><table class="tbl"><tr><th>Closed</th><th>Asset</th><th>Dir</th><th>System</th><th>Session</th><th class="r">Length</th><th>Exit</th><th class="r">P&L</th><th class="r">R</th><th>Result</th></tr>
   ${list.map(t=>`<tr class="click" onclick="openTrade('${t.id}')"><td class="num sub">${asDate(t.close).toLocaleDateString('en-GB',{day:'2-digit',month:'short',timeZone:TZ})}</td><td><b>${esc(t.asset)}</b></td><td>${sideOf(t)==='Short'?'<span class="dn">Short</span>':sideOf(t)==='Long'?'<span class="up">Long</span>':'—'}</td><td>${esc(t.system||'—')}</td><td class="sub">${esc(t.session||'—')}</td><td class="r num sub">${fmtDur(durOf(t))||'—'}</td><td class="sub">${esc(t.exitType||'—')}</td><td class="r num ${cls(t.pnl)}">${fmt$(t.pnl)}</td><td class="r num ${cls(t.R)}">${fmtR(t.R)}</td><td><span class="pill ${t.result==='Win'?'g':t.result==='Loss'?'r':''}">${t.result||'—'}</span></td></tr>`).join('')}</table></div>`}
-let F={sys:'',res:'',per:'all',from:'',to:''};
+let F={sys:'',res:'',per:'all',from:'',to:'',mist:false};
 /* trade log period: this/last week, month, year, or a custom range (London dates) */
 function perRange(k){const t=today(),m=monday(t),ms=t.slice(0,7)+'-01',y=t.slice(0,4);
   return k==='w'?[m,t]:k==='lw'?[addD(m,-7),addD(m,-1)]:k==='m'?[ms,t]:k==='lm'?[addM(ms,-1),addD(ms,-1)]:k==='y'?[y+'-01-01',t]:k==='ly'?[(+y-1)+'-01-01',(+y-1)+'-12-31']:k==='c'?[F.from||'0000',F.to||'9999']:null}
@@ -563,14 +566,22 @@ function logPage(){
   let l=trades().reverse();const t=today();
   if(F.sys)l=l.filter(x=>x.system===F.sys);if(F.res)l=l.filter(x=>x.result===F.res);
   {const rg=perRange(F.per);if(rg)l=inRange(l,rg[0],rg[1])}
-  const st=stats(l);
-  return `<div class="hero"><div><div class="sub">${l.length} trades · ${fmtR(st.tot)} · EV ${fmtR(st.ev)} · ${st.wr.toFixed(1)}% win</div><h1>Trade Log</h1></div>
+  const st=stats(l),pl=l.reduce((a,x)=>a+(x.pnl||0),0),mk=trades().filter(isMistake),mkOpen=mk.filter(x=>!String(x.mistake||'').trim()).length;
+  return `<div class="hero"><div><div class="sub">${l.length} trades · ${fmt$(pl)} · ${fmtR(st.tot)} · EV ${fmtR(st.ev)} · ${st.wr.toFixed(1)}% win</div><h1>Trade Log</h1></div>
   <div class="row wrap"><select style="width:auto" onchange="F.sys=this.value;render()"><option value="">All systems</option>${S.systems.map(s=>`<option ${F.sys===s.name?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
   <select style="width:auto" onchange="F.res=this.value;render()"><option value="">All results</option>${['Win','Loss','Breakeven'].map(r=>`<option ${F.res===r?'selected':''}>${r}</option>`).join('')}</select>
   <select style="width:auto" onchange="F.per=this.value;render()">${PERS.map(([k,n])=>`<option value="${k}" ${F.per===k?'selected':''}>${n}</option>`).join('')}</select>
   ${F.per==='c'?`<input type="date" style="width:auto" value="${F.from}" onchange="F.from=this.value;render()"><span class="sub">to</span><input type="date" style="width:auto" value="${F.to}" onchange="F.to=this.value;render()">`:''}
+  <button class="btn ${F.mist?'pri':''}" onclick="F.mist=!F.mist;render()">Mistakes${mk.length?` <span class="badge" style="${mkOpen?'':'background:var(--panel2);color:var(--mute)'}">${mkOpen||mk.length}</span>`:''}</button>
   <button class="btn pri" onclick="openTrade()">+ Log trade</button></div></div>${tAlertsHTML()}
-  <div class="card">${l.length?table(l):'<div class="empty">No trades.</div>'}</div>`}
+  ${F.mist?mistakesHTML(mk):`<div class="card">${l.length?table(l):'<div class="empty">No trades.</div>'}</div>`}`}
+function mistakesHTML(mk){mk=[...mk].reverse();const st=stats(mk),pl=mk.reduce((a,x)=>a+(x.pnl||0),0),done=mk.filter(x=>String(x.mistake||'').trim()).length;
+  return `<div class="card mistlog"><div class="row between wrap" style="gap:14px"><div><h2 style="margin:0">Mistakes log</h2><div class="sub">Every trade taken without a system. Each one needs a reflection.</div></div>
+   <div class="pbstrip">${[['Mistakes',mk.length],['Cost',fmt$(pl),pl],['R',fmtR(st.tot),st.tot],['Reflected',done+'/'+mk.length]].map(([lb,v,c])=>`<div><span class="lab">${lb}</span><b class="num ${c==null?'':cls(c)}">${v}</b></div>`).join('')}</div></div></div>
+  ${mk.map(t=>{const r=String(t.mistake||'');return `<div class="card mistrow ${r.trim()?'done':''}"><div class="row between wrap" style="gap:10px"><div class="row" style="gap:10px"><b>${esc(t.asset||'')}</b><span class="sub">${nice(t._d,{day:'numeric',month:'short',year:'numeric'})} · ${esc(t.system||'no system set')}</span></div>
+    <div class="row" style="gap:12px"><b class="num ${cls(t.pnl)}">${fmt$(t.pnl||0)}</b><b class="num ${cls(t.R)}">${fmtR(t.R)}</b><button class="btn sm" onclick="openTrade('${t.id}')">Open trade</button></div></div>
+    <textarea class="auto-h" rows="2" placeholder="Why did you take it without a system? What pulled you in? What will you do next time instead?" oninput="mistSet('${t.id}',this.value,this)">${esc(r)}</textarea></div>`}).join('')||'<div class="card"><div class="empty">No mistakes — every trade has a system.</div></div>'}`}
+function mistSet(id,v,el){const t=S.trades.find(x=>x.id===id);if(!t)return;t.mistake=v;save();clearTimeout(cellT);cellT=setTimeout(syncSoon,1200);const c=el.closest('.mistrow');if(c)c.classList.toggle('done',!!v.trim())}
 function accountsPage(){const bal=balanceNow();
   return `<div class="hero"><div><div class="sub">Starting ${fmt$(acct().start)} · now ${fmt$(bal)}</div><h1>Accounts</h1></div><button class="btn pri" onclick="openCap()">+ Capital entry</button></div>
   <div class="grid">${S.accounts.map(a=>`<div class="card c4"><div class="lab">${esc(a.name)}</div><div class="big">${fmt$(bal)}</div><div class="sub"><span class="pill g">${esc(a.status||'Active')}</span> · Hyperliquid</div></div>`).join('')}
@@ -655,11 +666,12 @@ function openTrade(id){
   $('#drawer').className='drawer';
   $('#drawer').innerHTML=`<div class="row between" style="margin-bottom:14px"><h2>${id?esc(t.asset)+' trade':'Log trade'}</h2><button class="btn sm" onclick="closeDrawer()">Close</button></div>
   ${!id?`<div class="row wrap" style="margin-bottom:14px"><span id="tLen" class="pill num"></span></div>`:''}${id?`<div class="row wrap" style="margin-bottom:14px"><span class="pill ${t.R>0?'g':t.R<0?'r':''} num">${fmtR(t.R)}</span><span id="tLen" class="pill num"></span><span class="pill num">Bal at open ${fmt$(t._bo)}</span>${t.fees!=null?`<span class="pill num">Fees ${fmt$(t.fees)}</span>`:''}</div>`:''}
-  <div class="fg">${inp('asset','Asset','text')}<label class="f">System<select data-k="system"><option value="" ${t.system?'':'selected'}></option>${S.systems.map(s=>`<option ${t.system===s.name?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
+  <div class="fg">${inp('asset','Asset','text')}<label class="f">System<select data-k="system" onchange="{const w=$('#mistWrap');if(w)w.style.display=isMistake({system:this.value})?'':'none'}"><option value="" ${t.system?'':'selected'}></option>${S.systems.map(s=>`<option ${t.system===s.name?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
   ${inp('open','Opened (London)','datetime-local')}${inp('close','Closed (London)','datetime-local')}${inp('entry','Entry price')}${inp('sl','SL price')}${inp('tp','TP price')}${inp('exit','Exit price')}${inp('size','Position size')}${inp('pnl','P&L ($, from Hyperliquid)')}
   ${sel('result','Result')}${sel('exitType','Exit')}${sel('session','Session')}${sel('order','Order type')}${sel('type','Trade type')}${inp('balOpen','Balance at open (only if needed)')}</div>
   <div id="tradeR" style="margin-top:12px"></div>
   <h3 style="margin:18px 0 8px">Scores</h3><div class="fg">${sel('risk','Risk management')}${sel('mgmt','Trade management')}${sel('psych','Psychology')}${sel('plan','Plan followed')}${sel('prep','Preparation')}</div>
+  <div id="mistWrap" class="mistbox" style="${isMistake(t)?'':'display:none'}"><div class="lab">⚠ Mistake — taken without a system</div><label class="f">Reflection<textarea data-k="mistake" rows="3" placeholder="Why did you take it? What pulled you in? What will you do next time instead?">${esc(t.mistake||'')}</textarea></label></div>
   <h3 style="margin:18px 0 8px">Review</h3><div class="fg">${sel('redNews','Red folder news?')}${sel('vibe','Thought it would win? (vibes)')}<div id="eiWrap" style="${eiAsk(t.R)?'':'display:none'}">${sel('eiSaved','Early invalidation got me out before a full loss?')}</div></div>
   <h3 style="margin:18px 0 8px">SC</h3><div class="fg">${[['scEntry','Entry SC (setup)'],['scExit','Exit SC (result)']].map(([k,l])=>`<label class="f">${l}<div class="row"><input data-k="${k}" type="url" inputmode="url" placeholder="Paste TradingView link" value="${esc(t[k]||'')}" oninput="this.nextElementSibling.outerHTML=openBtn(this.value.trim())">${openBtn(t[k])}</div></label>`).join('')}</div>
   <label class="f" style="margin-top:12px">Notes<textarea data-k="notes" rows="4">${esc(t.notes||'')}</textarea></label>
@@ -904,7 +916,7 @@ function reportsPage(){
   const grp=(f,order)=>{const m={};all.forEach(x=>{const k=f(x)||'—';(m[k]??=[]).push(x)});return(order||Object.keys(m).sort()).filter(k=>m[k]).map(k=>[k,stats(m[k])])};
   const tblR=(title,rows)=>`<div class="card c6"><header><h2>${title}</h2></header><table class="tbl"><tr><th></th><th class="r">Trades</th><th class="r">Win %</th><th class="r">No-BE win %</th><th class="r">EV</th><th class="r">Total R</th></tr>${rows.map(([k,s])=>`<tr><td>${esc(k)}</td><td class="r num">${s.n}</td><td class="r num">${s.wr.toFixed(0)}%</td><td class="r num">${s.w+s.l?(s.w/(s.w+s.l)*100).toFixed(0):0}%</td><td class="r num ${cls(s.ev)}">${fmtR(s.ev)}</td><td class="r num ${cls(s.tot)}">${fmtR(s.tot)}</td></tr>`).join('')}</table></div>`;
   const st=stats(all),pf=perf(all);
-  return `<div class="hero"><div><div class="sub">Retired systems left out</div><h1>Reports</h1></div><div class="seg">${[['all','All'],['y','Year'],['3m','3 months'],['m','Month']].map(([k,n])=>`<button class="${RF===k?'on':''}" onclick="RF='${k}';render()">${n}</button>`).join('')}</div></div>
+  return `<div class="hero"><div><div class="sub">Every system included</div><h1>Reports</h1></div><div class="seg">${[['all','All'],['y','Year'],['3m','3 months'],['m','Month']].map(([k,n])=>`<button class="${RF===k?'on':''}" onclick="RF='${k}';render()">${n}</button>`).join('')}</div></div>
   <div class="card" style="margin-bottom:14px">${statStrip(all)}</div><div class="grid">
   ${tblR('By system',grp(x=>x.system))}${tblR('By direction',grp(x=>x.sl>x.entry?'Short':'Long'))}
   ${tblR('By day of week',grp(x=>x.day,['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']))}${tblR('By month',grp(x=>x._d.slice(0,7)).reverse().map(([k,s])=>[monthName(k),s]))}
