@@ -294,7 +294,7 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <aside class="drawer" id="drawer"></aside>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v26';
+const TRADER_VERSION='trader-v27';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -748,8 +748,10 @@ async function loadImg(n,el){try{if(!IMG[n]){const r=await fetch(api('img/'+n),{
 function hydrateImgs(root){(root||document).querySelectorAll('img[data-img]').forEach(el=>{if(!el.src)loadImg(el.dataset.img,el)})}
 function inline(t){if(/^-?\d+\.\d{4,}$/.test(String(t).trim()))t=String(+(+t).toFixed(2));t=esc(t);
   t=t.replace(/!\[([^\]]*)\]\(#i:([\w.-]+)\)/g,(m,a,n)=>`<img data-img="${n}" alt="${a}" class="mdimg" onclick="window.open(this.src)">`);
-  t=t.replace(/\[([^\]]+)\]\(#p:([0-9a-f]{32})\)/g,(m,a,id)=>`<button class="plink" onclick="openPage('${id}')">${a}</button>`);
-  t=t.replace(/\[([^\]]+)\]\(#t:([0-9a-f]{32})\)/g,(m,a,id)=>`<button class="plink" onclick="openTable('${id}')">${a==='Untitled'||a==='New table'?((tableOf(id)&&tableOf(id).title!=='Untitled')?esc(tableOf(id).title):'Table'):a} ▦</button>`);
+  /* dead Notion links: Notion is gone, so links into it show as plain text (or vanish if they had no text) */
+  t=t.replace(/\[([^\]]*)\]\(https?:\/\/[^)\s]*notion\.(so|com|site)[^)\s]*\)/gi,'$1').replace(/(^|[\s(])https?:\/\/[^\s<]*notion\.(so|com|site)[^\s<]*/gi,'$1').replace(/\[\]\([^)]*\)/g,'');
+  t=t.replace(/\[([^\]]+)\]\(#p:([0-9a-f]{32})\)/g,(m,a,id)=>NP&&!pageOf(id)?a:`<button class="plink" onclick="openPage('${id}')">${a}</button>`);
+  t=t.replace(/\[([^\]]+)\]\(#t:([0-9a-f]{32})\)/g,(m,a,id)=>NP&&!tableOf(id)?'':`<button class="plink" onclick="openTable('${id}')">${a==='Untitled'||a==='New table'?((tableOf(id)&&tableOf(id).title!=='Untitled')?esc(tableOf(id).title):'Table'):a} ▦</button>`);
   t=t.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,(m,a,u)=>`<a class="lk" href="${u}" target="_blank" rel="noopener">${a}</a>`);
   t=t.replace(/(^|[\s(])(https?:\/\/[^\s<]+)/g,(m,s,u)=>`${s}<a class="lk" href="${u}" target="_blank" rel="noopener">${u.length>48?u.slice(0,46)+'…':u}</a>`);
   t=t.replace(/\*\*\*([^*]+)\*\*\*/g,'<b><i>$1</i></b>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*{4}/g,'').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<i>$2</i>').replace(/`([^`]+)`/g,'<code>$1</code>');
