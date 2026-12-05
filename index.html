@@ -173,6 +173,25 @@ code{font-family:"JetBrains Mono",monospace;font-size:13px;background:var(--pane
 .riskplan{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--panel2)}.riskplan>div{display:flex;flex-direction:column;gap:2px}.riskplan b{font-size:18px}.rpbar{grid-column:1/-1;height:6px;border-radius:99px;background:color-mix(in srgb,var(--dn) 25%,transparent);overflow:hidden;margin-top:4px}.rpbar i{display:block;height:100%;border-radius:99px;background:var(--up)}
 .mistbox{margin-top:14px;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--dn) 45%,transparent);background:color-mix(in srgb,var(--dn) 8%,transparent)}.mistbox .lab{color:var(--dn);margin-bottom:6px}
 .mistlog{margin-bottom:12px}.mistrow{border-left:3px solid var(--dn);margin-bottom:10px}.mistrow.done{border-left-color:var(--up)}.mistrow textarea{width:100%;margin-top:10px;resize:none;overflow:hidden;min-height:56px}
+.pbhero{padding-bottom:18px}.pbhgrid{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:center;margin:10px 0 16px}.pbname{font:700 36px/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.025em;margin:4px 0 8px}.pbdef{margin:0;color:var(--mute);font-size:14.5px;line-height:1.55;max-width:62ch}
+.pbspark{height:110px}.pbspark .bteq{height:110px}
+.pbkpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding-top:14px;border-top:1px solid var(--line)}.pbkpis>div{display:flex;flex-direction:column;gap:3px}.pbkpis b{font-size:20px;font-weight:600}
+.satabs.pbtabs{border:1px solid var(--line);border-radius:12px;margin:0 0 14px;padding:0 8px;background:var(--panel)}.satabs.pbtabs a{padding:12px 14px}.satabs.pbtabs a.on{border-bottom-color:var(--seal)}
+.pbrules{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.pbrule{display:flex;gap:14px;padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+.pbri{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:16px;background:var(--panel2);color:var(--seal)}.pbrule .md p{margin:4px 0}
+.pbconds{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.pbcond{padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel);border-top:3px solid var(--c)}.pbcond.good{--c:var(--up)}.pbcond.bad{--c:var(--dn)}.pbcond.win{--c:#4f8fe8}.pbcond .lab{color:var(--c);display:block;margin-bottom:6px}
+.pbtwo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pbtwo>.card{margin:0}
+.pbtf{display:flex;flex-direction:column;gap:0;position:relative}.pbtfr{display:flex;gap:14px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line)}.pbtfr:last-child{border:0}.pbtfk{flex:none;min-width:52px;text-align:center;font:700 12px "JetBrains Mono",monospace;padding:4px 8px;border-radius:7px;background:var(--panel2);color:var(--ink)}
+.pbap{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pbap>div{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:10px;background:var(--panel2)}.pbap b{font-weight:600;font-size:14px}
+.pbcf{border-left:3px solid var(--c)}.pbcf.good{--c:var(--up)}.pbcf.bad{--c:var(--dn)}.pbcf .lab{color:var(--c);margin-bottom:8px}.pbcfi{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.pbcfi:last-child{border:0}
+.pbgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.pbgal img{width:100%;border-radius:10px;border:1px solid var(--line);cursor:zoom-in}.pbgal p{margin:0;display:contents}
+.pbnote{border-left:3px solid var(--seal)}.pbcheck{border-left:3px solid var(--up)}
+.pbmo{display:flex;gap:6px;align-items:stretch;height:150px}.pbmob{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:22px}.pbmot{flex:1;width:100%;display:flex;flex-direction:column;justify-content:center;position:relative}.pbmot:before{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--line)}
+.pbmot i{display:block;width:70%;margin:0 auto;border-radius:4px}.pbmot i.u{background:var(--up);align-self:center;transform:translateY(-50%);max-height:50%}.pbmot i.d{background:var(--dn);transform:translateY(50%);max-height:50%}.pbmob span{font-size:10.5px;color:var(--faint)}
+.pbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}.pbgrid .card{margin:0}
+.pbgr{display:grid;grid-template-columns:minmax(70px,1fr) 30px 2fr 64px 40px;gap:10px;align-items:center;padding:7px 0;font-size:13.5px;border-bottom:1px solid var(--line)}.pbgr:last-child{border:0}
+.pbbar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}.pbbar i{display:block;height:100%;border-radius:99px}.pbbar i.u{background:var(--up)}.pbbar i.d{background:var(--dn)}.pbgr b{text-align:right}.pbgr .sub:last-child{text-align:right}
+@media(max-width:800px){.pbhgrid,.pbtwo,.pbrules,.pbconds{grid-template-columns:1fr}.pbkpis{grid-template-columns:repeat(3,1fr)}.pbname{font-size:28px}}
 .pgcard{padding:22px 26px}.pgtitle{all:unset;display:block;box-sizing:border-box;width:100%;font:700 30px/1.2 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;padding:2px 6px;margin:0 0 10px -6px;border-radius:8px}.pgtitle:hover,.pgtitle:focus{background:var(--panel2)}
 .pgbody{display:flex;flex-direction:column;gap:2px}
 .blk{position:relative;border-radius:8px;padding:2px 8px 2px 34px;margin-left:-34px;cursor:text;transition:background .12s}
@@ -275,7 +294,7 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <aside class="drawer" id="drawer"></aside>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v24';
+const TRADER_VERSION='trader-v26';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -1202,8 +1221,64 @@ function sysSt(n,v){const s=sysOf(n);if(s){s.status=v;commit('Status: '+v)}}
 function pbClean(){ /* the Notion playbook page held two old rollup tables; live numbers replace them */
   const id=ROOTS.playbook,p=pageOf(id);if(!p||!PB_STALE.some(t=>p.md.includes(t)))return;
   const md=p.md.split('\n').filter(l=>!PB_STALE.some(t=>l.includes('#t:'+t))).join('\n').replace(/<aside>\s*<\/aside>/g,'').replace(/<aside>\s*(<aside>[\s\S]*?<\/aside>)\s*<\/aside>/,'$1');setPageMd(id,tidyMd(md.split('\n')));save();syncSoon()}
-function playbookPage(){const[,pid]=page().split('/');pbClean();
-  if(pid){const x=pbList().find(o=>o.id===pid);return fullPage('playbook',pid,'Playbook',x?`<div class="card pbtop">${pbStrip(x.name)}</div>`:'')}
+/* ---------- Playbook system page: Overview (parsed from the playbook doc) · Performance · Trades · Playbook (edit) ---------- */
+const PB_PROMPTS=[/^what is this setup/i,/^confirmation signal, what you wait for/i,/^fixed rr, key levels, runners/i,/^where it goes and the logic/i,/^be move, trailing, scaling/i,/^paste links to recorded sessions/i,/^open this toggle, type @today/i,/^signals that shift probability/i];
+const pbClean1=t=>String(t||'').split('\n').filter(l=>{const x=l.trim();return !PB_PROMPTS.some(r=>r.test(x))&&!/^\[[^\]]*\]\(https:\/\/app\.notion\.com[^)]*\)$/.test(x)&&!/^<img [^>]*notion\.com\/icons/.test(x)}).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+function pbParse(md){const out={},order=[];let cur='_top';out[cur]='';
+  String(md||'').split('\n').forEach(l=>{const h=l.match(/^#{2,4}\s+(.+?)\s*-?\s*$/);if(h&&!/^<u>/.test(h[1])){cur=h[1].replace(/<[^>]+>/g,'').replace(/\s*-\s*$/,'').trim().toLowerCase();if(!(cur in out)){out[cur]='';order.push(cur)}return}if(h)return;out[cur]+=l+'\n'});
+  for(const k in out)out[k]=pbClean1(out[k]);out._order=order;return out}
+function pbPairs(t){ /* "> **Daily\nrole**" style blocks → [label,value] */
+  return String(t||'').replace(/^>\s?/gm,'').replace(/\*\*/g,'').split(/\n\s*\n/).map(g=>g.split('\n').map(x=>x.replace(/^[-•]\s*/,'').trim()).filter(Boolean)).filter(g=>g.length).map(g=>[g[0],g.slice(1).join(' ')])}
+function pbConf(t){const r={good:[],bad:[]};String(t||'').split(/<\/aside>/).forEach(b=>{const k=/increases/i.test(b)?'good':/decreases/i.test(b)?'bad':'';if(!k)return;
+  b.split('\n').forEach(l=>{const x=l.replace(/<[^>]+>/g,'').replace(/^\s*[-*•]\s*/,'').trim();if(x&&!/probability/i.test(x)&&!/^[↑↓]/.test(x))r[k].push(x)})});return r}
+function pbCond(t){const r=[];String(t||'').split('\n').forEach(l=>{const m=l.match(/^\*\*([^*]+)\*\*\s*-\s*(.*)$/);if(m&&m[2].trim())r.push([m[1].trim(),m[2].trim()])});return r}
+const pbText=t=>String(t||'').replace(/<aside>[\s\S]*?<\/aside>/g,'').replace(/^\s*-{3,}\s*$/gm,'').trim();
+const hasWords=t=>/[a-z0-9]{2}/i.test(String(t||'').replace(/<[^>]+>/g,'').replace(/running notes/ig,''));
+function pbSysTrades(name){return trades().filter(t=>(t.system||'').trim()===name.trim())}
+function streaks(L){let w=0,l=0,mw=0,ml=0;L.forEach(t=>{if(t.R>0){w++;l=0}else if(t.R<0){l++;w=0}else{w=0;l=0}mw=Math.max(mw,w);ml=Math.max(ml,l)});return[mw,ml]}
+function grpTable(L,key,label,keys){const g={};L.forEach(t=>{const k=key(t)||'—';(g[k]=g[k]||[]).push(t)});const rows=(keys||Object.keys(g)).filter(k=>g[k]).map(k=>[k,stats(g[k])]);if(!rows.length)return'';
+  const mx=Math.max(...rows.map(([,s])=>Math.abs(s.tot)),.01);
+  return `<div class="card pbg"><div class="lab">${label}</div>${rows.map(([k,s])=>`<div class="pbgr"><span>${esc(k)}</span><span class="sub num">${s.n}</span><span class="pbbar"><i class="${s.tot>=0?'u':'d'}" style="width:${Math.abs(s.tot)/mx*100}%"></i></span><b class="num ${cls(s.tot)}">${fmtR(s.tot)}</b><span class="sub num">${s.wr.toFixed(0)}%</span></div>`).join('')}</div>`}
+function pbHero(x,L,st,s){const c=!s?'#8d939c':s.status==='Active'?'#46b37b':s.status==='Retired'?'#8d939c':'#e0b23f',P=pbParse((pageOf(x.id)||{}).md),def=pbText(P['definition']).replace(/[*_]/g,'');
+  let cum=0;const eq=[0,...L.map(t=>cum+=t.R)],dd=(()=>{let pk=0,d=0,c=0;L.forEach(t=>{c+=t.R;pk=Math.max(pk,c);d=Math.max(d,pk-c)});return d})();
+  return `<div class="card sahead pbhero" style="--sc:${c}"><div class="row wrap" style="gap:10px;align-items:center">${s?`<select class="sast" onchange="sysSt('${esc(s.name)}',this.value)">${['Active','Testing','Retired'].map(o=>`<option ${s.status===o?'selected':''}>${o}</option>`).join('')}</select>`:'<span class="sachip"><i></i>Not in trade log</span>'}<span class="sub">${st.n} live trades${L.length?' · since '+nice(L[0]._d,{month:'short',year:'numeric'}):''}</span></div>
+   <div class="pbhgrid"><div><h1 class="pbname">${esc(x.name)}</h1><p class="pbdef">${esc(def.split(/(?<=\.)\s/).slice(0,2).join(' ')||'Write the setup definition in the Playbook tab.')}</p></div>
+   ${L.length>1?`<div class="pbspark">${eqSVG(eq,st.tot>=0?'var(--up)':'var(--dn)')}</div>`:''}</div>
+   <div class="pbkpis">${[['Total R',st.n?fmtR(st.tot):'—',st.tot],['EV / trade',st.n?fmtR(st.ev):'—',st.ev],['Win rate',st.n?st.wr.toFixed(0)+'%':'—'],['Profit factor',st.n&&st.pf?st.pf.toFixed(2):'—'],['Max drawdown',st.n?'−'+dd.toFixed(2)+'R':'—'],['P&L',st.n?fmt$(st.pnl):'—',st.pnl]].map(([l,v,k])=>`<div><span class="lab">${l}</span><b class="num ${k==null?'':cls(k)}">${v}</b></div>`).join('')}</div></div>`}
+function pbOverview(x){const p=pageOf(x.id);if(!p)return '<div class="card"><div class="empty">Loading…</div></div>';const P=pbParse(p.md),cond=pbCond(P['conditions']),tfs=pbPairs(P['timeframe breakdown']),ap=pbPairs(P['approach']).filter(([a,b])=>b),cf=pbConf(P['confluences']);
+  const asideTop=(P['definition'].match(/<aside>[\s\S]*?<\/aside>/g)||[]).map(a=>mdHTML(a)).join('');
+  const rule=(k,ic,lab)=>P[k]?`<div class="pbrule"><div class="pbri">${ic}</div><div><div class="lab">${lab}</div><div class="md">${mdHTML(pbText(P[k]))}</div></div></div>`:'';
+  const imgs=k=>(P[k]||'').split('\n').filter(l=>/!\[[^\]]*\]\(#i:/.test(l)).join('\n');
+  const known=['definition','conditions','entry','target','stop','management','timeframe breakdown','approach','visual examples','winners','losers','confluences','trade history','notes & observations','session recordings'];
+  const extra=P._order.filter(k=>!known.includes(k)&&P[k]),early=extra.filter(k=>/checklist|rules/i.test(k)),late=extra.filter(k=>!early.includes(k));
+  const sec=k=>hasWords(P[k])?`<div class="card ${/checklist|rules/i.test(k)?'pbcheck':''}"><div class="lab" style="margin-bottom:6px">${esc(k[0].toUpperCase()+k.slice(1))}</div><div class="md">${mdHTML(P[k])}</div></div>`:'';
+  let notes=pbText(P['notes & observations'])||(P['notes & observations']||'').replace(/<\/?aside>/g,'').replace(/^\s*-{3,}\s*$/gm,'').trim();if(!hasWords(notes))notes='';
+  const rec=(P['session recordings']||'').split('\n').filter(l=>/https?:\/\//.test(l)&&!/app\.notion\.com/.test(l));
+  return `${asideTop?`<div class="card pbnote">${asideTop}</div>`:''}
+  <div class="pbrules">${rule('entry','→','Entry')}${rule('stop','⛔','Stop')}${rule('target','◎','Target')}${rule('management','⚙','Management')}</div>
+  ${early.map(sec).join('')}
+  ${cond.length?`<div class="pbconds">${cond.map(([k,v])=>`<div class="pbcond ${/avoid/i.test(k)?'bad':/best window/i.test(k)?'win':'good'}"><span class="lab">${esc(k)}</span><div>${inline(v)}</div></div>`).join('')}</div>`:''}
+  <div class="pbtwo">${tfs.length?`<div class="card"><div class="lab" style="margin-bottom:10px">Timeframes</div><div class="pbtf">${tfs.map(([k,v])=>`<div class="pbtfr"><span class="pbtfk">${esc(k.replace(/^4h$/i,'4H'))}</span><span>${inline(v)}</span></div>`).join('')}</div></div>`:''}
+   ${ap.length?`<div class="card"><div class="lab" style="margin-bottom:10px">Approach</div><div class="pbap">${ap.map(([k,v])=>`<div><span class="sub">${esc(k)}</span><b>${inline(v)}</b></div>`).join('')}</div></div>`:''}</div>
+  ${cf.good.length||cf.bad.length?`<div class="pbtwo"><div class="card pbcf good"><div class="lab">↑ Adds EV</div>${cf.good.map(x=>`<div class="pbcfi">${inline(x)}</div>`).join('')||'<div class="sub">Nothing yet</div>'}</div><div class="card pbcf bad"><div class="lab">↓ Removes EV</div>${cf.bad.map(x=>`<div class="pbcfi">${inline(x)}</div>`).join('')||'<div class="sub">Nothing yet</div>'}</div></div>`:''}
+  ${imgs('winners')||imgs('losers')?`<div class="card"><div class="lab" style="margin-bottom:10px">Examples</div>${imgs('winners')?`<div class="sub" style="margin-bottom:6px">Winners</div><div class="pbgal">${mdHTML(imgs('winners'))}</div>`:''}${imgs('losers')?`<div class="sub" style="margin:12px 0 6px">Losers</div><div class="pbgal">${mdHTML(imgs('losers'))}</div>`:''}</div>`:''}
+  ${notes?`<div class="card"><div class="lab" style="margin-bottom:6px">Notes & observations</div><div class="md">${mdHTML(notes)}</div></div>`:''}
+  ${rec.length?`<div class="card"><div class="lab" style="margin-bottom:6px">Session recordings</div><div class="md">${mdHTML(rec.join('\n'))}</div></div>`:''}
+  ${late.map(sec).join('')}
+  <div class="sub" style="text-align:right">Edit any of this in the <a href="#playbook/${x.id}/doc">Playbook</a> tab</div>`}
+function pbPerf(L){if(!L.length)return '<div class="card"><div class="empty">No live trades on this system yet.</div></div>';const st=stats(L),[mw,ml]=streaks(L),w=L.filter(t=>t.R>0),l=L.filter(t=>t.R<0);
+  let cum=0;const eq=[0,...L.map(t=>cum+=t.R)];const mo={};L.forEach(t=>{const k=t._d.slice(0,7);mo[k]=(mo[k]||0)+t.R});const ms=Object.keys(mo).sort(),mx=Math.max(...ms.map(k=>Math.abs(mo[k])),.01);
+  const durs=L.map(durOf).filter(Boolean),avgD=durs.length?durs.reduce((a,b)=>a+b,0)/durs.length:0;
+  return `<div class="card"><div class="row between wrap"><div class="lab">Equity · R by trade</div><span class="sub">${L.length} trades</span></div>${eqSVG(eq,st.tot>=0?'var(--up)':'var(--dn)')}</div>
+  <div class="card"><div class="lab" style="margin-bottom:10px">R by month</div><div class="pbmo">${ms.map(k=>`<div class="pbmob" title="${k}: ${fmtR(mo[k])}"><div class="pbmot"><i class="${mo[k]>=0?'u':'d'}" style="height:${Math.abs(mo[k])/mx*100}%"></i></div><span>${new Date(k+'-01T00:00Z').toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'})}</span></div>`).join('')}</div></div>
+  <div class="card"><div class="r3foot" style="border:0;padding:0">${[['Avg win',w.length?fmtR(w.reduce((a,t)=>a+t.R,0)/w.length):'—'],['Avg loss',l.length?fmtR(l.reduce((a,t)=>a+t.R,0)/l.length):'—'],['Best',fmtR(Math.max(...L.map(t=>t.R)))],['Worst',fmtR(Math.min(...L.map(t=>t.R)))],['Win streak',mw],['Loss streak',ml],['Avg hold',fmtDur(avgD)||'—'],['W / BE / L',`${st.w} / ${st.be} / ${st.l}`]].map(([a,b])=>`<div><span class="lab">${a}</span><b class="num">${b}</b></div>`).join('')}</div></div>
+  <div class="pbgrid">${grpTable(L,sideOf,'Direction',['Long','Short'])}${grpTable(L,t=>t.asset,'Asset')}${grpTable(L,t=>t.session,'Session',['Asia','London','New York'])}${grpTable(L,t=>t.exitType,'Exit')}${grpTable(L,t=>asDate(t.close).toLocaleDateString('en-GB',{weekday:'short',timeZone:TZ}),'Day closed',['Mon','Tue','Wed','Thu','Fri','Sat','Sun'])}${grpTable(L,t=>t.redNews?'News: '+t.redNews:'Not logged',`Red folder news`)}</div>`}
+function pbSystem(pid,tab){const x=pbList().find(o=>o.id===pid);if(!x)return fullPage('playbook',pid,'Playbook');const s=sysOf(x.name),L=pbSysTrades(x.name),st=stats(L);
+  return `<a class="saback" href="#playbook">← Playbook</a>${pbHero(x,L,st,s)}
+  <div class="satabs pbtabs">${[['ov','Overview'],['perf','Performance'],['trades','Trades',L.length],['doc','Playbook','edit']].map(([k,n,b])=>`<a href="#playbook/${pid}/${k}" class="${tab===k?'on':''}"><span><b>${n}</b>${b!=null?`<small>${b}</small>`:''}</span></a>`).join('')}</div>
+  <div class="sabody">${tab==='perf'?pbPerf(L):tab==='trades'?`<div class="card">${L.length?table([...L].reverse()):'<div class="empty">No trades yet.</div>'}</div>`:tab==='doc'?`<div class="card pgcard">${pgHead(pid,pageOf(pid)||{title:x.name})}${pageBody(pid,{hideDb:1})}</div>`:pbOverview(x)}</div>`}
+function playbookPage(){const[,pid,tab='ov']=page().split('/');pbClean();
+  if(pid)return pbSystem(pid,tab);
   const L=pbList(),stOrd={Active:0,Testing:1,Retired:2};L.sort((a,b)=>((stOrd[(sysOf(a.name)||{}).status]??1)-(stOrd[(sysOf(b.name)||{}).status]??1)));
   return `<div class="hero"><div><div class="sub">How each system is traded · numbers live from your trade log</div><h1>Playbook</h1></div><button class="btn pri" onclick="pbNew()">+ New system</button></div>
   <div class="sagrid">${L.map((x,i)=>{const s=sysOf(x.name),st=pbStats(x.name),c=!s?'#8d939c':s.status==='Active'?'#46b37b':s.status==='Retired'?'#8d939c':'#e0b23f',p=pageOf(x.id);
