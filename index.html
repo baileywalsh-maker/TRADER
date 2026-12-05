@@ -192,6 +192,7 @@ code{font-family:"JetBrains Mono",monospace;font-size:13px;background:var(--pane
 .pbgr{display:grid;grid-template-columns:minmax(70px,1fr) 30px 2fr 64px 40px;gap:10px;align-items:center;padding:7px 0;font-size:13.5px;border-bottom:1px solid var(--line)}.pbgr:last-child{border:0}
 .pbbar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}.pbbar i{display:block;height:100%;border-radius:99px}.pbbar i.u{background:var(--up)}.pbbar i.d{background:var(--dn)}.pbgr b{text-align:right}.pbgr .sub:last-child{text-align:right}
 @media(max-width:800px){.pbhgrid,.pbtwo,.pbrules,.pbconds{grid-template-columns:1fr}.pbkpis{grid-template-columns:repeat(3,1fr)}.pbname{font-size:28px}}
+.errbox{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--panel2)}.errbox .sub{margin-top:4px}
 .pgcard{padding:22px 26px}.pgtitle{all:unset;display:block;box-sizing:border-box;width:100%;font:700 30px/1.2 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;padding:2px 6px;margin:0 0 10px -6px;border-radius:8px}.pgtitle:hover,.pgtitle:focus{background:var(--panel2)}
 .pgbody{display:flex;flex-direction:column;gap:2px}
 .blk{position:relative;border-radius:8px;padding:2px 8px 2px 34px;margin-left:-34px;cursor:text;transition:background .12s}
@@ -294,7 +295,7 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <aside class="drawer" id="drawer"></aside>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v27';
+const TRADER_VERSION='trader-v28';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -306,6 +307,8 @@ let S;try{S=JSON.parse(ls.get(KEY)||'null')}catch(e){S=null}
 if(!S)S=EMPTY();
 const RISK_NEW=['3 | Risk rules followed','1.5 | Risk rules unintentionally broken','0 | Risk rules broken'];
 function migrate(){
+  /* v28: ETH 10 Nov (NYO) lost −2.93R only because no SL was set (Bailey, 5 Dec 2026) — a trading error; the system's loss would have been −1R */
+  {const t=(S.trades||[]).find(x=>x.id==='41466052574580639f78e34a599a2dbd');if(t&&!t.execErr){t.execErr='Yes';t.sysR=-1;t.execNote=t.execNote||'No SL set — rushed and flustered sizing two trades, then traded emotionally after with no system.'}}
   /* v22: fixed-risk plan starts 2 Dec 2026 — 1R = $5 off a $500 base (Bailey) */
   S.riskSteps??=[];if(!S.riskSteps.some(x=>x.id==='rs-start'))S.riskSteps.push({id:'rs-start',from:'2026-12-02T00:00:00.000Z',base:500,unit:5});
   /* v15: red folder news Yes/No from the old Notion news tags (CPI/FOMC/NFP/Red folder news = Yes, No news = No) */
@@ -353,6 +356,11 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 /* ---------- trading maths ---------- */
 function retired(name){return false} /* Bailey, 2 Dec 2026: every system counts in every total, so $ and R always line up */
+/* trading errors (Bailey, 5 Dec 2026): a broken rule (no SL, rushed, oversized…) isn't the system's fault.
+   The account keeps the real R; system stats use the R the system would have made if the rules were followed (sysR). */
+const isErr=t=>t.execErr==='Yes'&&t.sysR!==''&&t.sysR!=null&&isFinite(+t.sysR);
+const sysView=L=>L.map(t=>isErr(t)?{...t,R:+t.sysR,_real:t.R}:t);
+const errCost=t=>isErr(t)?t.R-(+t.sysR):0;
 const isMistake=t=>!String(t.system||'').trim()||/^no system$/i.test(String(t.system).trim());
 function acct(){return S.accounts[0]||{start:0,name:'Account'}}
 function trades(){
@@ -439,7 +447,7 @@ function sideOf(t){if(t.sl!=null&&t.sl!==''&&t.entry!=null)return +t.sl>+t.entry
 const eiAsk=R=>R!=null&&R>=-0.2&&R<=0.2;
 const blankV=v=>v==null||v===''||(Array.isArray(v)&&!v.length);
 function tMissing(t){const m=TREQ.filter(([k])=>blankV(t[k])).map(([,n])=>n),sc=['Risk score','Trade mgmt score','Psychology score','Plan score','Prep score'];
-  const ex=[];if(isMistake(t)&&blankV(t.mistake))ex.push('Mistake reflection');if(blankV(t.scEntry)||blankV(t.scExit))ex.push('SC');if(blankV(t.vibe))ex.push('Vibe');if(eiAsk(t.R)&&blankV(t.eiSaved))ex.push('Early invalidation');
+  const ex=[];if(isMistake(t)&&blankV(t.mistake))ex.push('Mistake reflection');if(t.execErr==='Yes'&&(blankV(t.execNote)||!isErr(t)))ex.push('Trading error notes');if(!isMistake(t)&&t.R<-1.2&&blankV(t.execErr))ex.push('Over −1.2R: trading error?');if(blankV(t.scEntry)||blankV(t.scExit))ex.push('SC');if(blankV(t.vibe))ex.push('Vibe');if(eiAsk(t.R)&&blankV(t.eiSaved))ex.push('Early invalidation');
   return m.filter(x=>!sc.includes(x)).concat(sc.every(x=>m.includes(x))?['Scores']:m.filter(x=>sc.includes(x)),ex)}
 function tAlerts(){return trades().filter(t=>!t.dismissed&&(t._d||'')>='2026-11-25'&&tMissing(t).length).reverse()}
 function tDismiss(id){const t=S.trades.find(x=>x.id===id);if(!t)return;t.dismissed=true;commit('Notification cleared')}
@@ -529,7 +537,7 @@ function statStrip(list){const st=stats(list),pf=perf(list);
 function dash(){
   const all=trades(),live=all.filter(t=>!retired(t.system)),st=stats(live),bal=balanceNow(),pf=perf(live),t=today();
   const dR=inRange(live,t,t).reduce((a,x)=>a+x.R,0),wR=inRange(live,monday(t),t).reduce((a,x)=>a+x.R,0),mR=inRange(live,t.slice(0,7)+'-01',t).reduce((a,x)=>a+x.R,0);
-  const bySys=[...S.systems.filter(s=>!/^no system$/i.test(s.name)).map(s=>({s,st:stats(live.filter(x=>x.system===s.name))})),{s:{name:'No system (mistakes)',status:'mistake'},st:stats(live.filter(isMistake))}].filter(x=>x.st.n);
+  const sv=sysView(live),bySys=[...S.systems.filter(s=>!/^no system$/i.test(s.name)).map(s=>({s,st:stats(sv.filter(x=>x.system===s.name))})),{s:{name:'No system (mistakes)',status:'mistake'},st:stats(live.filter(isMistake))}].filter(x=>x.st.n);
   const funded=acct().start+S.capital.filter(c=>c.type!=='Adjustment').reduce((a,c)=>a+c.amount,0);
   const todayJ=S.journal.filter(j=>j.date===t||(span(j)[0]<=t&&span(j)[1]>=t&&status(j)!=='upcoming'&&!j.done));
   return `<div class="hero"><div><div class="sub">${nice(t,{weekday:'long',day:'numeric',month:'long'})}</div><h1>Trading desk</h1></div>
@@ -575,7 +583,7 @@ function journalPage(){
   </div>`}
 function table(list){
   return `<div class="scroll"><table class="tbl"><tr><th>Closed</th><th>Asset</th><th>Dir</th><th>System</th><th>Session</th><th class="r">Length</th><th>Exit</th><th class="r">P&L</th><th class="r">R</th><th>Result</th></tr>
-  ${list.map(t=>`<tr class="click" onclick="openTrade('${t.id}')"><td class="num sub">${asDate(t.close).toLocaleDateString('en-GB',{day:'2-digit',month:'short',timeZone:TZ})}</td><td><b>${esc(t.asset)}</b></td><td>${sideOf(t)==='Short'?'<span class="dn">Short</span>':sideOf(t)==='Long'?'<span class="up">Long</span>':'—'}</td><td>${esc(t.system||'—')}</td><td class="sub">${esc(t.session||'—')}</td><td class="r num sub">${fmtDur(durOf(t))||'—'}</td><td class="sub">${esc(t.exitType||'—')}</td><td class="r num ${cls(t.pnl)}">${fmt$(t.pnl)}</td><td class="r num ${cls(t.R)}">${fmtR(t.R)}</td><td><span class="pill ${t.result==='Win'?'g':t.result==='Loss'?'r':''}">${t.result||'—'}</span></td></tr>`).join('')}</table></div>`}
+  ${list.map(t=>`<tr class="click" onclick="openTrade('${t.id}')"><td class="num sub">${asDate(t.close).toLocaleDateString('en-GB',{day:'2-digit',month:'short',timeZone:TZ})}</td><td><b>${esc(t.asset)}</b></td><td>${sideOf(t)==='Short'?'<span class="dn">Short</span>':sideOf(t)==='Long'?'<span class="up">Long</span>':'—'}</td><td>${esc(t.system||'—')}</td><td class="sub">${esc(t.session||'—')}</td><td class="r num sub">${fmtDur(durOf(t))||'—'}</td><td class="sub">${esc(t.exitType||'—')}</td><td class="r num ${cls(t.pnl)}">${fmt$(t.pnl)}</td><td class="r num ${cls(t.R)}">${fmtR(t.R)}${isErr(t)?`<div class="sub" title="Trading error · system would have made ${fmtR(+t.sysR)}">sys ${fmtR(+t.sysR)}</div>`:''}</td><td><span class="pill ${t.result==='Win'?'g':t.result==='Loss'?'r':''}">${t.result||'—'}</span></td></tr>`).join('')}</table></div>`}
 let F={sys:'',res:'',per:'all',from:'',to:'',mist:false};
 /* trade log period: this/last week, month, year, or a custom range (London dates) */
 function perRange(k){const t=today(),m=monday(t),ms=t.slice(0,7)+'-01',y=t.slice(0,4);
@@ -585,7 +593,7 @@ function logPage(){
   let l=trades().reverse();const t=today();
   if(F.sys)l=l.filter(x=>x.system===F.sys);if(F.res)l=l.filter(x=>x.result===F.res);
   {const rg=perRange(F.per);if(rg)l=inRange(l,rg[0],rg[1])}
-  const st=stats(l),pl=l.reduce((a,x)=>a+(x.pnl||0),0),mk=trades().filter(isMistake),mkOpen=mk.filter(x=>!String(x.mistake||'').trim()).length;
+  const st=stats(l),pl=l.reduce((a,x)=>a+(x.pnl||0),0),mk=trades().filter(isMistake),mkOpen=mk.filter(x=>!String(x.mistake||'').trim()).length+trades().filter(x=>x.execErr==='Yes'&&!String(x.execNote||'').trim()).length;
   return `<div class="hero"><div><div class="sub">${l.length} trades · ${fmt$(pl)} · ${fmtR(st.tot)} · EV ${fmtR(st.ev)} · ${st.wr.toFixed(1)}% win</div><h1>Trade Log</h1></div>
   <div class="row wrap"><select style="width:auto" onchange="F.sys=this.value;render()"><option value="">All systems</option>${S.systems.map(s=>`<option ${F.sys===s.name?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
   <select style="width:auto" onchange="F.res=this.value;render()"><option value="">All results</option>${['Win','Loss','Breakeven'].map(r=>`<option ${F.res===r?'selected':''}>${r}</option>`).join('')}</select>
@@ -595,11 +603,17 @@ function logPage(){
   <button class="btn pri" onclick="openTrade()">+ Log trade</button></div></div>${tAlertsHTML()}
   ${F.mist?mistakesHTML(mk):`<div class="card">${l.length?table(l):'<div class="empty">No trades.</div>'}</div>`}`}
 function mistakesHTML(mk){mk=[...mk].reverse();const st=stats(mk),pl=mk.reduce((a,x)=>a+(x.pnl||0),0),done=mk.filter(x=>String(x.mistake||'').trim()).length;
-  return `<div class="card mistlog"><div class="row between wrap" style="gap:14px"><div><h2 style="margin:0">Mistakes log</h2><div class="sub">Every trade taken without a system. Each one needs a reflection.</div></div>
-   <div class="pbstrip">${[['Mistakes',mk.length],['Cost',fmt$(pl),pl],['R',fmtR(st.tot),st.tot],['Reflected',done+'/'+mk.length]].map(([lb,v,c])=>`<div><span class="lab">${lb}</span><b class="num ${c==null?'':cls(c)}">${v}</b></div>`).join('')}</div></div></div>
+  const er=trades().filter(isErr).reverse(),ec=er.reduce((a,t)=>a+errCost(t),0);
+  return `<div class="card mistlog"><div class="row between wrap" style="gap:14px"><div><h2 style="margin:0">Mistakes log</h2><div class="sub">Trades without a system, and trading errors on system trades. Each one needs a reflection.</div></div>
+   <div class="pbstrip">${[['No-system trades',mk.length],['Their R',fmtR(st.tot),st.tot],['Trading errors',er.length],['Extra R lost',er.length?fmtR(ec):'—',ec],['Reflected',done+'/'+mk.length]].map(([lb,v,c])=>`<div><span class="lab">${lb}</span><b class="num ${c==null?'':cls(c)}">${v}</b></div>`).join('')}</div></div></div>
   ${mk.map(t=>{const r=String(t.mistake||'');return `<div class="card mistrow ${r.trim()?'done':''}"><div class="row between wrap" style="gap:10px"><div class="row" style="gap:10px"><b>${esc(t.asset||'')}</b><span class="sub">${nice(t._d,{day:'numeric',month:'short',year:'numeric'})} · ${esc(t.system||'no system set')}</span></div>
     <div class="row" style="gap:12px"><b class="num ${cls(t.pnl)}">${fmt$(t.pnl||0)}</b><b class="num ${cls(t.R)}">${fmtR(t.R)}</b><button class="btn sm" onclick="openTrade('${t.id}')">Open trade</button></div></div>
-    <textarea class="auto-h" rows="2" placeholder="Why did you take it without a system? What pulled you in? What will you do next time instead?" oninput="mistSet('${t.id}',this.value,this)">${esc(r)}</textarea></div>`}).join('')||'<div class="card"><div class="empty">No mistakes — every trade has a system.</div></div>'}`}
+    <textarea class="auto-h" rows="2" placeholder="Why did you take it without a system? What pulled you in? What will you do next time instead?" oninput="mistSet('${t.id}',this.value,this)">${esc(r)}</textarea></div>`}).join('')||'<div class="card"><div class="empty">No trades without a system.</div></div>'}
+  <div class="lab" style="margin:18px 0 10px">Trading errors · system trades where you broke a rule</div>
+  ${er.map(t=>`<div class="card mistrow ${String(t.execNote||'').trim()?'done':''}"><div class="row between wrap" style="gap:10px"><div class="row" style="gap:10px"><b>${esc(t.asset||'')}</b><span class="sub">${nice(t._d,{day:'numeric',month:'short',year:'numeric'})} · ${esc(t.system)}</span></div>
+    <div class="row" style="gap:14px"><span class="sub">real</span><b class="num ${cls(t.R)}">${fmtR(t.R)}</b><span class="sub">system</span><b class="num ${cls(+t.sysR)}">${fmtR(+t.sysR)}</b><span class="sub">extra lost</span><b class="num dn">${fmtR(errCost(t))}</b><button class="btn sm" onclick="openTrade('${t.id}')">Open trade</button></div></div>
+    <textarea class="auto-h" rows="2" placeholder="What went wrong, and what stops it happening again?" oninput="errSet('${t.id}',this.value,this)">${esc(t.execNote||'')}</textarea></div>`).join('')||'<div class="card"><div class="empty">No trading errors marked. Open a trade and set “Trading error?” to Yes when a loss was your mistake, not the system’s.</div></div>'}`}
+function errSet(id,v,el){const t=S.trades.find(x=>x.id===id);if(!t)return;t.execNote=v;save();clearTimeout(cellT);cellT=setTimeout(syncSoon,1200);const c=el.closest('.mistrow');if(c)c.classList.toggle('done',!!v.trim())}
 function mistSet(id,v,el){const t=S.trades.find(x=>x.id===id);if(!t)return;t.mistake=v;save();clearTimeout(cellT);cellT=setTimeout(syncSoon,1200);const c=el.closest('.mistrow');if(c)c.classList.toggle('done',!!v.trim())}
 function accountsPage(){const bal=balanceNow();
   return `<div class="hero"><div><div class="sub">Starting ${fmt$(acct().start)} · now ${fmt$(bal)}</div><h1>Accounts</h1></div><button class="btn pri" onclick="openCap()">+ Capital entry</button></div>
@@ -639,7 +653,7 @@ function autoPanel(j){
   const pk=prev(k,j.date),st=stats(tr),days={};tr.forEach(t=>days[t._d]=(days[t._d]||0)+t.R);
   const worst=Object.entries(days).sort((x,y)=>x[1]-y[1])[0],lim=k==='wr'?6:12;
   const notes=S.journal.filter(x=>(x.kind==='mma'||x.kind==='eod')&&x.date>=a&&x.date<=b&&status(x)!=='upcoming'),nd=notes.filter(x=>x.done).length;
-  const bySys=[...new Set(tr.map(t=>t.system||'—'))].map(s=>({s,st:stats(tr.filter(t=>(t.system||'—')===s))}));
+  const trS=sysView(tr),bySys=[...new Set(tr.map(t=>t.system||'—'))].map(s=>({s,st:stats(trS.filter(t=>(t.system||'—')===s))}));
   const weeks=k==='mr'?[...new Set(tr.map(t=>monday(t._d)))].sort().map(w=>({w,r:inRange(tr,w,addD(w,6)).reduce((s,x)=>s+x.R,0)})):[];
   const pf=perf(tr);
   return `<div class="auto"><span class="lab">Filled in for you</span>${statStrip(tr)}
@@ -674,7 +688,7 @@ function setF(id,k,v){const j=S.journal.find(x=>x.id===id);j.f[k]=v;save();clear
 function markJ(id,on){const j=S.journal.find(x=>x.id===id);j.done=on;if(on){j.late=status({...j,done:false})==='missed';j.doneAt=nowL()}else{delete j.doneAt;delete j.late;delete j.dismissed}if(on){closeDrawer();commit('Done')}else{commit('Reopened');openJ(id)}}
 
 /* ---------- trade + capital drawers ---------- */
-const SEL={redNews:['Yes','No'],vibe:['Yes','No','Unsure'],eiSaved:['Yes','No'],result:['Win','Loss','Breakeven'],exitType:['TP','SL','Early invalidation'],session:['Asia','London','New York'],order:['Market','Limit'],type:['Intraday','Swing'],
+const SEL={execErr:['No','Yes'],redNews:['Yes','No'],vibe:['Yes','No','Unsure'],eiSaved:['Yes','No'],result:['Win','Loss','Breakeven'],exitType:['TP','SL','Early invalidation'],session:['Asia','London','New York'],order:['Market','Limit'],type:['Intraday','Swing'],
 risk:RISK_NEW,mgmt:['2 | Managed correctly','1 | Unintentional management error','0 | Poor trade handling'],psych:['2 | Decisions followed process','1 | Emotional decision','0 | Traded emotionally throughout'],plan:['2 | Traded planned setup exactly','1 | Deviated due to market shift','0 | Traded outside of plan'],prep:['1 | Full pre-market done','0.5 | Rushed or partial prep','0 | No preparation']};
 function scCls(k,v){if(!v||!MET.some(m=>m[0]===k))return'';const i=SEL[k].indexOf(v);return['sc-g','sc-y','sc-r'][i]||''}
 function openTrade(id){
@@ -691,6 +705,8 @@ function openTrade(id){
   <div id="tradeR" style="margin-top:12px"></div>
   <h3 style="margin:18px 0 8px">Scores</h3><div class="fg">${sel('risk','Risk management')}${sel('mgmt','Trade management')}${sel('psych','Psychology')}${sel('plan','Plan followed')}${sel('prep','Preparation')}</div>
   <div id="mistWrap" class="mistbox" style="${isMistake(t)?'':'display:none'}"><div class="lab">⚠ Mistake — taken without a system</div><label class="f">Reflection<textarea data-k="mistake" rows="3" placeholder="Why did you take it? What pulled you in? What will you do next time instead?">${esc(t.mistake||'')}</textarea></label></div>
+  <div class="errbox"><div class="fg">${sel('execErr','Trading error? (my mistake, not the system)')}<div id="errR" style="${t.execErr==='Yes'?'':'display:none'}"><label class="f">System R if rules were followed<input data-k="sysR" type="number" step="0.01" inputmode="decimal" value="${t.sysR??(t.execErr==='Yes'?'':'')}" placeholder="e.g. -1"></label></div></div>
+   <div id="errN" style="${t.execErr==='Yes'?'':'display:none'}"><label class="f">What went wrong<textarea data-k="execNote" rows="2" placeholder="e.g. No SL set — rushed the entry, then traded emotionally after.">${esc(t.execNote||'')}</textarea></label><div class="sub">Your account keeps the real loss. This system's stats use the R above.</div></div></div>
   <h3 style="margin:18px 0 8px">Review</h3><div class="fg">${sel('redNews','Red folder news?')}${sel('vibe','Thought it would win? (vibes)')}<div id="eiWrap" style="${eiAsk(t.R)?'':'display:none'}">${sel('eiSaved','Early invalidation got me out before a full loss?')}</div></div>
   <h3 style="margin:18px 0 8px">SC</h3><div class="fg">${[['scEntry','Entry SC (setup)'],['scExit','Exit SC (result)']].map(([k,l])=>`<label class="f">${l}<div class="row"><input data-k="${k}" type="url" inputmode="url" placeholder="Paste TradingView link" value="${esc(t[k]||'')}" oninput="this.nextElementSibling.outerHTML=openBtn(this.value.trim())">${openBtn(t[k])}</div></label>`).join('')}</div>
   <label class="f" style="margin-top:12px">Notes<textarea data-k="notes" rows="4">${esc(t.notes||'')}</textarea></label>
@@ -939,7 +955,7 @@ function reportsPage(){
   const st=stats(all),pf=perf(all);
   return `<div class="hero"><div><div class="sub">Every system included</div><h1>Reports</h1></div><div class="seg">${[['all','All'],['y','Year'],['3m','3 months'],['m','Month']].map(([k,n])=>`<button class="${RF===k?'on':''}" onclick="RF='${k}';render()">${n}</button>`).join('')}</div></div>
   <div class="card" style="margin-bottom:14px">${statStrip(all)}</div><div class="grid">
-  ${tblR('By system',grp(x=>x.system))}${tblR('By direction',grp(x=>x.sl>x.entry?'Short':'Long'))}
+  ${tblR('By system',(()=>{const m={};sysView(all).forEach(x=>{const k=x.system||'—';(m[k]??=[]).push(x)});return Object.keys(m).sort().map(k=>[k,stats(m[k])])})())}${tblR('By direction',grp(x=>x.sl>x.entry?'Short':'Long'))}
   ${tblR('By day of week',grp(x=>x.day,['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']))}${tblR('By month',grp(x=>x._d.slice(0,7)).reverse().map(([k,s])=>[monthName(k),s]))}
   ${tblR('By session',grp(x=>x.session))}${tblR('By asset',grp(x=>x.asset))}
   <div class="card c6"><header><h2>Performance score</h2><span class="num">${pf.all==null?'—':Math.round(pf.all)}/100</span></header>${pf.parts.map((p,i)=>`<div style="margin:8px 0"><div class="row between" style="font-size:13px"><span>${p.name}</span><span class="num">${p.val==null?'—':Math.round(p.val)}</span></div><div class="gbar"><i style="left:0;width:${p.val||0}%;background:${MCOL[i]}"></i></div></div>`).join('')}</div>
@@ -1096,6 +1112,7 @@ function saHub(){saImport();const L=(S.sas||[]).filter(s=>!s.deleted),order={'In
     <div class="safoot">${saRing(a,n,c)}<div><b class="num">${a}/${n}</b><span class="sub">answered</span></div><div><b class="num">${e.toLocaleString()}</b><span class="sub">examples</span></div><span class="saarrow">→</span></div></a>`}).join('')||'<div class="empty">No studies here yet.</div>'}</div>`}
 function saPageSec(pid,title){const p=pid&&pageOf(pid);if(!p)return '';return `<div class="card pgcard"><div class="lab">${title}</div>${pageBody(pid)}</div>`}
 const auto='class="auto-h"';
+addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.k==='execErr'){const y=t.value==='Yes';['#errR','#errN'].forEach(q=>{const el=$(q);if(el)el.style.display=y?'':'none'});const r=$('#drawer [data-k="sysR"]');if(y&&r&&r.value==='')r.value='-1'}});
 addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches('textarea.auto-h')){t.style.height='auto';t.style.height=t.scrollHeight+'px'}});
 function saBrief(s){const qs=s.questions||[];
   return `<div class="card sasec"><header><h2>The idea</h2><span class="sub">what this study is about</span></header>
@@ -1216,7 +1233,7 @@ function pbList(){const T=NP&&NP.tables[PB_ROWS],out=[];
   if(T)T.rows.forEach((r,i)=>{const n=String(r[0]||'').trim();if(n&&T.links[i]&&!/^no system$/i.test(n))out.push({id:T.links[i],name:n})});
   (S.pb||[]).filter(x=>!x.deleted).forEach(x=>{if(!out.some(o=>o.id===x.id))out.push({id:x.id,name:x.name})});return out}
 const sysOf=n=>S.systems.find(s=>s.name.trim()===n.trim());
-function pbStats(n){return stats(trades().filter(t=>(t.system||'').trim()===n.trim()))}
+function pbStats(n){return stats(sysView(trades()).filter(t=>(t.system||'').trim()===n.trim()))}
 function pbStrip(n){const st=pbStats(n),s=sysOf(n);return `<div class="pbstrip">${[['Trades',st.n],['Win rate',st.n?st.wr.toFixed(0)+'%':'—'],['Total R',st.n?fmtR(st.tot):'—',st.tot],['EV',st.n?fmtR(st.ev):'—',st.ev],['Profit factor',st.n&&st.pf?st.pf.toFixed(2):'—']].map(([l,v,c])=>`<div><span class="lab">${l}</span><b class="num ${c==null?'':cls(c)}">${v}</b></div>`).join('')}
   ${s?`<div style="margin-left:auto"><span class="lab">Status</span><select class="sast" style="--sc:${s.status==='Active'?'#46b37b':s.status==='Retired'?'#8d939c':'#e0b23f'}" onchange="sysSt('${esc(s.name)}',this.value)">${['Active','Testing','Retired'].map(o=>`<option ${s.status===o?'selected':''}>${o}</option>`).join('')}</select></div>`:''}</div>`}
 function sysSt(n,v){const s=sysOf(n);if(s){s.status=v;commit('Status: '+v)}}
@@ -1275,10 +1292,10 @@ function pbPerf(L){if(!L.length)return '<div class="card"><div class="empty">No 
   <div class="card"><div class="lab" style="margin-bottom:10px">R by month</div><div class="pbmo">${ms.map(k=>`<div class="pbmob" title="${k}: ${fmtR(mo[k])}"><div class="pbmot"><i class="${mo[k]>=0?'u':'d'}" style="height:${Math.abs(mo[k])/mx*100}%"></i></div><span>${new Date(k+'-01T00:00Z').toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'})}</span></div>`).join('')}</div></div>
   <div class="card"><div class="r3foot" style="border:0;padding:0">${[['Avg win',w.length?fmtR(w.reduce((a,t)=>a+t.R,0)/w.length):'—'],['Avg loss',l.length?fmtR(l.reduce((a,t)=>a+t.R,0)/l.length):'—'],['Best',fmtR(Math.max(...L.map(t=>t.R)))],['Worst',fmtR(Math.min(...L.map(t=>t.R)))],['Win streak',mw],['Loss streak',ml],['Avg hold',fmtDur(avgD)||'—'],['W / BE / L',`${st.w} / ${st.be} / ${st.l}`]].map(([a,b])=>`<div><span class="lab">${a}</span><b class="num">${b}</b></div>`).join('')}</div></div>
   <div class="pbgrid">${grpTable(L,sideOf,'Direction',['Long','Short'])}${grpTable(L,t=>t.asset,'Asset')}${grpTable(L,t=>t.session,'Session',['Asia','London','New York'])}${grpTable(L,t=>t.exitType,'Exit')}${grpTable(L,t=>asDate(t.close).toLocaleDateString('en-GB',{weekday:'short',timeZone:TZ}),'Day closed',['Mon','Tue','Wed','Thu','Fri','Sat','Sun'])}${grpTable(L,t=>t.redNews?'News: '+t.redNews:'Not logged',`Red folder news`)}</div>`}
-function pbSystem(pid,tab){const x=pbList().find(o=>o.id===pid);if(!x)return fullPage('playbook',pid,'Playbook');const s=sysOf(x.name),L=pbSysTrades(x.name),st=stats(L);
-  return `<a class="saback" href="#playbook">← Playbook</a>${pbHero(x,L,st,s)}
+function pbSystem(pid,tab){const x=pbList().find(o=>o.id===pid);if(!x)return fullPage('playbook',pid,'Playbook');const s=sysOf(x.name),L=pbSysTrades(x.name),LS=sysView(L),st=stats(LS);
+  return `<a class="saback" href="#playbook">← Playbook</a>${pbHero(x,LS,st,s)}${L.some(isErr)?`<div class="sub" style="margin:-6px 0 12px">System stats count ${L.filter(isErr).length} trading error${L.filter(isErr).length>1?'s':''} at the R the rules would have made · real R stays in your account totals</div>`:''}
   <div class="satabs pbtabs">${[['ov','Overview'],['perf','Performance'],['trades','Trades',L.length],['doc','Playbook','edit']].map(([k,n,b])=>`<a href="#playbook/${pid}/${k}" class="${tab===k?'on':''}"><span><b>${n}</b>${b!=null?`<small>${b}</small>`:''}</span></a>`).join('')}</div>
-  <div class="sabody">${tab==='perf'?pbPerf(L):tab==='trades'?`<div class="card">${L.length?table([...L].reverse()):'<div class="empty">No trades yet.</div>'}</div>`:tab==='doc'?`<div class="card pgcard">${pgHead(pid,pageOf(pid)||{title:x.name})}${pageBody(pid,{hideDb:1})}</div>`:pbOverview(x)}</div>`}
+  <div class="sabody">${tab==='perf'?pbPerf(LS):tab==='trades'?`<div class="card">${L.length?table([...L].reverse()):'<div class="empty">No trades yet.</div>'}</div>`:tab==='doc'?`<div class="card pgcard">${pgHead(pid,pageOf(pid)||{title:x.name})}${pageBody(pid,{hideDb:1})}</div>`:pbOverview(x)}</div>`}
 function playbookPage(){const[,pid,tab='ov']=page().split('/');pbClean();
   if(pid)return pbSystem(pid,tab);
   const L=pbList(),stOrd={Active:0,Testing:1,Retired:2};L.sort((a,b)=>((stOrd[(sysOf(a.name)||{}).status]??1)-(stOrd[(sysOf(b.name)||{}).status]??1)));
