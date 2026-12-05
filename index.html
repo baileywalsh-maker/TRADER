@@ -295,7 +295,7 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <aside class="drawer" id="drawer"></aside>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v28';
+const TRADER_VERSION='trader-v29';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -359,7 +359,8 @@ function retired(name){return false} /* Bailey, 2 Dec 2026: every system counts 
 /* trading errors (Bailey, 5 Dec 2026): a broken rule (no SL, rushed, oversized…) isn't the system's fault.
    The account keeps the real R; system stats use the R the system would have made if the rules were followed (sysR). */
 const isErr=t=>t.execErr==='Yes'&&t.sysR!==''&&t.sysR!=null&&isFinite(+t.sysR);
-const sysView=L=>L.map(t=>isErr(t)?{...t,R:+t.sysR,_real:t.R}:t);
+/* system $ scales with the system R: e.g. −2.93R / −$14.76 real → −1R ≈ −$5.04 for the system */
+const sysView=L=>L.map(t=>isErr(t)?{...t,R:+t.sysR,pnl:t.R?(t.pnl||0)*(+t.sysR)/t.R:(t.pnl||0),_real:t.R,_realPnl:t.pnl}:t);
 const errCost=t=>isErr(t)?t.R-(+t.sysR):0;
 const isMistake=t=>!String(t.system||'').trim()||/^no system$/i.test(String(t.system).trim());
 function acct(){return S.accounts[0]||{start:0,name:'Account'}}
