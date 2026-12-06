@@ -295,7 +295,7 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <aside class="drawer" id="drawer"></aside>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v29';
+const TRADER_VERSION='trader-v30';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -1437,10 +1437,18 @@ async function ghGet(p){const r=await fetch(api(p)+'?t='+Date.now(),{headers:hdr
   if(!j.content&&j.size){const raw=await fetch(api(p)+'?r='+Date.now(),{headers:hdr({Accept:'application/vnd.github.raw+json'}),cache:'no-store'});return{sha:j.sha,text:await raw.text()}}
   return{sha:j.sha,text:b64d(j.content||'')}}
 async function ghPut(p,text,sha,msg){const r=await fetch(api(p),{method:'PUT',headers:hdr({'Content-Type':'application/json'}),body:JSON.stringify({message:msg||'app sync',content:b64e(text),sha:sha||undefined})});if(r.status===409||r.status===422)return'conflict';if(!r.ok)throw new Error('GitHub said '+r.status);return(await r.json()).content.sha}
-function merge3(b,l,r){const js=JSON.stringify,B=new Map((b||[]).map(x=>[x.id,x])),L=new Map((l||[]).map(x=>[x.id,x])),R=new Map((r||[]).map(x=>[x.id,x]));
+/* 3-way merge by id. Fixed 6 Dec 2026 after the phone wiped done journals + trade fields:
+   - worked-out fields (R, _bo, _d …) are ignored when comparing, so an app update doesn't make every record look edited
+   - when neither side has a common base (both made it separately), keep the newer/fuller one, never a blank auto-copy */
+const mnorm=x=>x&&JSON.stringify(x,(k,v)=>k==='R'||k[0]==='_'||v===null||v===''?undefined:v);
+const mfill=x=>{let n=0;const w=v=>{if(v==null||v===''||v===false)return;if(typeof v==='object'){for(const k in v)if(k!=='R'&&k[0]!=='_')w(v[k])}else n+=String(v).length};w(x);return n};
+const mtime=x=>String(x&&(x.at||x.doneAt||x.updatedAt)||'');
+function mpick(lx,rx){const tl=mtime(lx),tr=mtime(rx);if(tl&&tr&&tl!==tr)return tl>tr?lx:rx;if(!!lx.done!==!!rx.done)return lx.done?lx:rx;return mfill(rx)>mfill(lx)?rx:lx}
+function merge3(b,l,r){const B=new Map((b||[]).map(x=>[x.id,x])),L=new Map((l||[]).map(x=>[x.id,x])),R=new Map((r||[]).map(x=>[x.id,x]));
   const ids=[...L.keys(),...[...R.keys()].filter(k=>!L.has(k))],out=[];
-  for(const id of ids){const bx=B.get(id),lx=L.get(id),rx=R.get(id);
-    if(lx&&rx)out.push(js(lx)!==js(bx)?lx:rx);else if(lx){if(!bx||js(lx)!==js(bx))out.push(lx)}else if(!bx||js(rx)!==js(bx))out.push(rx)}
+  for(const id of ids){const bx=B.get(id),lx=L.get(id),rx=R.get(id),nb=mnorm(bx),nl=mnorm(lx),nr=mnorm(rx);
+    if(lx&&rx){if(nl===nr)out.push(lx);else if(!bx)out.push(mpick(lx,rx));else if(nl===nb)out.push(rx);else if(nr===nb)out.push(lx);else out.push(mpick(lx,rx))}
+    else if(lx){if(!bx||nl!==nb)out.push(lx)}else if(!bx||nr!==nb)out.push(rx)}
   return out}
 const toArr=o=>Object.entries(o||{}).map(([id,v])=>({id,...v})),toObj=a=>Object.fromEntries(a.map(({id,...v})=>[id,v]));
 function mergeAll(b,l,r){const o={...r,...l};
