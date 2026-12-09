@@ -325,7 +325,7 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <div class="moresh" id="moresh" onclick="if(event.target===this)moreOff()"><div class="moresh-in" id="moreIn"></div></div>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v31';
+const TRADER_VERSION='trader-v32';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -1485,6 +1485,8 @@ function mpick(lx,rx){const tl=mtime(lx),tr=mtime(rx);if(tl&&tr&&tl!==tr)return 
 function merge3(b,l,r){const B=new Map((b||[]).map(x=>[x.id,x])),L=new Map((l||[]).map(x=>[x.id,x])),R=new Map((r||[]).map(x=>[x.id,x]));
   const ids=[...L.keys(),...[...R.keys()].filter(k=>!L.has(k))],out=[];
   for(const id of ids){const bx=B.get(id),lx=L.get(id),rx=R.get(id),nb=mnorm(bx),nl=mnorm(lx),nr=mnorm(rx);
+    const blankJ=x=>x&&x.kind&&!x.done&&!mfill(x.f);
+    if(lx&&rx&&blankJ(lx)!==blankJ(rx)&&(lx.done||rx.done)){out.push(blankJ(lx)?rx:lx);continue} /* a finished journal note is never replaced by an untouched blank one */
     if(lx&&rx){if(nl===nr)out.push(lx);else if(!bx)out.push(mpick(lx,rx));else if(nl===nb)out.push(rx);else if(nr===nb)out.push(lx);else out.push(mpick(lx,rx))}
     else if(lx){if(!bx||nl!==nb)out.push(lx)}else if(!bx||nr!==nb)out.push(rx)}
   return out}
@@ -1495,8 +1497,11 @@ function mergeAll(b,l,r){const o={...r,...l};
   o.tableEdits=toObj(merge3(toArr(b&&b.tableEdits),toArr(l.tableEdits),toArr(r.tableEdits)));
   o.check=toObj(merge3(toArr(b&&b.check),toArr(l.check),toArr(r.check)));
   o.startedAt=[l.startedAt,r.startedAt].filter(Boolean).sort()[0]||'';o.v=Math.max(l.v||0,r.v||0);return o}
+/* never sync from an old copy of the app (e.g. a tab left open for days): if a newer version is live, reload first */
+async function upToDate(){try{const t=await (await fetch('./sw.js?v='+Date.now(),{cache:'no-store'})).text(),m=t.match(/CACHE\s*=\s*'([^']+)'/);
+  if(m&&m[1]!==TRADER_VERSION){toast('Updating TRADER…');setTimeout(()=>location.reload(),300);return false}}catch(e){}return true}
 async function syncNow(quiet){
-  if(!ls.get(SY.TK)||syncState.busy)return;syncState.busy=true;syncState.msg='Syncing…';if(!quiet)render();
+  if(!ls.get(SY.TK)||syncState.busy)return;if(!await upToDate())return;if(syncState.busy)return;syncState.busy=true;syncState.msg='Syncing…';if(!quiet)render();
   try{
     const chk=await fetch(`https://api.github.com/repos/${SY.owner}/${SY.repo}`,{headers:hdr(),cache:'no-store'});
     if(chk.status===401)throw new Error('the token was not accepted. Check you copied all of it.');
