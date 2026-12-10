@@ -239,6 +239,24 @@ code{font-family:"JetBrains Mono",monospace;font-size:13px;background:var(--pane
 .habkey{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:12px;color:var(--mute);align-items:center}.habkey span{display:flex;align-items:center;gap:6px}.habkey .hc{cursor:default}.habkey .hc:hover{transform:none}
 @media(max-width:1000px){.habbody{grid-template-columns:1fr;gap:18px}.hablines{padding-top:14px;border-top:1px solid var(--line)}}
 @media(max-width:820px){.habits{padding:16px}.hgrid{gap:2px;grid-template-columns:22px repeat(26,minmax(0,1fr))}.hgrid .hc{border-radius:2px}.hm:nth-child(even){visibility:hidden}.habkpi{gap:18px;width:100%;justify-content:space-between}.habbig{font-size:28px}}
+.navgear{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;color:var(--mute)}.navgear:hover{background:var(--panel2);color:var(--ink)}
+.nav{min-width:0}.lsh{display:none}
+@media(max-width:1440px){.nav .lf{display:none}.nav .lsh{display:inline}}
+@media(max-width:1366px){.clock{display:none}}
+@media(max-width:1120px){.brand{font-size:0;gap:0}}
+@media(max-width:820px){.navgear{display:none}}
+.dscore{padding:20px 22px}.dstop{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin:16px 0}
+.dsbody{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+.dscal{display:flex;flex-direction:column;gap:6px}.dsh{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;font-size:11px;color:var(--faint);text-align:center}
+.dsw{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dsc{all:unset;box-sizing:border-box;cursor:pointer;border-radius:10px;background:color-mix(in srgb,var(--c) 22%,var(--panel2));border:1px solid color-mix(in srgb,var(--c) 55%,transparent);display:flex;flex-direction:column;justify-content:space-between;padding:6px 8px;transition:transform .12s}
+.dsc:hover{transform:translateY(-2px)}.dsc.prog{background:transparent;border-style:dashed}.dsc.tod{outline:2px solid var(--ink);outline-offset:1px}
+.dscal.big .dsc{aspect-ratio:1.15}.dsc span{font-size:11px;color:var(--mute)}.dsc b{font:700 14px "JetBrains Mono",monospace;color:var(--c);align-self:flex-end}
+.dsc.off{cursor:default;background:color-mix(in srgb,var(--panel2) 50%,transparent);border-color:transparent}.dsc.off.out{opacity:.35}.dsc.off:hover{transform:none}
+.dscal.small{gap:3px}.dscal.small .dsw,.dscal.small .dsh{gap:3px}.dscal.small .dsc{aspect-ratio:1;border-radius:4px;padding:0;background:var(--c);border:0}.dscal.small .dsc.off{background:color-mix(in srgb,var(--panel2) 60%,transparent)}
+.dscal.small{max-width:360px}
+.dsr{display:grid;grid-template-columns:minmax(120px,1.4fr) 2fr 44px 44px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}.dsr:last-child{border:0}.dsr b{text-align:right}.dsr .sub{text-align:right}
+@media(max-width:900px){.dsbody{grid-template-columns:1fr}.dscore{padding:16px}.dsc{padding:4px 5px;border-radius:8px}.dsc b{font-size:11.5px}.dsc span{font-size:10px}.dsr{grid-template-columns:minmax(0,1.3fr) 1.4fr 40px}.dsr .sub{display:none}}
 .pgcard{padding:22px 26px}.pgtitle{all:unset;display:block;box-sizing:border-box;width:100%;font:700 30px/1.2 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;padding:2px 6px;margin:0 0 10px -6px;border-radius:8px}.pgtitle:hover,.pgtitle:focus{background:var(--panel2)}
 .pgbody{display:flex;flex-direction:column;gap:2px}
 .blk{position:relative;border-radius:8px;padding:2px 8px 2px 34px;margin-left:-34px;cursor:text;transition:background .12s}
@@ -333,7 +351,7 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <body>
 <div class="top"><div class="topin">
   <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" fill="#e4572e"/><path d="M6 15l4-4 3 3 5-6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>TRADER</div>
-  <nav class="nav" id="nav"></nav>
+  <nav class="nav" id="nav"></nav><a id="navgear" class="navgear" href="#settings" title="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></a>
   <div class="clock num" id="clock"></div>
 </div></div>
 <main id="main"></main>
@@ -343,7 +361,7 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <div class="moresh" id="moresh" onclick="if(event.target===this)moreOff()"><div class="moresh-in" id="moreIn"></div></div>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v33';
+const TRADER_VERSION='trader-v34';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -524,7 +542,7 @@ function tabbar(dc,tc){const p=page0(),inMore=!TABS.some(([id])=>id===p);const i
   $('#tabbar').innerHTML=TABS.map(([id,n])=>`<a href="#${id}" class="${p===id?'on':''}" onclick="moreOff()">${ic(id)}<span>${n}</span>${id==='journal'&&dc?`<i>${dc}</i>`:id==='log'&&tc?`<i>${tc}</i>`:''}</a>`).join('')+`<a href="javascript:void 0" class="${inMore?'on':''}" onclick="moreOn()">${ic('more')}<span>${inMore?PAGES.find(x=>x[0]===p)?.[1].split(' ')[0]||'More':'More'}</span></a>`;
   $('#moreIn').innerHTML=`<div class="moregrab"></div>${PAGES.filter(([id])=>!TABS.some(t=>t[0]===id)).map(([id,n])=>`<a href="#${id}" class="${p===id?'on':''}" onclick="moreOff()">${n}</a>`).join('')}`}
 function moreOn(){$('#moresh').classList.add('on')}function moreOff(){$('#moresh').classList.remove('on')}
-function nav(){const dc=dueCount(),tc=tAlerts().length;try{tabbar(dc,tc)}catch(e){};requestAnimationFrame(()=>document.querySelectorAll('textarea.auto-h').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'}));$('#nav').innerHTML=PAGES.map(([id,n])=>`<a href="#${id}" title="${n}" class="${page0()===id?'on':''} ${READY.includes(id)?'':'soon'} ${id==='settings'?'navgear':''}">${id==='settings'?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>':n}${id==='journal'&&dc?`<span class="badge">${dc}</span>`:''}${id==='log'&&tc?`<span class="badge">${tc}</span>`:''}</a>`).join('')}
+function nav(){const dc=dueCount(),tc=tAlerts().length;try{tabbar(dc,tc)}catch(e){};requestAnimationFrame(()=>document.querySelectorAll('textarea.auto-h').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'}));$('#nav').innerHTML=PAGES.filter(([id])=>id!=='settings').map(([id,n])=>{const sh={log:'Trades',backtest:'Backtests',sa:'SA',dash:'Home'}[id];return `<a href="#${id}" title="${n}" class="${page0()===id?'on':''} ${READY.includes(id)?'':'soon'}">${sh?`<span class="lf">${n}</span><span class="lsh">${sh}</span>`:n}${id==='journal'&&dc?`<span class="badge">${dc}</span>`:''}${id==='log'&&tc?`<span class="badge">${tc}</span>`:''}</a>`}).join('')}
 function tick(){$('#clock').textContent=new Date().toISOString().slice(11,16)+' UTC';const s=$('#sess');if(s)s.innerHTML=sessions()}
 
 /* ---------- widgets ---------- */
@@ -648,6 +666,40 @@ function habitsHTML(){const t=today(),H=habStats(),W=26,start=addD(monday(t),-7*
     ${['Mon','','Wed','','Fri','','Sun'].map((dn,k)=>`<span class="hdn">${dn}</span>${cols.map(c=>{const x=c[k];return `<i class="hc ${x.s} ${x.d===t?'today':''}" title="${esc(nice(x.d,{weekday:'short',day:'numeric',month:'short'}))} · ${lab(x.s)}${x.L&&x.L.length?' · '+x.L.map(j=>T[j.kind].name+(j.done?(j.late?' (late)':' ✓'):' ✗')).join(', '):''}" ${x.L&&x.L.length?`onclick="JF.per='day';JF.day='${x.d}';render()"`:''}></i>`}).join('')}`).join('')}</div>
    <div class="hablines">${habLine('mma','MMA',14)}${habLine('eod','EOD',14)}${habLine('w','Weekly',14)}${habLine('m','Monthly',14)}</div></div>
    <div class="habkey"><span><i class="hc perfect"></i>On time</span><span><i class="hc late"></i>Late</span><span><i class="hc missed"></i>Missed</span><span><i class="hc part"></i>In progress</span><span><i class="hc none"></i>Nothing due</span><span class="sub" style="margin-left:auto">Tap a day to see its notes</span></div></div>`}
+/* ---------- Daily score (like HQ habits): each day = every daily-checklist box + every journal due that day. 100% = all done ---------- */
+let HF={per:'tm',month:''};
+const DS_START=()=>{const ks=Object.keys(S.check||{}).sort();return [S.startedAt,ks[0]].filter(Boolean).sort()[0]||today()};
+function dayItems(d){const its=CHECK.flatMap(g=>g[1]).map(([k,n])=>({k,n,done:checkVal(d,k)}));
+  S.journal.filter(j=>j.date===d&&['wa','wr','ma','mr'].includes(j.kind)).forEach(j=>its.push({k:j.kind,n:T[j.kind].name,done:!!j.done,j:j.id}));return its}
+function dayScore(d){const t=today();if(d>t)return{s:'future'};if(d<DS_START())return{s:'none'};const its=dayItems(d),done=its.filter(x=>x.done).length,p=its.length?done/its.length*100:0;
+  return{s:d===t&&p<100?'today':'ok',p,done,n:its.length,its}}
+const dsCol=p=>p>=100?'var(--up)':p>=75?'color-mix(in srgb,var(--up) 60%,var(--panel2))':p>=50?'#e0b23f':p>0?'#e8913a':'var(--dn)';
+function hfRange(){const t=today(),m=monday(t),ms=t.slice(0,7)+'-01',y=t.slice(0,4);
+  switch(HF.per){case'tw':return[m,addD(m,6),'This week'];case'lw':return[addD(m,-7),addD(m,-1),'Last week'];case'lm':return[addM(ms,-1),addD(ms,-1),monthName(addM(ms,-1).slice(0,7))];
+   case'3m':return[addM(ms,-2),t,'Last 3 months'];case'ty':return[y+'-01-01',t,'This year'];case'all':return[DS_START(),t,'All time'];
+   case'pick':{const ym=HF.month||t.slice(0,7);return[ym+'-01',lastOfMonth(ym),monthName(ym)]}default:return[ms,lastOfMonth(t.slice(0,7)),'This month']}}
+function dsStreaks(){const t=today(),st=DS_START();let cur=0,best=0,run=0;
+  for(let d=st;d<=t;d=addD(d,1)){const x=dayScore(d);if(x.s==='none')continue;if(x.p>=100){run++;best=Math.max(best,run)}else if(d!==t)run=0}
+  for(let d=t;d>=st;d=addD(d,-1)){const x=dayScore(d);if(x.p>=100)cur++;else if(d===t)continue;else break}return{cur,best}}
+function scoreHTML(){const[a0,b,lab]=hfRange(),a=a0<DS_START()?DS_START():a0,t=today(),days=[];for(let d=a;d<=b;d=addD(d,1))days.push({d,...dayScore(d)});
+  const past=days.filter(x=>x.s==='ok'||(x.s==='today'&&x.p>=100)),avg=past.length?past.reduce((s,x)=>s+x.p,0)/past.length:0,full=past.filter(x=>x.p>=100).length,S2=dsStreaks();
+  /* which items slip in this range */
+  const agg={},nm={};CHECK.flatMap(g=>g[1]).forEach(([k,n])=>nm[n]=(nm[n]||0)+1);past.forEach(x=>x.its.forEach(i=>{const k=nm[i.n]>1?i.n+' ('+i.k.replace(/\D/g,'')+')':i.n;(agg[k]=agg[k]||{n:0,d:0});agg[k].n++;if(i.done)agg[k].d++}));
+  const slips=Object.entries(agg).map(([n,v])=>[n,v.d/v.n*100,v]).sort((x,y)=>x[1]-y[1]);
+  /* calendar: Monday-first weeks covering the range */
+  const g0=monday(a),weeks=[];for(let w=g0;w<=b;w=addD(w,7))weeks.push(w);const big=weeks.length<=6;
+  const cell=d=>{const x=dayScore(d),inR=d>=a&&d<=b;if(!inR||x.s==='future'||x.s==='none')return `<div class="dsc off ${inR?'':'out'}">${big?`<span>${+d.slice(8)}</span>`:''}</div>`;
+    return `<button class="dsc ${d===t?'tod':''} ${x.s==='today'?'prog':''}" style="--c:${x.s==='today'?'var(--seal)':dsCol(x.p)};--p:${x.p}" title="${esc(nice(d,{weekday:'short',day:'numeric',month:'short'}))} · ${Math.round(x.p)}% (${x.done}/${x.n})${x.p<100?' · missed: '+x.its.filter(i=>!i.done).map(i=>i.n).join(', '):''}" onclick="JF.per='day';JF.day='${d}';render();scrollTo({top:0,behavior:'smooth'})">${big?`<span>${+d.slice(8)}</span><b>${Math.round(x.p)}%</b>`:''}</button>`};
+  const R=2*Math.PI*30;
+  return `<div class="card c12 dscore"><div class="row between wrap" style="gap:12px;align-items:flex-start"><div><h2 style="margin:0">Daily score</h2><div class="sub">100% = every daily checklist box ticked + every journal due that day done</div></div>
+   <div class="row wrap" style="gap:8px"><select style="width:auto" onchange="HF.per=this.value;render()">${[['tw','This week'],['lw','Last week'],['tm','This month'],['lm','Last month'],['3m','Last 3 months'],['ty','This year'],['all','All time'],['pick','Pick a month…']].map(([k,n])=>`<option value="${k}" ${HF.per===k?'selected':''}>${n}</option>`).join('')}</select>
+   ${HF.per==='pick'?`<input type="month" style="width:auto" value="${HF.month||t.slice(0,7)}" onchange="HF.month=this.value;render()">`:''}</div></div>
+  <div class="dstop"><div class="habstreak"><svg viewBox="0 0 72 72" class="habring"><circle cx="36" cy="36" r="30" class="bg"/><circle cx="36" cy="36" r="30" class="fg" style="stroke:${dsCol(avg)};stroke-dasharray:${R};stroke-dashoffset:${R*(1-avg/100)}"/><text x="36" y="41" class="habpct">${Math.round(avg)}%</text></svg>
+    <div><div class="lab">${esc(lab)} · average day</div><b class="num habbig">${full}<small> / ${past.length} days at 100%</small></b></div></div>
+   <div class="habkpi"><div><span class="lab">100% streak</span><b class="num">${S2.cur} day${S2.cur===1?'':'s'}</b></div><div><span class="lab">Best streak</span><b class="num">${S2.best}</b></div></div></div>
+  <div class="dsbody"><div class="dscal ${big?'big':'small'}"><div class="dsh">${['M','T','W','T','F','S','S'].map(x=>`<span>${x}</span>`).join('')}</div>${weeks.map(w=>`<div class="dsw">${[0,1,2,3,4,5,6].map(k=>cell(addD(w,k))).join('')}</div>`).join('')}</div>
+   <div class="dsslip"><div class="lab" style="margin-bottom:8px">What slips · ${esc(lab.toLowerCase())}</div>${slips.map(([n,p,v])=>`<div class="dsr"><span>${esc(n)}</span><span class="pbbar"><i style="width:${p}%;background:${dsCol(p)}"></i></span><b class="num">${Math.round(p)}%</b><span class="sub num">${v.d}/${v.n}</span></div>`).join('')||'<div class="sub">No days in this period yet.</div>'}</div></div>
+  <div class="habkey"><span><i class="hc" style="background:var(--up)"></i>100%</span><span><i class="hc" style="background:color-mix(in srgb,var(--up) 60%,var(--panel2))"></i>75%+</span><span><i class="hc" style="background:#e0b23f"></i>50%+</span><span><i class="hc" style="background:#e8913a"></i>Under 50%</span><span><i class="hc" style="background:var(--dn)"></i>0%</span><span class="sub" style="margin-left:auto">Tap a day to open it</span></div></div>`}
 let JF={per:'today',month:'',day:''};
 function journalPage(){
   const t=today();let a,b,lab;
@@ -660,11 +712,11 @@ function journalPage(){
   <div class="row wrap"><div class="seg">${[['today','Today'],['week','This week'],['month','This month']].map(([k,n])=>`<button class="${JF.per===k?'on':''}" onclick="JF.per='${k}';render()">${n}</button>`).join('')}</div>
   <input type="month" style="width:auto" value="${JF.per==='pick'?JF.month:''}" onchange="JF.per='pick';JF.month=this.value;render()" title="Pick a month"></div></div>
   <div class="grid">
-   ${habitsHTML()}
    ${alertsHTML()}
-   <div class="card ${JF.per==='today'?'c8':'c12'}"><header><h2>Notes</h2><span class="sub">auto-created · due times London</span></header>${ents.map(jrow).join('')||'<div class="empty">No notes in this period.</div>'}</div>
-   ${JF.per==='today'?`<div class="card c4"><header><h2>Daily checklist</h2></header>${checklistHTML(t)}</div>`:''}
+   <div class="card ${JF.per==='today'||JF.per==='day'?'c8':'c12'}"><header><h2>Notes</h2><span class="sub">auto-created · due times London</span></header>${ents.map(jrow).join('')||'<div class="empty">No notes in this period.</div>'}</div>
+   ${JF.per==='today'||JF.per==='day'?`<div class="card c4"><header><h2>Daily checklist</h2>${JF.per==='day'?`<span class="sub">${nice(JF.day,{day:'numeric',month:'short'})}</span>`:''}</header>${checklistHTML(JF.per==='day'?JF.day:t)}</div>`:''}
    <div class="card c12"><header><h2>Trades · ${lab}</h2><span class="sub">${tr.length} trades</span></header>${statStrip(tr)}<div style="margin-top:12px">${tr.length?table(tr):''}</div></div>
+   ${scoreHTML()}
   </div>`}
 function table(list){
   return `<div class="tcards">${list.map(t=>`<button class="tcard" onclick="openTrade('${t.id}')"><div class="tc1"><b>${esc(t.asset)}</b>${sideOf(t)==='Short'?'<span class="dn">Short</span>':sideOf(t)==='Long'?'<span class="up">Long</span>':''}<span class="sub tcsys">${esc(t.system||'No system')}</span><b class="num ${cls(t.R)} tcr">${fmtR(t.R)}</b></div>
