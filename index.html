@@ -241,7 +241,7 @@ code{font-family:"JetBrains Mono",monospace;font-size:13px;background:var(--pane
 @media(max-width:820px){.habits{padding:16px}.hgrid{gap:2px;grid-template-columns:22px repeat(26,minmax(0,1fr))}.hgrid .hc{border-radius:2px}.hm:nth-child(even){visibility:hidden}.habkpi{gap:18px;width:100%;justify-content:space-between}.habbig{font-size:28px}}
 .navgear{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;color:var(--mute)}.navgear:hover{background:var(--panel2);color:var(--ink)}
 .nav{min-width:0}.lsh{display:none}
-@media(max-width:1440px){.nav .lf{display:none}.nav .lsh{display:inline}}
+.nav .lf{display:none}.nav .lsh{display:inline}
 @media(max-width:1366px){.clock{display:none}}
 @media(max-width:1120px){.brand{font-size:0;gap:0}}
 @media(max-width:820px){.navgear{display:none}}
@@ -257,6 +257,9 @@ code{font-family:"JetBrains Mono",monospace;font-size:13px;background:var(--pane
 .dscal.small{max-width:360px}
 .dsr{display:grid;grid-template-columns:minmax(120px,1.4fr) 2fr 44px 44px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}.dsr:last-child{border:0}.dsr b{text-align:right}.dsr .sub{text-align:right}
 @media(max-width:900px){.dsbody{grid-template-columns:1fr}.dscore{padding:16px}.dsc{padding:4px 5px;border-radius:8px}.dsc b{font-size:11.5px}.dsc span{font-size:10px}.dsr{grid-template-columns:minmax(0,1.3fr) 1.4fr 40px}.dsr .sub{display:none}}
+.nav{overflow:visible;flex:1 1 auto;min-width:0}.navmore{position:relative;flex:none}.navmore>button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;color:var(--mute);font-weight:500;font-size:14px}
+.navmore>button:hover,.navmore.on>button{color:var(--ink);background:var(--panel2)}.navdd{display:none;position:absolute;right:0;top:calc(100% + 6px);min-width:180px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 16px 40px -12px rgba(0,0,0,.6);z-index:40}
+.navmore.open .navdd{display:flex;flex-direction:column}.navdd a{padding:9px 12px;border-radius:8px;color:var(--ink);font-size:14px}.navdd a:hover{background:var(--panel2)}.navdd a.on{color:var(--seal)}
 .pgcard{padding:22px 26px}.pgtitle{all:unset;display:block;box-sizing:border-box;width:100%;font:700 30px/1.2 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;padding:2px 6px;margin:0 0 10px -6px;border-radius:8px}.pgtitle:hover,.pgtitle:focus{background:var(--panel2)}
 .pgbody{display:flex;flex-direction:column;gap:2px}
 .blk{position:relative;border-radius:8px;padding:2px 8px 2px 34px;margin-left:-34px;cursor:text;transition:background .12s}
@@ -361,7 +364,7 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 <div class="moresh" id="moresh" onclick="if(event.target===this)moreOff()"><div class="moresh-in" id="moreIn"></div></div>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v34';
+const TRADER_VERSION='trader-v35';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -541,8 +544,16 @@ const TABS=[['dash','Home'],['journal','Journal'],['log','Trades'],['playbook','
 function tabbar(dc,tc){const p=page0(),inMore=!TABS.some(([id])=>id===p);const ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${TABICO[k]}</svg>`;
   $('#tabbar').innerHTML=TABS.map(([id,n])=>`<a href="#${id}" class="${p===id?'on':''}" onclick="moreOff()">${ic(id)}<span>${n}</span>${id==='journal'&&dc?`<i>${dc}</i>`:id==='log'&&tc?`<i>${tc}</i>`:''}</a>`).join('')+`<a href="javascript:void 0" class="${inMore?'on':''}" onclick="moreOn()">${ic('more')}<span>${inMore?PAGES.find(x=>x[0]===p)?.[1].split(' ')[0]||'More':'More'}</span></a>`;
   $('#moreIn').innerHTML=`<div class="moregrab"></div>${PAGES.filter(([id])=>!TABS.some(t=>t[0]===id)).map(([id,n])=>`<a href="#${id}" class="${p===id?'on':''}" onclick="moreOff()">${n}</a>`).join('')}`}
+/* top menu always fits: links that don't fit fold into "More" (no cut-off labels at any laptop width) */
+function fitNav(){const n=$('#nav'),m=$('#navmore'),dd=$('#navdd'),g=$('#navgear');if(!n||!m||getComputedStyle(n).display==='none')return;
+  const L=[...n.querySelectorAll(':scope > a')];L.forEach(a=>a.style.display='');m.style.display='none';dd.innerHTML='';m.classList.remove('on','open');
+  const lim=()=>(g&&g.offsetParent?g.getBoundingClientRect().left:n.getBoundingClientRect().right)-10,over=()=>{const v=[...n.children].filter(x=>x.style.display!=='none'&&x.offsetParent);return v.length&&v[v.length-1].getBoundingClientRect().right>lim()};
+  if(!over())return;m.style.display='';const hid=[];
+  for(let k=L.length-1;k>1&&over();k--){L[k].style.display='none';hid.unshift(L[k])}
+  dd.innerHTML=hid.map(a=>`<a href="${a.getAttribute('href')}" class="${a.classList.contains('on')?'on':''}">${a.title||a.textContent}</a>`).join('');if(hid.some(a=>a.classList.contains('on')))m.classList.add('on')}
+addEventListener('resize',()=>{clearTimeout(window._fn);window._fn=setTimeout(fitNav,80)});if(document.fonts)document.fonts.ready.then(()=>setTimeout(fitNav,50));addEventListener('load',()=>setTimeout(fitNav,100));setTimeout(fitNav,1200);addEventListener('click',()=>{const m=$('#navmore');if(m)m.classList.remove('open')});
 function moreOn(){$('#moresh').classList.add('on')}function moreOff(){$('#moresh').classList.remove('on')}
-function nav(){const dc=dueCount(),tc=tAlerts().length;try{tabbar(dc,tc)}catch(e){};requestAnimationFrame(()=>document.querySelectorAll('textarea.auto-h').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'}));$('#nav').innerHTML=PAGES.filter(([id])=>id!=='settings').map(([id,n])=>{const sh={log:'Trades',backtest:'Backtests',sa:'SA',dash:'Home'}[id];return `<a href="#${id}" title="${n}" class="${page0()===id?'on':''} ${READY.includes(id)?'':'soon'}">${sh?`<span class="lf">${n}</span><span class="lsh">${sh}</span>`:n}${id==='journal'&&dc?`<span class="badge">${dc}</span>`:''}${id==='log'&&tc?`<span class="badge">${tc}</span>`:''}</a>`}).join('')}
+function nav(){const dc=dueCount(),tc=tAlerts().length;try{tabbar(dc,tc)}catch(e){};requestAnimationFrame(()=>document.querySelectorAll('textarea.auto-h').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'}));$('#nav').innerHTML=PAGES.filter(([id])=>id!=='settings').map(([id,n])=>{const sh={log:'Trades',backtest:'Backtests',sa:'SA'}[id];return `<a href="#${id}" title="${n}" class="${page0()===id?'on':''} ${READY.includes(id)?'':'soon'}">${sh?`<span class="lf">${n}</span><span class="lsh">${sh}</span>`:n}${id==='journal'&&dc?`<span class="badge">${dc}</span>`:''}${id==='log'&&tc?`<span class="badge">${tc}</span>`:''}</a>`}).join('')+`<div class="navmore" id="navmore"><button onclick="event.stopPropagation();this.parentNode.classList.toggle('open')">More <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button><div class="navdd" id="navdd"></div></div>`;fitNav()}
 function tick(){$('#clock').textContent=new Date().toISOString().slice(11,16)+' UTC';const s=$('#sess');if(s)s.innerHTML=sessions()}
 
 /* ---------- widgets ---------- */
