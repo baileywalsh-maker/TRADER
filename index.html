@@ -403,6 +403,8 @@ input.bare{background:none;border:0;padding:2px 0;min-height:0;flex:1;width:100%
 #fsov .pgfs,#fsov .tbfs{display:none}
 body.fson{overflow:hidden}
 @media(max-width:600px){.pgtitle{font-size:24px}.pgfs span{display:none}.pgfs{padding:0 9px}.fspage{padding:20px 16px 140px}.pgdoc{font-size:16px}.pgtb button{min-width:36px;height:36px}.slm{left:8px!important;width:calc(100vw - 16px)}}
+.ckrow{display:flex;align-items:center;gap:6px;padding:4px 0}.ckrow input{flex:1;min-width:0;padding:8px 10px}.ckrow .x[disabled]{opacity:.25;pointer-events:none}.ckrow .x.warn{color:var(--dn);width:auto;padding:0 6px}
+.ckadd{margin-top:4px;font-size:13px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -418,7 +420,7 @@ body.fson{overflow:hidden}
 <div class="moresh" id="moresh" onclick="if(event.target===this)moreOff()"><div class="moresh-in" id="moreIn"></div></div>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v36';
+const TRADER_VERSION='trader-v37';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -430,6 +432,8 @@ let S;try{S=JSON.parse(ls.get(KEY)||'null')}catch(e){S=null}
 if(!S)S=EMPTY();
 const RISK_NEW=['3 | Risk rules followed','1.5 | Risk rules unintentionally broken','0 | Risk rules broken'];
 function migrate(){
+  /* v37: the daily checklist becomes editable — seed it from the old fixed list (same ids, so past ticks stay) */
+  if(!Array.isArray(S.checkList)||!S.checkList.length)S.checkList=CHECK.flatMap(([g,its])=>its.map(([id,n,a],i)=>({id,g,n,...(a?{auto:1}:{}),ord:i,add:''})));
   /* v28: ETH 10 Nov (NYO) lost −2.93R only because no SL was set (Bailey, 5 Dec 2026) — a trading error; the system's loss would have been −1R */
   {const t=(S.trades||[]).find(x=>x.id==='41466052574580639f78e34a599a2dbd');if(t&&!t.execErr){t.execErr='Yes';t.sysR=-1;t.execNote=t.execNote||'No SL set — rushed and flustered sizing two trades, then traded emotionally after with no system.'}}
   /* v22: fixed-risk plan starts 2 Dec 2026 — 1R = $5 off a $500 base (Bailey) */
@@ -583,12 +587,27 @@ function alertsHTML(){const al=alerts();if(!al.length)return'';
   return `<div class="card c12 alertbox"><header><h2>Needs attention <span class="badge">${al.length}</span></h2><span class="sub">clears when done or dismissed</span></header>${al.map(j=>{const s=status(j),[lab,c]=STAT[s];
   return `<div class="jrow" onclick="openJ('${j.id}')"><span class="jdot" style="background:${T[j.kind].color}"></span><div style="flex:1"><div>${esc(title(j))}</div><div class="sub">${nice(j.date)} · ${s==='due'?'due '+T[j.kind].due+' London':'was due '+T[j.kind].due}</div></div><span class="pill ${c}">${lab}</span><button class="btn sm ok" onclick="event.stopPropagation();markJ('${j.id}',true)">Done</button><button class="btn sm" title="Dismiss notification" onclick="event.stopPropagation();dismissJ('${j.id}')">✕</button></div>`}).join('')}</div>`}
 const CHECK=[['Morning',[['mma','MMA done','auto'],['lesson','DL, TOTD, daily lesson'],['gm','GM in chats'],['levels','Marked key levels']]],['Trading',[['logged','All trades logged'],['rules','Rules followed']]],['Evening',[['eod','EOD review done','auto'],['levels2','Marked key levels'],['open','Open trades checked']]]];
+/* editable checklist (v37): S.checkList [{id,g,n,auto,ord,add,gone,at}] — an item counts on days from 'add' (blank = always) up to the day before 'gone', so past scores never change */
+const CKG=['Morning','Trading','Evening'];let CKED=false;
+function ckAll(){return [...(S.checkList||[])].sort((a,b)=>(CKG.indexOf(a.g)+1||9)-(CKG.indexOf(b.g)+1||9)||a.ord-b.ord)}
+const ckOn=(x,d)=>(!x.add||x.add<=d)&&(!x.gone||x.gone>d);
+function ckGroups(d){const L=ckAll().filter(x=>d==null?!x.gone:ckOn(x,d)),g=[];L.forEach(x=>{let G=g.find(y=>y[0]===x.g);if(!G)g.push(G=[x.g,[]]);G[1].push([x.id,x.n,x.auto])});return g}
+function ckEdit(id,f,v){const x=(S.checkList||[]).find(y=>y.id===id);if(!x)return;const t=today(),now=new Date().toISOString();
+  if(f==='n'){v=v.trim();if(!v)return render();x.n=v}
+  else if(f==='del'){if(x.add===t)x.gone=t;else x.gone=t}
+  else if(f==='mv'){const sib=ckAll().filter(y=>y.g===x.g&&!y.gone),i=sib.indexOf(x),o=sib[i+v];if(!o)return;sib.splice(i,1);sib.splice(i+v,0,x);sib.forEach((y,k)=>{if(y.ord!==k){y.ord=k;y.at=now}})}
+  x.at=now;commit()}
+function ckAdd(g){const n=prompt('New checklist item ('+g+')');if(!n||!n.trim())return;const sib=ckAll().filter(y=>y.g===g&&!y.gone);
+  S.checkList.push({id:'c'+hex32().slice(0,10),g,n:n.trim(),ord:sib.length,add:today(),at:new Date().toISOString()});commit()}
 function checkVal(d,k){if(k==='mma'||k==='eod'){const j=S.journal.find(x=>x.id===k+'-'+d);return!!(j&&j.done)}return!!(S.check[d]&&S.check[d][k])}
 function toggleCheck(d,k){if(k==='mma'||k==='eod'){openJ(k+'-'+d);return}(S.check[d]??={})[k]=!checkVal(d,k);commit()}
-function checklistHTML(d){const all=CHECK.flatMap(g=>g[1]),done=all.filter(([k])=>checkVal(d,k)).length;
-  return `<div class="row between" style="margin-bottom:6px"><span class="sub">${done}/${all.length} done</span><div class="gbar" style="width:120px"><i style="left:0;width:${done/all.length*100}%;background:var(--up)"></i></div></div>`+
-  CHECK.map(([g,items])=>`<div class="lab" style="margin-top:10px">${g}</div>`+items.map(([k,n,a])=>`<div class="chk ${checkVal(d,k)?'on':''}" onclick="toggleCheck('${d}','${k}')"><span class="box ${checkVal(d,k)?'on':''}"></span><span>${n}</span>${a?'<span class="pill" style="margin-left:auto">opens note</span>':''}</div>`).join('')).join('')}
+function checklistHTML(d){if(CKED)return ckEditHTML();const G=ckGroups(d),all=G.flatMap(g=>g[1]),done=all.filter(([k])=>checkVal(d,k)).length;
+  return `<div class="row between" style="margin-bottom:6px;gap:10px"><span class="sub">${done}/${all.length} done</span><div class="gbar" style="width:120px;margin-left:auto"><i style="left:0;width:${all.length?done/all.length*100:0}%;background:var(--up)"></i></div><button class="btn sm" onclick="CKED=true;render()">Edit</button></div>`+
+  G.map(([g,items])=>`<div class="lab" style="margin-top:10px">${g}</div>`+items.map(([k,n,a])=>`<div class="chk ${checkVal(d,k)?'on':''}" onclick="toggleCheck('${d}','${k}')"><span class="box ${checkVal(d,k)?'on':''}"></span><span>${n}</span>${a?'<span class="pill" style="margin-left:auto">opens note</span>':''}</div>`).join('')).join('')}
 
+function ckEditHTML(){const G=CKG.map(g=>[g,ckAll().filter(x=>x.g===g&&!x.gone)]);
+  return `<div class="row between" style="margin-bottom:6px"><span class="sub">Editing — changes count from today; past days keep their old list</span><button class="btn sm pri" onclick="CKED=false;render()">Done</button></div>`+
+  G.map(([g,L])=>`<div class="lab" style="margin-top:12px">${g}</div>`+L.map((x,i)=>`<div class="ckrow"><input value="${esc(x.n)}" data-ck="${x.id}" onchange="ckEdit('${x.id}','n',this.value)">${x.auto?'<span class="pill">opens note</span>':''}<button class="x" title="Move up" ${i?'':'disabled'} onclick="ckEdit('${x.id}','mv',-1)">↑</button><button class="x" title="Move down" ${i<L.length-1?'':'disabled'} onclick="ckEdit('${x.id}','mv',1)">↓</button><button class="x" title="Remove" onclick="if(this.dataset.s)ckEdit('${x.id}','del');else{this.dataset.s=1;this.textContent='Remove?';this.classList.add('warn')}">✕</button></div>`).join('')+`<button class="ghost ckadd" onclick="ckAdd('${g}')">+ Add item</button>`).join('')}
 /* ---------- nav ---------- */
 const PAGES=[['dash','Dashboard'],['journal','Journal'],['log','Trade Log'],['accounts','Accounts'],['playbook','Playbook'],['backtest','Backtesting'],['sa','Scenario analysis'],['reports','Reports'],['library','Library'],['goals','GC & Belt'],['settings','Settings']];
 const READY=PAGES.map(p=>p[0]);
@@ -734,7 +753,7 @@ function habitsHTML(){const t=today(),H=habStats(),W=26,start=addD(monday(t),-7*
 /* ---------- Daily score (like HQ habits): each day = every daily-checklist box + every journal due that day. 100% = all done ---------- */
 let HF={per:'tm',month:''};
 const DS_START=()=>{const ks=Object.keys(S.check||{}).sort();return [S.startedAt,ks[0]].filter(Boolean).sort()[0]||today()};
-function dayItems(d){const its=CHECK.flatMap(g=>g[1]).map(([k,n])=>({k,n,done:checkVal(d,k)}));
+function dayItems(d){const its=ckGroups(d).flatMap(g=>g[1]).map(([k,n])=>({k,n,done:checkVal(d,k)}));
   S.journal.filter(j=>j.date===d&&['wa','wr','ma','mr'].includes(j.kind)).forEach(j=>its.push({k:j.kind,n:T[j.kind].name,done:!!j.done,j:j.id}));return its}
 function dayScore(d){const t=today();if(d>t)return{s:'future'};if(d<DS_START())return{s:'none'};const its=dayItems(d),done=its.filter(x=>x.done).length,p=its.length?done/its.length*100:0;
   return{s:d===t&&p<100?'today':'ok',p,done,n:its.length,its}}
@@ -749,7 +768,7 @@ function dsStreaks(){const t=today(),st=DS_START();let cur=0,best=0,run=0;
 function scoreHTML(){const[a0,b,lab]=hfRange(),a=a0<DS_START()?DS_START():a0,t=today(),days=[];for(let d=a;d<=b;d=addD(d,1))days.push({d,...dayScore(d)});
   const past=days.filter(x=>x.s==='ok'||(x.s==='today'&&x.p>=100)),avg=past.length?past.reduce((s,x)=>s+x.p,0)/past.length:0,full=past.filter(x=>x.p>=100).length,S2=dsStreaks();
   /* which items slip in this range */
-  const agg={},nm={};CHECK.flatMap(g=>g[1]).forEach(([k,n])=>nm[n]=(nm[n]||0)+1);past.forEach(x=>x.its.forEach(i=>{const k=nm[i.n]>1?i.n+' ('+i.k.replace(/\D/g,'')+')':i.n;(agg[k]=agg[k]||{n:0,d:0});agg[k].n++;if(i.done)agg[k].d++}));
+  const agg={},nm={};(S.checkList||[]).forEach(({n})=>nm[n]=(nm[n]||0)+1);past.forEach(x=>x.its.forEach(i=>{const k=nm[i.n]>1?i.n+' ('+i.k.replace(/\D/g,'')+')':i.n;(agg[k]=agg[k]||{n:0,d:0});agg[k].n++;if(i.done)agg[k].d++}));
   const slips=Object.entries(agg).map(([n,v])=>[n,v.d/v.n*100,v]).sort((x,y)=>x[1]-y[1]);
   /* calendar: Monday-first weeks covering the range */
   const g0=monday(a),weeks=[];for(let w=g0;w<=b;w=addD(w,7))weeks.push(w);const big=weeks.length<=6;
@@ -1796,7 +1815,7 @@ function merge3(b,l,r){const B=new Map((b||[]).map(x=>[x.id,x])),L=new Map((l||[
   return out}
 const toArr=o=>Object.entries(o||{}).map(([id,v])=>({id,...v})),toObj=a=>Object.fromEntries(a.map(({id,...v})=>[id,v]));
 function mergeAll(b,l,r){const o={...r,...l};
-  ['accounts','capital','systems','trades','journal','gc','belts','beltPath','sas','bts','lib','pb','riskSteps'].forEach(k=>o[k]=merge3(b&&b[k],l[k]||[],r[k]||[]));
+  ['accounts','capital','systems','trades','journal','gc','belts','beltPath','sas','bts','lib','pb','riskSteps','checkList'].forEach(k=>o[k]=merge3(b&&b[k],l[k]||[],r[k]||[]));
   o.pageEdits=toObj(merge3(toArr(b&&b.pageEdits),toArr(l.pageEdits),toArr(r.pageEdits)));
   o.tableEdits=toObj(merge3(toArr(b&&b.tableEdits),toArr(l.tableEdits),toArr(r.tableEdits)));
   o.check=toObj(merge3(toArr(b&&b.check),toArr(l.check),toArr(r.check)));
@@ -1829,7 +1848,7 @@ function commit(msg){save();syncSoon();render();if(msg)toast(msg)}
 
 /* ---------- boot ---------- */
 /* keep the cursor where it was across redraws (Bailey kept losing his typing, Nov 2026) */
-const FK=['oninput','onchange','data-r','data-c','id','placeholder','data-doc'];
+const FK=['oninput','onchange','data-r','data-c','id','placeholder','data-doc','data-ck'];
 const fsig=el=>FK.map(n=>el.getAttribute(n)||'').join('|');
 function focusKey(a){if(!a||a===document.body||!a.matches('input,textarea,select,[contenteditable]'))return null;const at=fsig(a);if(!at.replace(/\|/g,''))return null;
   let ss=null,se=null;try{ss=a.selectionStart;se=a.selectionEnd}catch(e){}return{tag:a.tagName,at,ss,se}}

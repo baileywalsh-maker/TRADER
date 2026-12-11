@@ -26,3 +26,7 @@ Data lives in the browser (localStorage key `trader_data_v1`) and syncs with the
 - Due times (London): MMA 13:00, EOD 23:59 (opens 16:00), Weekly Analysis Monday 13:00, Weekly Recap Sunday 23:59, Monthly Analysis 1st, Monthly Recap last day.
 - Trades/stats in each note are worked out live from the trade log, never copied in.
 - News: ForexFactory weekly feed (nfs.faireconomy.media/ff_calendar_thisweek.json), USD high impact, cached 1h.
+
+## Daily checklist (v37)
+- Editable: `S.checkList` [{id,g,n,auto,ord,add,gone,at}], synced via merge3. Seeded in `migrate()` from the old `CHECK` list (same ids, so old ticks in `S.check` still count).
+- An item counts on a day if `add` ≤ day < `gone`. Removing sets `gone` = today, so past daily scores never change. Never delete items from the list.
