@@ -444,7 +444,7 @@ body.fson{overflow:hidden}
 <div class="moresh" id="moresh" onclick="if(event.target===this)moreOff()"><div class="moresh-in" id="moreIn"></div></div>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v39';
+const TRADER_VERSION='trader-v40';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -713,7 +713,9 @@ function sessions(){const n=new Date(),uh=n.getUTCHours()+n.getUTCMinutes()/60;
     const hh=x=>String(Math.floor(x)).padStart(2,'0')+':'+String(Math.round(x%1*60)).padStart(2,'0');
     return `<div class="srow"><span>${name}</span><div class="strack">${segs.map(([s,e])=>`<i style="left:${s/24*100}%;width:${(e-s)/24*100}%;background:${col}"></i>`).join('')}<span class="nowline" style="left:${uh/24*100}%"></span></div><span class="num sub ${isOpen?'open':''}">${isOpen?'OPEN':hh(a)}</span></div>`}).join('')+
   `<div class="row between sub num" style="padding-left:90px;padding-right:66px;font-size:11px"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`}
-function calc(){const c=S.calc,bal=balanceNow(),e=+c.entry,s=+c.sl,dist=Math.abs(e-s),rc=riskCheck(),risk=rc?rc.unit:bal*0.01,full=dist?risk/dist:0,sug=full*0.95,exp=sug*dist,act=c.qty?c.qty*dist:null,dir=e&&s?(s>e?'Short':'Long'):'—';return{bal,risk,full,sug,exp,act,dir,dist}}
+/* fee-aware buffer (Bailey, 13 Dec 2026): size as if the stop were 0.12% of entry further away — covers ~0.06% round-trip fees + slippage. Tight stops get cut more, wide stops less. */
+const CALC_BUF=0.0012;
+function calc(){const c=S.calc,bal=balanceNow(),e=+c.entry,s=+c.sl,dist=Math.abs(e-s),rc=riskCheck(),risk=rc?rc.unit:bal*0.01,full=dist?risk/dist:0,sug=dist?risk/(dist+e*CALC_BUF):0,exp=sug*dist,cut=full?1-sug/full:0,act=c.qty?c.qty*dist:null,dir=e&&s?(s>e?'Short':'Long'):'—';return{bal,risk,full,sug,exp,act,dir,dist,cut,fee:sug*e*0.0006}}
 function calcHTML(){const c=S.calc,r=calc();
   return `<div class="fg"><label class="f">Asset<select onchange="S.calc.asset=this.value;save()">${['BTC','ETH','SOL','XRP','HYPE','GOLD','XMR','ZEC'].map(a=>`<option ${a===c.asset?'selected':''}>${a}</option>`).join('')}</select></label>
   <label class="f">Account<select><option>${esc(acct().name)} · ${fmt$(r.bal)}</option></select></label>
@@ -724,8 +726,8 @@ function calcHTML(){const c=S.calc,r=calc();
   <label class="f" style="margin-top:10px">Size I actually entered (optional)<input type="number" step="any" inputmode="decimal" value="${c.qty}" oninput="S.calc.qty=this.value?+this.value:'';save();upCalc()"></label>
   <button class="btn" style="width:100%;margin-top:10px" onclick="clearCalc()">Clear calculator</button>`}
 function clearCalc(){S.calc.entry='';S.calc.sl='';S.calc.qty='';save();render()}
-function calcOut(r){return `<div class="fg"><div class="out"><div class="lab">Suggested size</div><div class="num" style="color:var(--seal)">${r.sug?+r.sug.toPrecision(4):'—'}</div><div class="sub">95% of the ${fmt$(r.risk)}-risk size</div></div>
-<div class="out"><div class="lab">Expected loss</div><div class="num dn">${fmt$(-r.exp)}</div><div class="sub">${r.dir} · 1R = ${fmt$(r.risk)}</div></div></div>
+function calcOut(r){return `<div class="fg"><div class="out"><div class="lab">Suggested size</div><div class="num" style="color:var(--seal)">${r.sug?+r.sug.toPrecision(4):'—'}</div><div class="sub">${r.sug?Math.round(r.cut*100)+'% under the full '+fmt$(r.risk)+' size (fee buffer)':'fee buffer = stop + 0.12% of entry'}</div></div>
+<div class="out"><div class="lab">Expected loss</div><div class="num dn">${fmt$(-r.exp)}</div><div class="sub">${r.dir} · 1R = ${fmt$(r.risk)}${r.sug?' · + ~'+fmt$(r.fee)+' fees':''}</div></div></div>
 ${r.act!=null?`<div class="out" style="margin-top:10px"><div class="row between"><span class="lab">Actual risk</span><span class="num ${r.act>r.risk?'dn':''}">${fmt$(r.act)} · ${(r.act/r.bal*100).toFixed(2)}R</span></div></div>`:''}`}
 function upCalc(){const o=$('#calcout');if(o)o.innerHTML=calcOut(calc())}
 function wlPie(st){return `<div class="row" style="gap:14px;margin-top:6px"><div style="position:relative">${donut([{v:st.w,c:'#46b37b',l:'Win '+st.w},{v:st.be,c:'#8d939c',l:'Breakeven '+st.be},{v:st.l,c:'#e5534b',l:'Loss '+st.l}],76,11)}<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.05"><span><b class="num" style="font-size:14px">${st.wr.toFixed(0)}%</b><br><span class="faint" style="font-size:9px">with BE</span></span></div></div>
