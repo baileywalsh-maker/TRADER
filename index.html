@@ -405,9 +405,30 @@ body.fson{overflow:hidden}
 @media(max-width:600px){.pgtitle{font-size:24px}.pgfs span{display:none}.pgfs{padding:0 9px}.fspage{padding:20px 16px 140px}.pgdoc{font-size:16px}.pgtb button{min-width:36px;height:36px}.slm{left:8px!important;width:calc(100vw - 16px)}}
 .ckrow{display:flex;align-items:center;gap:6px;padding:4px 0}.ckrow input{flex:1;min-width:0;padding:8px 10px}.ckrow .x[disabled]{opacity:.25;pointer-events:none}.ckrow .x.warn{color:var(--dn);width:auto;padding:0 6px}
 .ckadd{margin-top:4px;font-size:13px;color:var(--mute)}
-.devbox{margin-top:14px;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--gold,#e0a33a) 45%,transparent);background:color-mix(in srgb,var(--gold,#e0a33a) 7%,transparent)}
-.devrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.devrow span{display:flex;flex-direction:column;gap:2px}.devrow i{font-style:normal;font-size:12px}.devrow b{white-space:nowrap;font-weight:600}
-.devtop{border-top:none;padding:3px 0}.devbox .neg{color:var(--dn)}
+.devbox{margin-top:16px;padding:16px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,var(--dn) 9%,var(--panel)) 0%,var(--panel) 55%);position:relative;overflow:hidden}
+.devbox::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--dn),#e0a33a)}
+.dvtitle{display:flex;gap:12px;align-items:center;margin-bottom:14px}.dvtitle b{display:block;font-size:15px}.dvtitle span{font-size:12.5px;color:var(--mute)}
+.dvicon{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;color:var(--dn);background:color-mix(in srgb,var(--dn) 14%,transparent);border:1px solid color-mix(in srgb,var(--dn) 30%,transparent)}
+.dvhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.dvbig{font-size:34px;font-weight:600;color:var(--dn);letter-spacing:-.02em;line-height:1}
+.dvextra{text-align:right;display:flex;flex-direction:column;gap:2px}.dvextra span{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}.dvextra b{font-size:18px;color:var(--dn)}.dvextra em{font-style:normal;font-size:12px;color:var(--mute)}
+.dvbar{position:relative;display:flex;height:12px;border-radius:6px;background:var(--panel2);margin:16px 0 26px;overflow:visible}
+.dvbar>i{display:block;height:100%}.dvbar>i:first-child{border-radius:6px 0 0 6px}.dvbar>i:last-of-type{border-radius:0 6px 6px 0}
+.dvbase{background:color-mix(in srgb,var(--ink) 28%,transparent)}
+.dvmk{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink);border-radius:2px}.dvmk.lim{background:var(--faint)}
+.dvmk span{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);font:500 10.5px "JetBrains Mono",monospace;color:var(--mute);white-space:nowrap}
+.dvparts{display:grid;gap:6px}
+.dvp{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid transparent}
+.dvp.hit{border-color:var(--line)}
+.dvp>i{flex:none;width:8px;height:8px;border-radius:50%}
+.dvp>div:nth-child(2){flex:1;min-width:0}.dvp b{display:block;font-size:13.5px;font-weight:600}.dvp span{display:block;font-size:12px;color:var(--mute);margin-top:1px}
+.dvv{text-align:right;font-size:14px;font-weight:600;white-space:nowrap}.dvv small{display:block;font-size:11px;font-weight:500;color:var(--mute)}.dvv.bad{color:var(--dn)}.dvv.good{color:var(--up)}
+.dvchips{display:flex;flex-wrap:wrap;gap:6px}
+.dvchip{all:unset;cursor:pointer;padding:7px 12px;border-radius:999px;font-size:13px;border:1px solid var(--line);color:var(--mute);background:var(--panel2);transition:.15s}
+.dvchip:hover{color:var(--ink);border-color:var(--faint)}
+.dvchip.on{color:#fff;background:color-mix(in srgb,var(--dn) 70%,#000);border-color:transparent;box-shadow:0 4px 14px color-mix(in srgb,var(--dn) 35%,transparent)}
+.devempty{padding:12px;border-radius:12px;background:var(--panel2);color:var(--mute);font-size:13px}
+@media(max-width:600px){.dvbig{font-size:28px}.dvchip{padding:8px 12px}}
 </style>
 </head>
 <body>
@@ -423,7 +444,7 @@ body.fson{overflow:hidden}
 <div class="moresh" id="moresh" onclick="if(event.target===this)moreOff()"><div class="moresh-in" id="moreIn"></div></div>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v38';
+const TRADER_VERSION='trader-v39';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -586,9 +607,14 @@ function devParts(x){const{entry:e,sl,exit:ex,size:sz,pnl,one}=x;if(pnl==null||!
   if(price!=null&&plan!=null)out.parts.push(['Exit slipped past SL',price-plan,'filled '+(price>=plan?'beyond':'inside')+' the SL price']);
   if(price!=null)out.parts.push(['Fees, funding & other',lost-price,'P&L vs the price move'+(x.fees!=null?' · fees '+fmt$(x.fees):'')]);
   const big=out.parts.filter(p=>p[1]!=null).sort((a,b)=>b[1]-a[1])[0];out.main=big&&big[1]>0?({'Fees, funding & other':'Fees & funding','Position size vs 1R':'Position too big'}[big[0]]||big[0]):plan==null?'No SL / SL moved':null;return out}
-function devHTML(x){const d=devParts(x);if(!d)return '<div class="sub">Add P&L to see the breakdown.</div>';const R=v=>(v/d.one>=0?'+':'')+(v/d.one).toFixed(2)+'R';
-  return `<div class="devrow devtop"><span>Expected loss (1R)</span><b class="num">${fmt$(d.one)}</b></div><div class="devrow devtop"><span>Realised loss</span><b class="num neg">${fmt$(d.lost)} · ${fmtR(-d.lost/d.one)}</b></div><div class="devrow devtop"><span>Extra loss</span><b class="num neg">${fmt$(d.gap)} · ${R(d.gap)}</b></div>
-  ${d.parts.length?`<div class="lab" style="margin-top:10px">Where it came from</div>`+d.parts.map(([n,v,h])=>`<div class="devrow"><span>${n}<i class="sub">${h}</i></span><b class="num ${v>0.005?'neg':''}">${v==null?'—':fmt$(v)+' · '+R(v)}</b></div>`).join(''):'<div class="sub" style="margin-top:8px">Add entry, SL, exit and size to split it up.</div>'}`}
+function devChips(){const rs=$('#drawer [data-k="devReason"]');document.querySelectorAll('#drawer .dvchip').forEach(b=>b.classList.toggle('on',!!rs&&b.textContent===rs.value))}
+function devPick(b,o){const rs=$('#drawer [data-k="devReason"]');if(!rs)return;rs.dataset.touched=1;rs.value=rs.value===o?'':o;devChips()}
+function devHTML(x){const d=devParts(x);if(!d)return '<div class="devempty">Add the P&L to see the breakdown.</div>';const R=v=>(v>=0?'+':'−')+Math.abs(v/d.one).toFixed(2)+'R',$=v=>(v<0?'−':'')+fmt$(Math.abs(v));
+  const C={'Position size vs 1R':['#e0a33a','Size'],'Exit slipped past SL':['#e5534b','Slippage'],'Fees, funding & other':['#9b7bea','Fees'],'No SL set':['#e5534b','No SL']};
+  const pos=d.parts.filter(p=>p[1]>0.005),neg=d.parts.filter(p=>p[1]!=null&&p[1]<-0.005).reduce((a,p)=>a+p[1],0),base=d.one+neg,tot=Math.max(d.lost,d.one*1.12),W=v=>Math.max(0,v/tot*100).toFixed(2)+'%';
+  const bar=`<div class="dvbar"><i class="dvbase" style="width:${W(base)}"></i>${pos.map(p=>`<i style="width:${W(p[1])};background:${C[p[0]][0]}" title="${C[p[0]][1]} ${$(p[1])}"></i>`).join('')}<b class="dvmk" style="left:${W(d.one)}"><span>1R</span></b><b class="dvmk lim" style="left:${W(d.one*1.09)}" title="1.09R limit"></b></div>`;
+  return `<div class="dvhead"><div><div class="dvbig num">${fmtR(-d.lost/d.one)}</div><div class="sub">lost ${fmt$(d.lost)} · planned ${fmt$(d.one)}</div></div><div class="dvextra"><span>Extra loss</span><b class="num">${$(d.gap)}</b><em class="num">${R(d.gap)}</em></div></div>${bar}
+  ${d.parts.length?`<div class="dvparts">${d.parts.map(([n,v,h])=>{const c=(C[n]||['#888',n])[0],good=v!=null&&v<-0.005;return `<div class="dvp${v!=null&&v>0.005?' hit':''}"><i style="background:${good?'var(--up)':c}"></i><div><b>${n}</b><span>${h}</span></div><div class="num dvv${good?' good':v>0.005?' bad':''}">${v==null?'—':$(v)}<small>${v==null?'':R(v)}</small></div></div>`}).join('')}</div>`:'<div class="devempty">Add entry, SL, exit and size to split it up.</div>'}`}
 const blankV=v=>v==null||v===''||(Array.isArray(v)&&!v.length);
 function tMissing(t){const m=TREQ.filter(([k])=>blankV(t[k])).map(([,n])=>n),sc=['Risk score','Trade mgmt score','Psychology score','Plan score','Prep score'];
   const ex=[];if(isMistake(t)&&blankV(t.mistake))ex.push('Mistake reflection');if(t.execErr==='Yes'&&(blankV(t.execNote)||!isErr(t)))ex.push('Trading error notes');if(!isMistake(t)&&t.R<-1.2&&blankV(t.execErr))ex.push('Over −1.2R: trading error?');if(devAsk(t.R)&&(blankV(t.devReason)||blankV(t.devNote)))ex.push('Loss breakdown');if(blankV(t.scEntry)||blankV(t.scExit))ex.push('SC');if(blankV(t.vibe))ex.push('Vibe');if(eiAsk(t.R)&&blankV(t.eiSaved))ex.push('Early invalidation');
@@ -947,8 +973,9 @@ function openTrade(id){
   <div id="mistWrap" class="mistbox" style="${isMistake(t)?'':'display:none'}"><div class="lab">⚠ Mistake — taken without a system</div><label class="f">Reflection<textarea data-k="mistake" rows="3" placeholder="Why did you take it? What pulled you in? What will you do next time instead?">${esc(t.mistake||'')}</textarea></label></div>
   <div class="errbox"><div class="fg">${sel('execErr','Trading error? (my mistake, not the system)')}<div id="errR" style="${t.execErr==='Yes'?'':'display:none'}"><label class="f">System R if rules were followed<input data-k="sysR" type="number" step="0.01" inputmode="decimal" value="${t.sysR??(t.execErr==='Yes'?'':'')}" placeholder="e.g. -1"></label></div></div>
    <div id="errN" style="${t.execErr==='Yes'?'':'display:none'}"><label class="f">What went wrong<textarea data-k="execNote" rows="2" placeholder="e.g. No SL set — rushed the entry, then traded emotionally after.">${esc(t.execNote||'')}</textarea></label><div class="sub">Your account keeps the real loss. This system's stats use the R above.</div></div></div>
-  <div id="devWrap" class="devbox" style="${devAsk(t.R)?'':'display:none'}"><div class="lab">⚠ Loss breakdown — lost more than 1.09R</div><div id="devBox"></div>
-   <div class="fg" style="margin-top:10px">${sel('devReason','Main reason')}</div><label class="f">What happened (from Hyperliquid)<textarea data-k="devNote" rows="2" placeholder="e.g. SL was a market stop and filled $40 below it in a fast wick.">${esc(t.devNote||'')}</textarea></label></div>
+  <div id="devWrap" class="devbox" style="${devAsk(t.R)?'':'display:none'}"><div class="dvtitle"><span class="dvicon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 6 4-4 8 8"/><path d="M21 11v6h-6"/></svg></span><div><b>Loss breakdown</b><span>Lost more than 1.09R — where did the extra come from?</span></div></div><div id="devBox"></div>
+   <div class="lab" style="margin:14px 0 6px">Main reason</div><div class="dvchips">${DEVR.map(o=>`<button type="button" class="dvchip${t.devReason===o?' on':''}" onclick="devPick(this,'${o}')">${o}</button>`).join('')}</div><select data-k="devReason" hidden><option value=""></option>${DEVR.map(o=>`<option ${t.devReason===o?'selected':''}>${o}</option>`).join('')}</select>
+   <label class="f" style="margin-top:12px">What happened (from Hyperliquid)<textarea data-k="devNote" rows="2" placeholder="e.g. SL was a market stop and filled $40 below it in a fast wick.">${esc(t.devNote||'')}</textarea></label></div>
   <h3 style="margin:18px 0 8px">Review</h3><div class="fg">${sel('redNews','Red folder news?')}${sel('vibe','Thought it would win? (vibes)')}<div id="eiWrap" style="${eiAsk(t.R)?'':'display:none'}">${sel('eiSaved','Early invalidation got me out before a full loss?')}</div></div>
   <h3 style="margin:18px 0 8px">SC</h3><div class="fg">${[['scEntry','Entry SC (setup)'],['scExit','Exit SC (result)']].map(([k,l])=>`<label class="f">${l}<div class="row"><input data-k="${k}" type="url" inputmode="url" placeholder="Paste TradingView link" value="${esc(t[k]||'')}" oninput="this.nextElementSibling.outerHTML=openBtn(this.value.trim())">${openBtn(t[k])}</div></label>`).join('')}</div>
   <label class="f" style="margin-top:12px">Notes<textarea data-k="notes" rows="4">${esc(t.notes||'')}</textarea></label>
@@ -965,7 +992,7 @@ function tradeR(bo){{const o=$('#drawer [data-k="open"]'),c=$('#drawer [data-k="
   const res=$('#drawer [data-k="result"]');if(R!=null&&res&&!res.value&&!res.dataset.touched)res.value=R>0.2?'Win':R<-0.2?'Loss':'Breakeven';
   if(res&&!res.onchange)res.onchange=()=>res.dataset.touched=1;
   {const ew=$('#eiWrap');if(ew)ew.style.display=eiAsk(R)?'':'none'}
-  {const dw=$('#devWrap'),db=$('#devBox');if(dw)dw.style.display=devAsk(R)?'':'none';if(db&&devAsk(R)){const xx={entry:v('entry'),sl:v('sl'),exit:v('exit'),size:v('size'),pnl,one,fees:(S.trades.find(q=>q.id===($('#drawer').dataset.tid||''))||{}).fees};db.innerHTML=devHTML(xx);const rs=$('#drawer [data-k="devReason"]'),d=devParts(xx);if(rs&&!rs.value&&d&&d.main&&!rs.dataset.touched)rs.value=d.main;if(rs&&!rs.onchange)rs.onchange=()=>{rs.dataset.touched=1;rs.className=scCls('devReason',rs.value)}}}
+  {const dw=$('#devWrap'),db=$('#devBox');if(dw)dw.style.display=devAsk(R)?'':'none';if(db&&devAsk(R)){const xx={entry:v('entry'),sl:v('sl'),exit:v('exit'),size:v('size'),pnl,one,fees:(S.trades.find(q=>q.id===($('#drawer').dataset.tid||''))||{}).fees};db.innerHTML=devHTML(xx);const rs=$('#drawer [data-k="devReason"]'),d=devParts(xx);if(rs&&!rs.value&&d&&d.main&&!rs.dataset.touched){rs.value=d.main;devChips()}}}
   const box=$('#tradeR');if(box)box.innerHTML=`<div class="mini"><div class="out"><div class="lab">Result</div><div class="num ${cls(R)}">${R==null?'—':fmtR(R)}</div></div><div class="out"><div class="lab">Planned risk</div><div class="num">${plan==null||!one?'—':(plan/one).toFixed(2)+'R'}</div><div class="sub">${plan==null?'size × stop':fmt$(plan)}</div></div><div class="out"><div class="lab">R:R to TP</div><div class="num">${rr==null?'—':rr.toFixed(2)}</div></div><div class="out"><div class="lab">1R</div><div class="num">${one?fmt$(one):'—'}</div><div class="sub">${stp&&b<stp.base?'floor · 1% of '+fmt$(stp.base):'1% of '+fmt$(b)}</div></div></div>`}
 function toLocalInput(s){const d=asDate(s);return ld(d)+'T'+lt(d)}
 function fromLocalInput(v){ /* London wall time → UTC string */
