@@ -429,6 +429,15 @@ body.fson{overflow:hidden}
 .dvchip.on{color:#fff;background:color-mix(in srgb,var(--dn) 70%,#000);border-color:transparent;box-shadow:0 4px 14px color-mix(in srgb,var(--dn) 35%,transparent)}
 .devempty{padding:12px;border-radius:12px;background:var(--panel2);color:var(--mute);font-size:13px}
 @media(max-width:600px){.dvbig{font-size:28px}.dvchip{padding:8px 12px}}
+.how{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:0 12px}
+.how summary{cursor:pointer;padding:10px 0;font-size:13px;color:var(--mute);list-style:none}.how summary::-webkit-details-marker{display:none}.how summary::before{content:'▸ ';color:var(--faint)}.how[open] summary::before{content:'▾ '}
+.howl{list-style:none;margin:0;padding:0 0 10px;counter-reset:h}
+.howl li{counter-increment:h;display:grid;grid-template-columns:22px 1fr auto;column-gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line)}
+.howl li::before{content:counter(h);grid-row:span 2;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:600 11px Inter,sans-serif;background:var(--panel);border:1px solid var(--line);color:var(--mute);align-self:start}
+.howl li span{font-size:13.5px}.howl li b{text-align:right;font-weight:600;font-size:14px}.howl li em{grid-column:2/4;font-style:normal;font-size:12px;color:var(--mute)}
+.sizing{margin-top:12px;padding:14px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,var(--blue) 8%,var(--panel)),var(--panel) 60%)}
+.szhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:6px}.szhead>div{display:flex;flex-direction:column;gap:2px}.szhead b{font-size:22px;font-weight:600}.szhead em{font-style:normal}
+.szwhy{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--panel2);font-size:13px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -444,7 +453,7 @@ body.fson{overflow:hidden}
 <div class="moresh" id="moresh" onclick="if(event.target===this)moreOff()"><div class="moresh-in" id="moreIn"></div></div>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v40';
+const TRADER_VERSION='trader-v42';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -607,6 +616,10 @@ function devParts(x){const{entry:e,sl,exit:ex,size:sz,pnl,one}=x;if(pnl==null||!
   if(price!=null&&plan!=null)out.parts.push(['Exit slipped past SL',price-plan,'filled '+(price>=plan?'beyond':'inside')+' the SL price']);
   if(price!=null)out.parts.push(['Fees, funding & other',lost-price,'P&L vs the price move'+(x.fees!=null?' · fees '+fmt$(x.fees):'')]);
   const big=out.parts.filter(p=>p[1]!=null).sort((a,b)=>b[1]-a[1])[0];out.main=big&&big[1]>0?({'Fees, funding & other':'Fees & funding','Position size vs 1R':'Position too big'}[big[0]]||big[0]):plan==null?'No SL / SL moved':null;return out}
+/* the note is optional; a reason counts as done when the breakdown can pick one itself (Bailey, 13 Dec 2026) */
+const devAuto=t=>{if(!t.R||!t.pnl)return null;const d=devParts({entry:t.entry,sl:t.sl,exit:t.exit,size:t.size,pnl:t.pnl,one:Math.abs(t.pnl/t.R),fees:t.fees});return d&&d.main};
+const devNeed=t=>devAsk(t.R)&&blankV(t.devReason)&&!devAuto(t);
+const devReasonOf=t=>t.devReason||devAuto(t)||'';
 function devChips(){const rs=$('#drawer [data-k="devReason"]');document.querySelectorAll('#drawer .dvchip').forEach(b=>b.classList.toggle('on',!!rs&&b.textContent===rs.value))}
 function devPick(b,o){const rs=$('#drawer [data-k="devReason"]');if(!rs)return;rs.dataset.touched=1;rs.value=rs.value===o?'':o;devChips()}
 function devHTML(x){const d=devParts(x);if(!d)return '<div class="devempty">Add the P&L to see the breakdown.</div>';const R=v=>(v>=0?'+':'−')+Math.abs(v/d.one).toFixed(2)+'R',$=v=>(v<0?'−':'')+fmt$(Math.abs(v));
@@ -617,10 +630,10 @@ function devHTML(x){const d=devParts(x);if(!d)return '<div class="devempty">Add 
   ${d.parts.length?`<div class="dvparts">${d.parts.map(([n,v,h])=>{const c=(C[n]||['#888',n])[0],good=v!=null&&v<-0.005;return `<div class="dvp${v!=null&&v>0.005?' hit':''}"><i style="background:${good?'var(--up)':c}"></i><div><b>${n}</b><span>${h}</span></div><div class="num dvv${good?' good':v>0.005?' bad':''}">${v==null?'—':$(v)}<small>${v==null?'':R(v)}</small></div></div>`}).join('')}</div>`:'<div class="devempty">Add entry, SL, exit and size to split it up.</div>'}`}
 const blankV=v=>v==null||v===''||(Array.isArray(v)&&!v.length);
 function tMissing(t){const m=TREQ.filter(([k])=>blankV(t[k])).map(([,n])=>n),sc=['Risk score','Trade mgmt score','Psychology score','Plan score','Prep score'];
-  const ex=[];if(isMistake(t)&&blankV(t.mistake))ex.push('Mistake reflection');if(t.execErr==='Yes'&&(blankV(t.execNote)||!isErr(t)))ex.push('Trading error notes');if(!isMistake(t)&&t.R<-1.2&&blankV(t.execErr))ex.push('Over −1.2R: trading error?');if(devAsk(t.R)&&(blankV(t.devReason)||blankV(t.devNote)))ex.push('Loss breakdown');if(blankV(t.scEntry)||blankV(t.scExit))ex.push('SC');if(blankV(t.vibe))ex.push('Vibe');if(eiAsk(t.R)&&blankV(t.eiSaved))ex.push('Early invalidation');
+  const ex=[];if(isMistake(t)&&blankV(t.mistake))ex.push('Mistake reflection');if(t.execErr==='Yes'&&(blankV(t.execNote)||!isErr(t)))ex.push('Trading error notes');if(!isMistake(t)&&t.R<-1.2&&blankV(t.execErr))ex.push('Over −1.2R: trading error?');if(devNeed(t))ex.push('Loss breakdown');if(blankV(t.scEntry)||blankV(t.scExit))ex.push('SC');if(blankV(t.vibe))ex.push('Vibe');if(eiAsk(t.R)&&blankV(t.eiSaved))ex.push('Early invalidation');
   if(t.dismissed||(t._d||'')<'2026-11-25')return ex.filter(x=>x==='Loss breakdown');
   return m.filter(x=>!sc.includes(x)).concat(sc.every(x=>m.includes(x))?['Scores']:m.filter(x=>sc.includes(x)),ex)}
-function tAlerts(){return trades().filter(t=>(!t.dismissed&&(t._d||'')>='2026-11-25'&&tMissing(t).length)||(!t.devDismissed&&devAsk(t.R)&&(blankV(t.devReason)||blankV(t.devNote)))).reverse()}
+function tAlerts(){return trades().filter(t=>(!t.dismissed&&(t._d||'')>='2026-11-25'&&tMissing(t).length)||(!t.devDismissed&&devNeed(t))).reverse()}
 function tDismiss(id){const t=S.trades.find(x=>x.id===id);if(!t)return;t.dismissed=true;if(devAsk(t.R))t.devDismissed=true;commit('Notification cleared')}
 function tAlertsHTML(){const al=tAlerts();if(!al.length)return'';
   return `<div class="card alertbox" style="margin-bottom:14px"><header><h2>Needs filling in <span class="badge">${al.length}</span></h2><span class="sub">clears when filled in or dismissed</span></header>${al.map(t=>{const side=sideOf(t);
@@ -715,9 +728,18 @@ function sessions(){const n=new Date(),uh=n.getUTCHours()+n.getUTCMinutes()/60;
   `<div class="row between sub num" style="padding-left:90px;padding-right:66px;font-size:11px"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`}
 /* fee-aware buffer (Bailey, 13 Dec 2026): size as if the stop were 0.12% of entry further away — covers ~0.06% round-trip fees + slippage. Tight stops get cut more, wide stops less. */
 const CALC_BUF=0.0012;
-function calc(){const c=S.calc,bal=balanceNow(),e=+c.entry,s=+c.sl,dist=Math.abs(e-s),rc=riskCheck(),risk=rc?rc.unit:bal*0.01,full=dist?risk/dist:0,sug=dist?risk/(dist+e*CALC_BUF):0,exp=sug*dist,cut=full?1-sug/full:0,act=c.qty?c.qty*dist:null,dir=e&&s?(s>e?'Short':'Long'):'—';return{bal,risk,full,sug,exp,act,dir,dist,cut,fee:sug*e*0.0006}}
+function planFor(t){const L=S.calcLog||[];if(t.planId){const p=L.find(x=>x.id===t.planId);if(p)return p}
+  const e=+t.entry,sl=+t.sl;if(!e||!sl)return null;const op=t.open?asDate(t.open).getTime():Date.now();
+  return L.filter(p=>p.asset===t.asset&&Math.abs(p.entry-e)/e<0.004&&Math.abs(p.sl-sl)/sl<0.002&&new Date(p.at).getTime()<=op+15*60e3&&new Date(p.at).getTime()>=op-36*3600e3).sort((a,b)=>b.at.localeCompare(a.at))[0]||null}
+function sizingHTML(t,v){const{entry:e,sl,size:sz,one}=v;if(!(e&&sl&&sz&&one))return '';const dist=Math.abs(e-sl),risk=sz*dist,R=risk/one,p=planFor({...t,entry:e,sl});
+  const why=[];if(p){const vs=sz/p.sug-1;why.push(`fee buffer cut the calculator size ${Math.round(p.cut*100)}% (stop ${(dist/e*100).toFixed(2)}% away)`);if(Math.abs(vs)>0.02)why.push(`you entered ${Math.abs(Math.round(vs*100))}% ${vs<0?'less':'more'} than the suggested ${+p.sug.toPrecision(4)}`);if(Math.abs(p.oneR-one)/one>0.02)why.push(`1R was ${fmt$(p.oneR)} when sized, ${fmt$(one)} at open`)}
+  else if(R<0.97)why.push('no calculator plan found for this setup — size was set by hand');
+  return `<div class="sizing"><div class="szhead"><div><span class="lab">Sizing</span><b class="num ${R>1.02?'dn':''}">${R.toFixed(2)}R risked</b><em class="sub">${fmt$(risk)} at the SL of a ${fmt$(one)} 1R</em></div>${p?`<span class="pill">From calculator · ${new Date(p.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:TZ})}</span>`:''}</div>
+  ${p?`<ol class="howl"><li><span>1R</span><b class="num">${fmt$(p.oneR)}</b><em>${esc(p.rule||'')}</em></li><li><span>Stop + fee buffer</span><b class="num">${fmtP(Math.abs(p.entry-p.sl))} + ${fmtP(p.entry*p.buf)}</b><em>buffer = ${(p.buf*100).toFixed(2)}% of entry</em></li><li><span>Suggested size</span><b class="num">${+p.sug.toPrecision(4)}</b><em>no-buffer size ${+p.full.toPrecision(4)}</em></li><li><span>You entered</span><b class="num">${+(+sz).toPrecision(4)}</b><em>${p.qty!=null&&p.qty!==''?'typed in calculator: '+p.qty:'from the trade'}</em></li></ol>`:''}
+  ${why.length?`<div class="szwhy"><b>Why ${R.toFixed(2)}R:</b> ${why.join('; ')}.</div>`:''}</div>`}
+function calc(){const c=S.calc,bal=balanceNow(),e=+c.entry,s=+c.sl,dist=Math.abs(e-s),rc=riskCheck(),risk=rc?rc.unit:bal*0.01,full=dist?risk/dist:0,sug=dist?risk/(dist+e*CALC_BUF):0,exp=sug*dist,cut=full?1-sug/full:0,act=c.qty?c.qty*dist:null,dir=e&&s?(s>e?'Short':'Long'):'—';return{bal,risk,full,sug,exp,act,dir,dist,cut,fee:sug*e*0.0006,e,buf:e*CALC_BUF,pct:e?dist/e:0,rule:rc?(rc.dyn?'1% of your '+fmt$(bal)+' balance':'$'+rc.floor.toFixed(2)+' floor (balance under '+fmt$(rc.base)+')'):'1% of your '+fmt$(bal)+' balance'}}
 function calcHTML(){const c=S.calc,r=calc();
-  return `<div class="fg"><label class="f">Asset<select onchange="S.calc.asset=this.value;save()">${['BTC','ETH','SOL','XRP','HYPE','GOLD','XMR','ZEC'].map(a=>`<option ${a===c.asset?'selected':''}>${a}</option>`).join('')}</select></label>
+  return `<div class="fg"><label class="f">Asset<select onchange="S.calc.asset=this.value;S.calc.pid='';save();upCalc()">${['BTC','ETH','SOL','XRP','HYPE','GOLD','XMR','ZEC'].map(a=>`<option ${a===c.asset?'selected':''}>${a}</option>`).join('')}</select></label>
   <label class="f">Account<select><option>${esc(acct().name)} · ${fmt$(r.bal)}</option></select></label>
   <label class="f">Entry<input type="number" step="any" inputmode="decimal" value="${c.entry}" oninput="S.calc.entry=this.value;save();upCalc()"></label>
   <label class="f">Stop loss<input type="number" step="any" inputmode="decimal" value="${c.sl}" oninput="S.calc.sl=this.value;save();upCalc()"></label></div>
@@ -725,11 +747,23 @@ function calcHTML(){const c=S.calc,r=calc();
   <div id="calcout" style="margin-top:12px">${calcOut(r)}</div>
   <label class="f" style="margin-top:10px">Size I actually entered (optional)<input type="number" step="any" inputmode="decimal" value="${c.qty}" oninput="S.calc.qty=this.value?+this.value:'';save();upCalc()"></label>
   <button class="btn" style="width:100%;margin-top:10px" onclick="clearCalc()">Clear calculator</button>`}
-function clearCalc(){S.calc.entry='';S.calc.sl='';S.calc.qty='';save();render()}
+function clearCalc(){S.calc.entry='';S.calc.sl='';S.calc.qty='';S.calc.pid='';save();render()}
 function calcOut(r){return `<div class="fg"><div class="out"><div class="lab">Suggested size</div><div class="num" style="color:var(--seal)">${r.sug?+r.sug.toPrecision(4):'—'}</div><div class="sub">${r.sug?Math.round(r.cut*100)+'% under the full '+fmt$(r.risk)+' size (fee buffer)':'fee buffer = stop + 0.12% of entry'}</div></div>
 <div class="out"><div class="lab">Expected loss</div><div class="num dn">${fmt$(-r.exp)}</div><div class="sub">${r.dir} · 1R = ${fmt$(r.risk)}${r.sug?' · + ~'+fmt$(r.fee)+' fees':''}</div></div></div>
-${r.act!=null?`<div class="out" style="margin-top:10px"><div class="row between"><span class="lab">Actual risk</span><span class="num ${r.act>r.risk?'dn':''}">${fmt$(r.act)} · ${(r.act/r.bal*100).toFixed(2)}R</span></div></div>`:''}`}
-function upCalc(){const o=$('#calcout');if(o)o.innerHTML=calcOut(calc())}
+${r.act!=null?`<div class="out" style="margin-top:10px"><div class="row between"><span class="lab">Actual risk</span><span class="num ${r.act>r.risk?'dn':''}">${fmt$(r.act)} · ${(r.act/r.risk).toFixed(2)}R</span></div></div>`:''}
+${r.sug?`<details class="how"><summary>How this is worked out</summary><ol class="howl">
+<li><span>1R</span><b class="num">${fmt$(r.risk)}</b><em>${r.rule}</em></li>
+<li><span>Stop distance</span><b class="num">${fmtP(r.dist)}</b><em>${(r.pct*100).toFixed(2)}% from entry</em></li>
+<li><span>+ Fee buffer</span><b class="num">${fmtP(r.buf)}</b><em>0.12% of entry — covers fees (~0.06%) + slippage</em></li>
+<li><span>Size</span><b class="num">${+r.sug.toPrecision(4)}</b><em>${fmt$(r.risk)} ÷ ${fmtP(r.dist+r.buf)} — ${Math.round(r.cut*100)}% under the no-buffer size ${+r.full.toPrecision(4)}</em></li>
+<li><span>If stopped out</span><b class="num">≈ ${fmt$(r.exp+r.fee)}</b><em>${fmt$(r.exp)} at the SL + ~${fmt$(r.fee)} fees = ${((r.exp+r.fee)/r.risk).toFixed(2)}R</em></li></ol></details>`:''}`}
+const fmtP=v=>v>=100?'$'+(+v.toFixed(1)).toLocaleString():v>=1?'$'+v.toFixed(2):'$'+(+v.toPrecision(3));
+/* calculator log: one record per setup you size up (synced), so a trade can show the plan it was sized from */
+let CSNAP=null;
+function calcSnap(){clearTimeout(CSNAP);CSNAP=setTimeout(()=>{const r=calc(),c=S.calc;if(!r.sug||!r.dist)return;if(!c.pid){c.pid='cl'+Date.now().toString(36)}
+  S.calcLog??=[];let x=S.calcLog.find(y=>y.id===c.pid);if(!x){x={id:c.pid};S.calcLog.push(x)}
+  Object.assign(x,{at:new Date().toISOString(),asset:c.asset,entry:+c.entry,sl:+c.sl,bal:+r.bal.toFixed(2),oneR:+r.risk.toFixed(4),rule:r.rule,buf:CALC_BUF,full:+r.full.toPrecision(6),sug:+r.sug.toPrecision(6),cut:+r.cut.toFixed(4),exp:+r.exp.toFixed(4),fee:+r.fee.toFixed(4),qty:c.qty===''?null:+c.qty});save();syncSoon()},1500)}
+function upCalc(){const o=$('#calcout');if(o){const op=o.querySelector('details.how');o.innerHTML=calcOut(calc());const n=o.querySelector('details.how');if(op&&n)n.open=op.open}calcSnap()}
 function wlPie(st){return `<div class="row" style="gap:14px;margin-top:6px"><div style="position:relative">${donut([{v:st.w,c:'#46b37b',l:'Win '+st.w},{v:st.be,c:'#8d939c',l:'Breakeven '+st.be},{v:st.l,c:'#e5534b',l:'Loss '+st.l}],76,11)}<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.05"><span><b class="num" style="font-size:14px">${st.wr.toFixed(0)}%</b><br><span class="faint" style="font-size:9px">with BE</span></span></div></div>
 <div class="col" style="gap:3px;font-size:13px"><span class="sub" style="font-size:12px">Without BE <b class="num" style="color:var(--ink);font-size:15px">${st.w+st.l?(st.w/(st.w+st.l)*100).toFixed(1):0}%</b></span><span><span class="up">●</span> Win <b class="num">${st.w}</b> <span class="faint">${st.n?(st.w/st.n*100).toFixed(0):0}%</span></span><span><span class="sub">●</span> BE <b class="num">${st.be}</b> <span class="faint">${st.n?(st.be/st.n*100).toFixed(0):0}%</span></span><span><span class="dn">●</span> Loss <b class="num">${st.l}</b> <span class="faint">${st.n?(st.l/st.n*100).toFixed(0):0}%</span></span></div></div>`}
 function statStrip(list){const st=stats(list),pf=perf(list);
@@ -970,14 +1004,14 @@ function openTrade(id){
   <div class="fg">${inp('asset','Asset','text')}<label class="f">System<select data-k="system" onchange="{const w=$('#mistWrap');if(w)w.style.display=isMistake({system:this.value})?'':'none'}"><option value="" ${t.system?'':'selected'}></option>${S.systems.map(s=>`<option ${t.system===s.name?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
   ${inp('open','Opened (London)','datetime-local')}${inp('close','Closed (London)','datetime-local')}${inp('entry','Entry price')}${inp('sl','SL price')}${inp('tp','TP price')}${inp('exit','Exit price')}${inp('size','Position size')}${inp('pnl','P&L ($, from Hyperliquid)')}
   ${sel('result','Result')}${sel('exitType','Exit')}${sel('session','Session')}${sel('order','Order type')}${sel('type','Trade type')}${inp('balOpen','Balance at open (only if needed)')}</div>
-  <div id="tradeR" style="margin-top:12px"></div>
+  <div id="tradeR" style="margin-top:12px"></div><div id="tradeSz"></div><input type="hidden" data-k="planId" value="${esc(t.planId||(!id&&S.calc.pid?S.calc.pid:''))}">
   <h3 style="margin:18px 0 8px">Scores</h3><div class="fg">${sel('risk','Risk management')}${sel('mgmt','Trade management')}${sel('psych','Psychology')}${sel('plan','Plan followed')}${sel('prep','Preparation')}</div>
   <div id="mistWrap" class="mistbox" style="${isMistake(t)?'':'display:none'}"><div class="lab">⚠ Mistake — taken without a system</div><label class="f">Reflection<textarea data-k="mistake" rows="3" placeholder="Why did you take it? What pulled you in? What will you do next time instead?">${esc(t.mistake||'')}</textarea></label></div>
   <div class="errbox"><div class="fg">${sel('execErr','Trading error? (my mistake, not the system)')}<div id="errR" style="${t.execErr==='Yes'?'':'display:none'}"><label class="f">System R if rules were followed<input data-k="sysR" type="number" step="0.01" inputmode="decimal" value="${t.sysR??(t.execErr==='Yes'?'':'')}" placeholder="e.g. -1"></label></div></div>
    <div id="errN" style="${t.execErr==='Yes'?'':'display:none'}"><label class="f">What went wrong<textarea data-k="execNote" rows="2" placeholder="e.g. No SL set — rushed the entry, then traded emotionally after.">${esc(t.execNote||'')}</textarea></label><div class="sub">Your account keeps the real loss. This system's stats use the R above.</div></div></div>
   <div id="devWrap" class="devbox" style="${devAsk(t.R)?'':'display:none'}"><div class="dvtitle"><span class="dvicon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 6 4-4 8 8"/><path d="M21 11v6h-6"/></svg></span><div><b>Loss breakdown</b><span>Lost more than 1.09R — where did the extra come from?</span></div></div><div id="devBox"></div>
    <div class="lab" style="margin:14px 0 6px">Main reason</div><div class="dvchips">${DEVR.map(o=>`<button type="button" class="dvchip${t.devReason===o?' on':''}" onclick="devPick(this,'${o}')">${o}</button>`).join('')}</div><select data-k="devReason" hidden><option value=""></option>${DEVR.map(o=>`<option ${t.devReason===o?'selected':''}>${o}</option>`).join('')}</select>
-   <label class="f" style="margin-top:12px">What happened (from Hyperliquid)<textarea data-k="devNote" rows="2" placeholder="e.g. SL was a market stop and filled $40 below it in a fast wick.">${esc(t.devNote||'')}</textarea></label></div>
+   <label class="f" style="margin-top:12px">Notes (optional)<textarea data-k="devNote" rows="2" placeholder="e.g. SL was a market stop and filled $40 below it in a fast wick.">${esc(t.devNote||'')}</textarea></label></div>
   <h3 style="margin:18px 0 8px">Review</h3><div class="fg">${sel('redNews','Red folder news?')}${sel('vibe','Thought it would win? (vibes)')}<div id="eiWrap" style="${eiAsk(t.R)?'':'display:none'}">${sel('eiSaved','Early invalidation got me out before a full loss?')}</div></div>
   <h3 style="margin:18px 0 8px">SC</h3><div class="fg">${[['scEntry','Entry SC (setup)'],['scExit','Exit SC (result)']].map(([k,l])=>`<label class="f">${l}<div class="row"><input data-k="${k}" type="url" inputmode="url" placeholder="Paste TradingView link" value="${esc(t[k]||'')}" oninput="this.nextElementSibling.outerHTML=openBtn(this.value.trim())">${openBtn(t[k])}</div></label>`).join('')}</div>
   <label class="f" style="margin-top:12px">Notes<textarea data-k="notes" rows="4">${esc(t.notes||'')}</textarea></label>
@@ -994,6 +1028,7 @@ function tradeR(bo){{const o=$('#drawer [data-k="open"]'),c=$('#drawer [data-k="
   const res=$('#drawer [data-k="result"]');if(R!=null&&res&&!res.value&&!res.dataset.touched)res.value=R>0.2?'Win':R<-0.2?'Loss':'Breakeven';
   if(res&&!res.onchange)res.onchange=()=>res.dataset.touched=1;
   {const ew=$('#eiWrap');if(ew)ew.style.display=eiAsk(R)?'':'none'}
+  {const zb=$('#tradeSz'),tid=$('#drawer').dataset.tid,tt=S.trades.find(q=>q.id===tid)||{id:tid},pi=$('#drawer [data-k="planId"]'),ast=$('#drawer [data-k="asset"]');const ot={...tt,asset:ast?ast.value:tt.asset,planId:pi?pi.value:tt.planId,open:(()=>{const o=$('#drawer [data-k="open"]');return o&&o.value?fromLocalInput(o.value):tt.open})()};if(zb)zb.innerHTML=sizingHTML(ot,{entry:e,sl,size:sz,one});if(pi&&!pi.value){const pp=e&&sl?planFor({...ot,entry:e,sl}):null;if(pp)pi.value=pp.id}}
   {const dw=$('#devWrap'),db=$('#devBox');if(dw)dw.style.display=devAsk(R)?'':'none';if(db&&devAsk(R)){const xx={entry:v('entry'),sl:v('sl'),exit:v('exit'),size:v('size'),pnl,one,fees:(S.trades.find(q=>q.id===($('#drawer').dataset.tid||''))||{}).fees};db.innerHTML=devHTML(xx);const rs=$('#drawer [data-k="devReason"]'),d=devParts(xx);if(rs&&!rs.value&&d&&d.main&&!rs.dataset.touched){rs.value=d.main;devChips()}}}
   const box=$('#tradeR');if(box)box.innerHTML=`<div class="mini"><div class="out"><div class="lab">Result</div><div class="num ${cls(R)}">${R==null?'—':fmtR(R)}</div></div><div class="out"><div class="lab">Planned risk</div><div class="num">${plan==null||!one?'—':(plan/one).toFixed(2)+'R'}</div><div class="sub">${plan==null?'size × stop':fmt$(plan)}</div></div><div class="out"><div class="lab">R:R to TP</div><div class="num">${rr==null?'—':rr.toFixed(2)}</div></div><div class="out"><div class="lab">1R</div><div class="num">${one?fmt$(one):'—'}</div><div class="sub">${stp&&b<stp.base?'floor · 1% of '+fmt$(stp.base):'1% of '+fmt$(b)}</div></div></div>`}
 function toLocalInput(s){const d=asDate(s);return ld(d)+'T'+lt(d)}
@@ -1865,7 +1900,7 @@ function merge3(b,l,r){const B=new Map((b||[]).map(x=>[x.id,x])),L=new Map((l||[
   return out}
 const toArr=o=>Object.entries(o||{}).map(([id,v])=>({id,...v})),toObj=a=>Object.fromEntries(a.map(({id,...v})=>[id,v]));
 function mergeAll(b,l,r){const o={...r,...l};
-  ['accounts','capital','systems','trades','journal','gc','belts','beltPath','sas','bts','lib','pb','riskSteps','checkList'].forEach(k=>o[k]=merge3(b&&b[k],l[k]||[],r[k]||[]));
+  ['accounts','capital','systems','trades','journal','gc','belts','beltPath','sas','bts','lib','pb','riskSteps','checkList','calcLog'].forEach(k=>o[k]=merge3(b&&b[k],l[k]||[],r[k]||[]));
   o.pageEdits=toObj(merge3(toArr(b&&b.pageEdits),toArr(l.pageEdits),toArr(r.pageEdits)));
   o.tableEdits=toObj(merge3(toArr(b&&b.tableEdits),toArr(l.tableEdits),toArr(r.tableEdits)));
   o.check=toObj(merge3(toArr(b&&b.check),toArr(l.check),toArr(r.check)));
