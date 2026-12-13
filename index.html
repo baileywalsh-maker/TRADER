@@ -405,6 +405,9 @@ body.fson{overflow:hidden}
 @media(max-width:600px){.pgtitle{font-size:24px}.pgfs span{display:none}.pgfs{padding:0 9px}.fspage{padding:20px 16px 140px}.pgdoc{font-size:16px}.pgtb button{min-width:36px;height:36px}.slm{left:8px!important;width:calc(100vw - 16px)}}
 .ckrow{display:flex;align-items:center;gap:6px;padding:4px 0}.ckrow input{flex:1;min-width:0;padding:8px 10px}.ckrow .x[disabled]{opacity:.25;pointer-events:none}.ckrow .x.warn{color:var(--dn);width:auto;padding:0 6px}
 .ckadd{margin-top:4px;font-size:13px;color:var(--mute)}
+.devbox{margin-top:14px;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--gold,#e0a33a) 45%,transparent);background:color-mix(in srgb,var(--gold,#e0a33a) 7%,transparent)}
+.devrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.devrow span{display:flex;flex-direction:column;gap:2px}.devrow i{font-style:normal;font-size:12px}.devrow b{white-space:nowrap;font-weight:600}
+.devtop{border-top:none;padding:3px 0}.devbox .neg{color:var(--dn)}
 </style>
 </head>
 <body>
@@ -420,7 +423,7 @@ body.fson{overflow:hidden}
 <div class="moresh" id="moresh" onclick="if(event.target===this)moreOff()"><div class="moresh-in" id="moreIn"></div></div>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v37';
+const TRADER_VERSION='trader-v38';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -573,12 +576,26 @@ const TREQ=[['system','System'],['entry','Entry'],['sl','Stop'],['exit','Exit'],
 function sideOf(t){if(t.sl!=null&&t.sl!==''&&t.entry!=null)return +t.sl>+t.entry?'Short':'Long';if(t.exit!=null&&t.entry!=null&&t.pnl!=null&&+t.exit!==+t.entry)return (+t.exit>+t.entry)===(+t.pnl>=0)?'Long':'Short';return''}
 /* 'Did early invalidation save me?' only shows on breakeven-zone trades: between −0.2R and +0.2R (Bailey, 1 Dec 2026) */
 const eiAsk=R=>R!=null&&R>=-0.2&&R<=0.2;
+/* loss breakdown (v38): any loss past −1.09R must explain where the extra loss came from (Bailey, 13 Dec 2026) */
+const DEV_LIM=-1.09,devAsk=R=>R!=null&&R<DEV_LIM;
+const DEVR=['Position too big','Exit slipped past SL','No SL / SL moved','Fees & funding','Other'];
+function devParts(x){const{entry:e,sl,exit:ex,size:sz,pnl,one}=x;if(pnl==null||!one||pnl>=0)return null;const lost=-pnl,out={lost,one,gap:lost-one,parts:[]};
+  const n=v=>v!=null&&v!==''&&isFinite(+v);if(!(n(e)&&n(sz)&&+sz>0))return out;
+  const price=n(ex)?+sz*Math.abs(+e-+ex):null,plan=n(sl)?+sz*Math.abs(+e-+sl):null;
+  if(plan!=null)out.parts.push(['Position size vs 1R',plan-one,'size × stop was '+fmt$(plan)+' vs 1R of '+fmt$(one)]);else out.parts.push(['No SL set',null,'no SL price — the planned loss can’t be worked out']);
+  if(price!=null&&plan!=null)out.parts.push(['Exit slipped past SL',price-plan,'filled '+(price>=plan?'beyond':'inside')+' the SL price']);
+  if(price!=null)out.parts.push(['Fees, funding & other',lost-price,'P&L vs the price move'+(x.fees!=null?' · fees '+fmt$(x.fees):'')]);
+  const big=out.parts.filter(p=>p[1]!=null).sort((a,b)=>b[1]-a[1])[0];out.main=big&&big[1]>0?({'Fees, funding & other':'Fees & funding','Position size vs 1R':'Position too big'}[big[0]]||big[0]):plan==null?'No SL / SL moved':null;return out}
+function devHTML(x){const d=devParts(x);if(!d)return '<div class="sub">Add P&L to see the breakdown.</div>';const R=v=>(v/d.one>=0?'+':'')+(v/d.one).toFixed(2)+'R';
+  return `<div class="devrow devtop"><span>Expected loss (1R)</span><b class="num">${fmt$(d.one)}</b></div><div class="devrow devtop"><span>Realised loss</span><b class="num neg">${fmt$(d.lost)} · ${fmtR(-d.lost/d.one)}</b></div><div class="devrow devtop"><span>Extra loss</span><b class="num neg">${fmt$(d.gap)} · ${R(d.gap)}</b></div>
+  ${d.parts.length?`<div class="lab" style="margin-top:10px">Where it came from</div>`+d.parts.map(([n,v,h])=>`<div class="devrow"><span>${n}<i class="sub">${h}</i></span><b class="num ${v>0.005?'neg':''}">${v==null?'—':fmt$(v)+' · '+R(v)}</b></div>`).join(''):'<div class="sub" style="margin-top:8px">Add entry, SL, exit and size to split it up.</div>'}`}
 const blankV=v=>v==null||v===''||(Array.isArray(v)&&!v.length);
 function tMissing(t){const m=TREQ.filter(([k])=>blankV(t[k])).map(([,n])=>n),sc=['Risk score','Trade mgmt score','Psychology score','Plan score','Prep score'];
-  const ex=[];if(isMistake(t)&&blankV(t.mistake))ex.push('Mistake reflection');if(t.execErr==='Yes'&&(blankV(t.execNote)||!isErr(t)))ex.push('Trading error notes');if(!isMistake(t)&&t.R<-1.2&&blankV(t.execErr))ex.push('Over −1.2R: trading error?');if(blankV(t.scEntry)||blankV(t.scExit))ex.push('SC');if(blankV(t.vibe))ex.push('Vibe');if(eiAsk(t.R)&&blankV(t.eiSaved))ex.push('Early invalidation');
+  const ex=[];if(isMistake(t)&&blankV(t.mistake))ex.push('Mistake reflection');if(t.execErr==='Yes'&&(blankV(t.execNote)||!isErr(t)))ex.push('Trading error notes');if(!isMistake(t)&&t.R<-1.2&&blankV(t.execErr))ex.push('Over −1.2R: trading error?');if(devAsk(t.R)&&(blankV(t.devReason)||blankV(t.devNote)))ex.push('Loss breakdown');if(blankV(t.scEntry)||blankV(t.scExit))ex.push('SC');if(blankV(t.vibe))ex.push('Vibe');if(eiAsk(t.R)&&blankV(t.eiSaved))ex.push('Early invalidation');
+  if(t.dismissed||(t._d||'')<'2026-11-25')return ex.filter(x=>x==='Loss breakdown');
   return m.filter(x=>!sc.includes(x)).concat(sc.every(x=>m.includes(x))?['Scores']:m.filter(x=>sc.includes(x)),ex)}
-function tAlerts(){return trades().filter(t=>!t.dismissed&&(t._d||'')>='2026-11-25'&&tMissing(t).length).reverse()}
-function tDismiss(id){const t=S.trades.find(x=>x.id===id);if(!t)return;t.dismissed=true;commit('Notification cleared')}
+function tAlerts(){return trades().filter(t=>(!t.dismissed&&(t._d||'')>='2026-11-25'&&tMissing(t).length)||(!t.devDismissed&&devAsk(t.R)&&(blankV(t.devReason)||blankV(t.devNote)))).reverse()}
+function tDismiss(id){const t=S.trades.find(x=>x.id===id);if(!t)return;t.dismissed=true;if(devAsk(t.R))t.devDismissed=true;commit('Notification cleared')}
 function tAlertsHTML(){const al=tAlerts();if(!al.length)return'';
   return `<div class="card alertbox" style="margin-bottom:14px"><header><h2>Needs filling in <span class="badge">${al.length}</span></h2><span class="sub">clears when filled in or dismissed</span></header>${al.map(t=>{const side=sideOf(t);
   return `<div class="jrow" onclick="openTrade('${t.id}')"><span class="jdot" style="background:${t.pnl>0?'var(--up)':t.pnl<0?'var(--dn)':'var(--mute)'}"></span><div style="flex:1"><div>${esc(t.asset||'?')} ${side} · ${nice(t._d)} · ${t.pnl!=null?(t.pnl>=0?'+':'−')+'$'+Math.abs(t.pnl).toFixed(2):''}</div><div class="sub">Missing: ${tMissing(t).join(', ')}</div></div><button class="btn sm pri" onclick="event.stopPropagation();openTrade('${t.id}')">Fill in</button><button class="btn sm" title="Dismiss notification" onclick="event.stopPropagation();tDismiss('${t.id}')">✕</button></div>`}).join('')}</div>`}
@@ -911,7 +928,7 @@ function setF(id,k,v){const j=S.journal.find(x=>x.id===id);j.f[k]=v;save();clear
 function markJ(id,on){const j=S.journal.find(x=>x.id===id);j.done=on;if(on){j.late=status({...j,done:false})==='missed';j.doneAt=nowL()}else{delete j.doneAt;delete j.late;delete j.dismissed}if(on){closeDrawer();commit('Done')}else{commit('Reopened');openJ(id)}}
 
 /* ---------- trade + capital drawers ---------- */
-const SEL={execErr:['No','Yes'],redNews:['Yes','No'],vibe:['Yes','No','Unsure'],eiSaved:['Yes','No'],result:['Win','Loss','Breakeven'],exitType:['TP','SL','Early invalidation'],session:['Asia','London','New York'],order:['Market','Limit'],type:['Intraday','Swing'],
+const SEL={devReason:DEVR,execErr:['No','Yes'],redNews:['Yes','No'],vibe:['Yes','No','Unsure'],eiSaved:['Yes','No'],result:['Win','Loss','Breakeven'],exitType:['TP','SL','Early invalidation'],session:['Asia','London','New York'],order:['Market','Limit'],type:['Intraday','Swing'],
 risk:RISK_NEW,mgmt:['2 | Managed correctly','1 | Unintentional management error','0 | Poor trade handling'],psych:['2 | Decisions followed process','1 | Emotional decision','0 | Traded emotionally throughout'],plan:['2 | Traded planned setup exactly','1 | Deviated due to market shift','0 | Traded outside of plan'],prep:['1 | Full pre-market done','0.5 | Rushed or partial prep','0 | No preparation']};
 function scCls(k,v){if(!v||!MET.some(m=>m[0]===k))return'';const i=SEL[k].indexOf(v);return['sc-g','sc-y','sc-r'][i]||''}
 function openTrade(id){
@@ -919,7 +936,7 @@ function openTrade(id){
   const t=id?S.trades.find(x=>x.id===id):{id:uid('t'),asset:S.calc.asset,entry:S.calc.entry,sl:S.calc.sl,size:c.sug?+c.sug.toPrecision(4):'',system:(S.systems.find(s=>s.status==='Active')||{}).name,order:'Limit',news:[]};
   const sel=(k,lab)=>`<label class="f">${lab}<select data-k="${k}" class="${scCls(k,t[k])}" onchange="this.className=scCls('${k}',this.value)"><option value=""></option>${SEL[k].map(o=>`<option ${t[k]===o?'selected':''}>${o}</option>`).join('')}</select></label>`;
   const inp=(k,lab,type='number')=>`<label class="f">${lab}<input data-k="${k}" type="${type}" step="any" ${type==='number'?'inputmode="decimal"':''} value="${esc(type==='datetime-local'&&t[k]?toLocalInput(t[k]):t[k]??'')}"></label>`;
-  $('#drawer').className='drawer';
+  $('#drawer').className='drawer';$('#drawer').dataset.tid=t.id;
   $('#drawer').innerHTML=`<div class="row between" style="margin-bottom:14px"><h2>${id?esc(t.asset)+' trade':'Log trade'}</h2><button class="btn sm" onclick="closeDrawer()">Close</button></div>
   ${!id?`<div class="row wrap" style="margin-bottom:14px"><span id="tLen" class="pill num"></span></div>`:''}${id?`<div class="row wrap" style="margin-bottom:14px"><span class="pill ${t.R>0?'g':t.R<0?'r':''} num">${fmtR(t.R)}</span><span id="tLen" class="pill num"></span><span class="pill num">Bal at open ${fmt$(t._bo)}</span>${t.fees!=null?`<span class="pill num">Fees ${fmt$(t.fees)}</span>`:''}</div>`:''}
   <div class="fg">${inp('asset','Asset','text')}<label class="f">System<select data-k="system" onchange="{const w=$('#mistWrap');if(w)w.style.display=isMistake({system:this.value})?'':'none'}"><option value="" ${t.system?'':'selected'}></option>${S.systems.map(s=>`<option ${t.system===s.name?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
@@ -930,6 +947,8 @@ function openTrade(id){
   <div id="mistWrap" class="mistbox" style="${isMistake(t)?'':'display:none'}"><div class="lab">⚠ Mistake — taken without a system</div><label class="f">Reflection<textarea data-k="mistake" rows="3" placeholder="Why did you take it? What pulled you in? What will you do next time instead?">${esc(t.mistake||'')}</textarea></label></div>
   <div class="errbox"><div class="fg">${sel('execErr','Trading error? (my mistake, not the system)')}<div id="errR" style="${t.execErr==='Yes'?'':'display:none'}"><label class="f">System R if rules were followed<input data-k="sysR" type="number" step="0.01" inputmode="decimal" value="${t.sysR??(t.execErr==='Yes'?'':'')}" placeholder="e.g. -1"></label></div></div>
    <div id="errN" style="${t.execErr==='Yes'?'':'display:none'}"><label class="f">What went wrong<textarea data-k="execNote" rows="2" placeholder="e.g. No SL set — rushed the entry, then traded emotionally after.">${esc(t.execNote||'')}</textarea></label><div class="sub">Your account keeps the real loss. This system's stats use the R above.</div></div></div>
+  <div id="devWrap" class="devbox" style="${devAsk(t.R)?'':'display:none'}"><div class="lab">⚠ Loss breakdown — lost more than 1.09R</div><div id="devBox"></div>
+   <div class="fg" style="margin-top:10px">${sel('devReason','Main reason')}</div><label class="f">What happened (from Hyperliquid)<textarea data-k="devNote" rows="2" placeholder="e.g. SL was a market stop and filled $40 below it in a fast wick.">${esc(t.devNote||'')}</textarea></label></div>
   <h3 style="margin:18px 0 8px">Review</h3><div class="fg">${sel('redNews','Red folder news?')}${sel('vibe','Thought it would win? (vibes)')}<div id="eiWrap" style="${eiAsk(t.R)?'':'display:none'}">${sel('eiSaved','Early invalidation got me out before a full loss?')}</div></div>
   <h3 style="margin:18px 0 8px">SC</h3><div class="fg">${[['scEntry','Entry SC (setup)'],['scExit','Exit SC (result)']].map(([k,l])=>`<label class="f">${l}<div class="row"><input data-k="${k}" type="url" inputmode="url" placeholder="Paste TradingView link" value="${esc(t[k]||'')}" oninput="this.nextElementSibling.outerHTML=openBtn(this.value.trim())">${openBtn(t[k])}</div></label>`).join('')}</div>
   <label class="f" style="margin-top:12px">Notes<textarea data-k="notes" rows="4">${esc(t.notes||'')}</textarea></label>
@@ -946,6 +965,7 @@ function tradeR(bo){{const o=$('#drawer [data-k="open"]'),c=$('#drawer [data-k="
   const res=$('#drawer [data-k="result"]');if(R!=null&&res&&!res.value&&!res.dataset.touched)res.value=R>0.2?'Win':R<-0.2?'Loss':'Breakeven';
   if(res&&!res.onchange)res.onchange=()=>res.dataset.touched=1;
   {const ew=$('#eiWrap');if(ew)ew.style.display=eiAsk(R)?'':'none'}
+  {const dw=$('#devWrap'),db=$('#devBox');if(dw)dw.style.display=devAsk(R)?'':'none';if(db&&devAsk(R)){const xx={entry:v('entry'),sl:v('sl'),exit:v('exit'),size:v('size'),pnl,one,fees:(S.trades.find(q=>q.id===($('#drawer').dataset.tid||''))||{}).fees};db.innerHTML=devHTML(xx);const rs=$('#drawer [data-k="devReason"]'),d=devParts(xx);if(rs&&!rs.value&&d&&d.main&&!rs.dataset.touched)rs.value=d.main;if(rs&&!rs.onchange)rs.onchange=()=>{rs.dataset.touched=1;rs.className=scCls('devReason',rs.value)}}}
   const box=$('#tradeR');if(box)box.innerHTML=`<div class="mini"><div class="out"><div class="lab">Result</div><div class="num ${cls(R)}">${R==null?'—':fmtR(R)}</div></div><div class="out"><div class="lab">Planned risk</div><div class="num">${plan==null||!one?'—':(plan/one).toFixed(2)+'R'}</div><div class="sub">${plan==null?'size × stop':fmt$(plan)}</div></div><div class="out"><div class="lab">R:R to TP</div><div class="num">${rr==null?'—':rr.toFixed(2)}</div></div><div class="out"><div class="lab">1R</div><div class="num">${one?fmt$(one):'—'}</div><div class="sub">${stp&&b<stp.base?'floor · 1% of '+fmt$(stp.base):'1% of '+fmt$(b)}</div></div></div>`}
 function toLocalInput(s){const d=asDate(s);return ld(d)+'T'+lt(d)}
 function fromLocalInput(v){ /* London wall time → UTC string */
@@ -955,6 +975,7 @@ function saveTrade(id){
   let t=S.trades.find(x=>x.id===id),isNew=!t;if(!t)t={id,news:[]};const oldPnl=t.pnl;
   document.querySelectorAll('#drawer [data-k]').forEach(el=>{const k=el.dataset.k;let v=el.value;if(el.type==='number')v=v===''?null:+v;else if(el.type==='datetime-local')v=v?fromLocalInput(v):'';if(k==='scEntry'||k==='scExit')v=String(v||'').trim();t[k]=v});
   {const ew=$('#eiWrap');if(ew&&ew.style.display==='none')t.eiSaved=''}
+  {const dw=$('#devWrap');if(dw&&dw.style.display==='none'){t.devReason='';t.devNote=''}}
   if(!t.close)t.close=new Date().toISOString().slice(0,16).replace('T',' ')+':00Z';
   if(t.cumBal!=null&&t.pnl!==oldPnl)t.cumBal=null; /* Notion's balance chain only holds while P&L is untouched */
   t.day=asDate(t.close).toLocaleDateString('en-GB',{weekday:'long',timeZone:TZ});

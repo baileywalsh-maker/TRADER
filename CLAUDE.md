@@ -30,3 +30,7 @@ Data lives in the browser (localStorage key `trader_data_v1`) and syncs with the
 ## Daily checklist (v37)
 - Editable: `S.checkList` [{id,g,n,auto,ord,add,gone,at}], synced via merge3. Seeded in `migrate()` from the old `CHECK` list (same ids, so old ticks in `S.check` still count).
 - An item counts on a day if `add` ≤ day < `gone`. Removing sets `gone` = today, so past daily scores never change. Never delete items from the list.
+
+## Loss breakdown (v38)
+- Any trade with R < −1.09 shows a Loss breakdown box: expected loss (1R) vs realised, split live into position size vs 1R (size×|entry−SL| − 1R), exit past SL (size×|entry−exit| − size×|entry−SL|), fees/funding/other (loss − size×|entry−exit|). Numbers are worked out live, never stored.
+- Stored: `devReason` (one of DEVR) and `devNote` (what happened, from Hyperliquid). Missing either → "Loss breakdown" notification for every trade, old ones included (`devDismissed` hides it).
