@@ -45,3 +45,10 @@ Data lives in the browser (localStorage key `trader_data_v1`) and syncs with the
 - Backtest link = S.bts with the same name (ignoring Vn). Playbook link = pbList name match.
 - Scenario Findings tab: Complete study card (all answered · takeaway · reflection) sets status Done + `completedAt`; Reopen clears it.
 - Collapsible sections in pages: `<details>\n<summary>Title</summary>\n\n…\n</details>`; editor shows `.tgl`, "/" → Collapsible section.
+
+## System web (v44) — replaces versions
+- No versions any more: the live rules ARE the system's Playbook page sections (entry, stop, target, management, conditions) + its confluence asides (↑ INCREASES / ↓ DECREASES).
+- Web tab: live system in the middle, each iteration a node (parent = branch). Done +EV/−EV iterations without a `decision` show an approval card; Approve writes into the Playbook page (`pbSec` add-line/replace, or `pbBox`), logs a changelog entry with `prevMd` (Undo restores it, newest first), sets `decision:'approved'` and bumps `s.rev`.
+- `s.rev` counts rule changes; `it.rev` = rev when it started testing. Older ones get "↻ rules changed since" + a Re-check button (new child iteration).
+- Duplicate check on new ideas: word-overlap (`simScore`, Dice ≥ 0.34) vs all iterations and SA names/questions.
+- NYO 5min drive V3 (system 40a6…) merged as branch `it-nyov3` (+2 children) in the NYO study; its system status = 'Merged' (hidden from System analysis).
