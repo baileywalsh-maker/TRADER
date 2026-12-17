@@ -550,6 +550,17 @@ button.cite.r{color:var(--dn);background:color-mix(in srgb,var(--dn) 12%,transpa
 .wn.holding .hring{opacity:.9;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear,opacity .15s}
 .wn.moving{cursor:grabbing;filter:drop-shadow(0 8px 18px rgba(0,0,0,.6))}.wn.moving .hring{opacity:.9;stroke-dashoffset:0;stroke:#e4572e}
 .websvg.moving{cursor:grabbing}.websvg{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+
+.ittype{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:3px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);margin:8px 0 6px}
+.ittype button{all:unset;cursor:pointer;text-align:center;padding:7px 6px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:6px}
+.ittype button i{font-style:normal;font-size:14px}.ittype button.on{background:var(--panel);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#itForm .f{margin-top:8px;display:block}#itForm .f input,#itForm .f select{margin-top:4px}
+.itcur{margin-top:8px;padding:8px 10px;border-radius:9px;background:var(--panel2);font-size:13px;border-left:3px solid var(--faint)}.itcur.remove{border-left-color:var(--dn)}.itcur.replace{border-left-color:var(--warn)}
+.itchg{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--panel2);font-size:14px;line-height:1.5}
+.itchg .itty{display:inline-block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:600;margin-bottom:4px;color:var(--mute)}
+.itchg.replace .itty{color:var(--warn)}.itchg.add .itty{color:var(--up)}.itchg.remove .itty{color:var(--dn)}
+.itchg .m{color:var(--dn);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--dn) 60%,transparent)}.itchg .p{color:var(--up)}.itchg .ar{color:var(--faint);margin:0 8px}
+.apprwhat{margin-top:12px}
 </style>
 </head>
 <body>
@@ -565,7 +576,7 @@ button.cite.r{color:var(--dn);background:color-mix(in srgb,var(--dn) 12%,transpa
 <div class="moresh" id="moresh" onclick="if(event.target===this)moreOff()"><div class="moresh-in" id="moreIn"></div></div>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v46';
+const TRADER_VERSION='trader-v47';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -1553,7 +1564,7 @@ const pbFor=name=>pbList().find(x=>x.name.trim().toLowerCase()===String(name).tr
 function sysStudy(sy,make){const id='sys-'+sy.id;let s=saGet(id);if(s||!make)return s;const dp='sd'+sy.id.slice(0,30),now=new Date().toISOString();
   if(!S.pageEdits[dp])S.pageEdits[dp]={title:sy.name+' · data',md:'',at:now};
   S.sas=S.sas||[];s={id,kind:'system',system:sy.name,sysId:sy.id,name:sy.name,status:'In progress',created:today(),rev:0,iterations:[],changelog:[],conf:{good:[],bad:[]},pages:{data:dp},at:now};S.sas.push(s);save();syncSoon();return s}
-function itStats(it){const t=it.tableId&&tableOf(it.tableId);if(t){const bj=t.cols.findIndex(c=>/base/i.test(c)),vj=t.cols.findIndex(c=>/variant|new/i.test(c));
+function itStats(it){const t=it.tableId&&tableOf(it.tableId);if(t){const bj=t.cols.findIndex(c=>/base|current/i.test(c)),vj=t.cols.findIndex(c=>/variant|with change|new/i.test(c));
     const B=bj<0?[]:t.rows.map(r=>numV(r[bj])).filter(v=>v!=null),V=vj<0?[]:t.rows.map(r=>numV(r[vj])).filter(v=>v!=null),avg=A=>A.length?A.reduce((a,b)=>a+b,0)/A.length:null;
     if(V.length||B.length)return{n:Math.max(V.length,B.length),baseEV:avg(B),varEV:avg(V)}}
   const r=it.result||{};return{n:+r.n||0,baseEV:r.baseEV??null,varEV:r.varEV??null}}
@@ -1561,6 +1572,7 @@ function itVerdict(it){if(it.verdict)return it.verdict;const r=itStats(it);if(r.
 const vCol=v=>v==='+EV'?'var(--up)':v==='−EV'?'var(--dn)':'var(--mute)';
 const itStale=(s,it)=>(it.rev||0)<(s.rev||0)&&it.decision!=='approved'&&it.status!=='Planned';
 const itPending=it=>it.status==='Done'&&!it.decision&&itVerdict(it)!=='Not enough data';
+const itLab=it=>{if(!it.type)return itShort(it.q);const t=clean1(it.type==='remove'?(it.part||{}).old:it.newTxt).replace(/\.$/,''),x=({replace:'⇄ ',add:'+ ',remove:'− '})[it.type]+t;return x.length>30?x.slice(0,29)+'…':x};
 const itShort=q=>{q=String(q||'Untitled').replace(/^(does|do|is|are|will|can)\s+/i,'').replace(/\?$/,'');q=q[0].toUpperCase()+q.slice(1);return q.length>30?q.slice(0,29)+'…':q};
 /* ---- duplicate check: word overlap between your new question and everything tested before ---- */
 const STOPW=new Set('the a an and or of to in on at for with by is are does do did it its this that than then vs versus from into over under my i me be when what which if more less better worse raise lower trades trade entries entry ev system help don dont should would add use'.split(' '));
@@ -1571,7 +1583,7 @@ function dupMatches(q){if(toks(q).size<1)return [];const out=[];
     else{out.push({sc:simScore(q,s.name),kind:'sa',name:s.name,sub:'Scenario analysis · '+s.status,href:`#sa/${s.id}/find`,col:'var(--blue)'});(s.questions||[]).forEach((x,k)=>{const sc=simScore(q,x.q);if(sc)out.push({sc,kind:'sa',name:s.name,sub:`SA · Q${k+1}: ${x.q.slice(0,60)}`,href:`#sa/${s.id}/find`,col:'var(--blue)'})})}});
   sysList().forEach(sy=>{const R=sysRules(sy);if(!R)return;[['good','Adds EV','var(--up)'],['bad','Removes EV','var(--dn)']].forEach(([g,lab,col])=>R.cf[g].forEach(t=>{const tx=t.replace(/\*\*/g,'');out.push({sc:simScore(q,tx),kind:'pb',name:tx.length>70?tx.slice(0,69)+'…':tx,sub:`Already in the ${sy.name} playbook · ${lab}`,href:`#playbook/${R.x.id}/ov`,col})}))});
   return out.filter(x=>x.sc>=0.34).sort((a,b)=>b.sc-a.sc||({pb:0,it:1,sa:2}[a.kind]-{pb:0,it:1,sa:2}[b.kind])).filter((x,i,A)=>A.findIndex(y=>y.href===x.href&&y.name===x.name)===i).slice(0,3)}
-function dupCheck(){const box=$('#itDup');if(!box)return;const q=($('#itQ').value||'')+' '+($('#itV').value||''),M=dupMatches(q);
+function dupCheck(){const box=$('#itDup');if(!box)return;const p=ITF&&itPick(),q=(($('#itQ')||{}).value||'')+' '+(($('#itNewTxt')||{}).value||'')+' '+(($('#itV')||{}).value||'')+' '+(p&&p.old?clean1(p.old):''),M=q.trim()?dupMatches(q):[];
   box.innerHTML=M.length?`<div class="sub" style="margin:8px 0 4px">You’ve tested something like this before:</div>${M.map(m=>`<a class="dupm" href="${m.href}" ${m.sel?`onclick="SYSSEL='${m.sel}';SYSNEW=false"`:''}><i style="background:${m.col}"></i><div><b>${esc(m.name)}</b><span class="sub">${esc(m.sub)}</span></div><span class="pill">${Math.round(m.sc*100)}% match</span></a>`).join('')}<div class="sub" style="font-size:12px;margin-top:6px">Still a new angle? Create it anyway.</div>`:''}
 /* ---- hub ---- */
 function sysHub(){const L=sysList(),all=(S.sas||[]).filter(isSys),its=all.flatMap(s=>s.iterations||[]);
@@ -1624,7 +1636,7 @@ function webSVG(s,sy,st){const M=innerWidth<700,its=s.iterations||[],W=M?460:820
   /* your own placement (hold + drag) wins; then nudge everything apart so nothing overlaps */
   its.forEach(it=>{const P=pos[it.id];if(it.pos&&P){P.x=cx+it.pos.fx*W/2;P.y=cy+it.pos.fy*H/2;P.fix=1}});
   const itOf=id=>its.find(i=>i.id===id),Rr=id=>(itOf(id).parent?20:30);
-  const labBox=id=>{const it=itOf(id),p=pos[id],r=Rr(id),pp=it.parent&&pos[it.parent],tw=itShort(it.q).length*(it.parent?6.1:7)+8,h=22;
+  const labBox=id=>{const it=itOf(id),p=pos[id],r=Rr(id),pp=it.parent&&pos[it.parent],tw=itLab(it).length*(it.parent?6.1:7)+8,h=22;
     if(pp){let right=p.x>=pp.x;if(right&&p.x+r+7+tw>W-4)right=false;else if(!right&&p.x-r-7-tw<4)right=true;p.side=right?1:-1;return right?{x0:p.x+r+5,x1:p.x+r+9+tw,y0:p.y-h/2,y1:p.y+h/2}:{x0:p.x-r-9-tw,x1:p.x-r-5,y0:p.y-h/2,y1:p.y+h/2}}
     const up=p.y<cy;return {x0:p.x-tw/2,x1:p.x+tw/2,y0:up?p.y-r-24:p.y+r+4,y1:up?p.y-r-6:p.y+r+22}};
   {const ids=its.map(i=>i.id).filter(id=>pos[id]);
@@ -1648,7 +1660,7 @@ function webSVG(s,sy,st){const M=innerWidth<700,its=s.iterations||[],W=M?460:820
      <text x="${p.x}" y="${p.y+(itPending(it)&&!it.parent?-1:4)}" text-anchor="middle" fill="${it.status==='Done'&&d!=null?(d>=0?'#46b37b':'#e5534b'):c}" font-size="${it.parent?9.5:11}" font-weight="600" font-family="JetBrains Mono">${inner}</text>
      ${itPending(it)&&!it.parent?`<text x="${p.x}" y="${p.y+13}" text-anchor="middle" fill="#e0b23f" font-size="8.5" font-weight="700">APPROVE?</text>`:''}
      ${itStale(s,it)?`<g><circle cx="${p.x+r*.75}" cy="${p.y-r*.75}" r="8" fill="#4f8fe8"/><text x="${p.x+r*.75}" y="${p.y-r*.75+3.5}" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">↻</text></g>`:''}
-     <text x="${pp?(p.side>0?p.x+r+7:p.x-r-7):p.x}" y="${pp?p.y+4:up?p.y-r-10:p.y+r+17}" text-anchor="${pp?(p.side>0?'start':'end'):'middle'}" fill="${sel?'#ece9e3':'#c9c6bf'}" font-size="${it.parent?11:12.5}" font-weight="${it.parent?500:600}">${esc(itShort(it.q))}</text></g>`};
+     <text x="${pp?(p.side>0?p.x+r+7:p.x-r-7):p.x}" y="${pp?p.y+4:up?p.y-r-10:p.y+r+17}" text-anchor="${pp?(p.side>0?'start':'end'):'middle'}" fill="${sel?'#ece9e3':'#c9c6bf'}" font-size="${it.parent?11:12.5}" font-weight="${it.parent?500:600}">${esc(itLab(it))}</text></g>`};
   const core=`<circle cx="${cx}" cy="${cy}" r="92" fill="url(#core)"/><g class="wcore" onpointerdown="webDown(event,'${s.id}','',${cx},${cy})"><circle cx="${cx}" cy="${cy}" r="66" fill="transparent"/><circle cx="${cx}" cy="${cy}" r="58" fill="#15181d" stroke="#46b37b" stroke-width="2.5"/><text x="${cx}" y="${cy-14}" text-anchor="middle" fill="#46b37b" font-size="10.5" font-weight="600" letter-spacing="1.2">${sy.status==='Active'?'LIVE':String(sy.status||'').toUpperCase()}</text><text x="${cx}" y="${cy+6}" text-anchor="middle" fill="#ece9e3" font-size="${sy.name.length>14?12:15}" font-weight="700">${esc(sy.name.length>18?sy.name.slice(0,17)+'…':sy.name)}</text><text x="${cx}" y="${cy+23}" text-anchor="middle" fill="#8d939c" font-size="11" font-family="JetBrains Mono">${st.n?fmtR(st.ev)+' · '+st.n:'no trades'}</text><circle cx="${cx+44}" cy="${cy+42}" r="12" fill="#e4572e"/><text x="${cx+44}" y="${cy+46.5}" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">+</text></g>`;
   return `<svg viewBox="0 0 ${W} ${H}" class="websvg" oncontextmenu="return false"><defs><filter id="gl"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><radialGradient id="core"><stop offset="0" stop-color="#46b37b" stop-opacity=".3"/><stop offset="1" stop-color="#46b37b" stop-opacity="0"/></radialGradient></defs>
    <circle cx="${cx}" cy="${cy}" r="150" fill="none" stroke="#262b33" stroke-dasharray="2 6"/>${M?'':`<circle cx="${cx}" cy="${cy}" r="245" fill="none" stroke="#1e2228" stroke-dasharray="2 8"/>`}
@@ -1673,27 +1685,63 @@ function webDown(e,sid,par,x,y){const svg=e.currentTarget.ownerSVGElement,g=e.cu
     if(Math.hypot((w.px||x)-x,(w.py||y)-y)<50){const l=svg.querySelector('#wdrag');l.setAttribute('d','');svg.querySelector('#wdragn').setAttribute('r',0);return}webPop(w,ev)};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)}
 function webReset(sid){const s=saGet(sid);(s.iterations||[]).forEach(i=>{delete i.pos});saTouch(s);render()}
+/* idea types (v47): every new idea says what it does to the live rules — Replace a part, Add something, or Remove a part */
+const IT_TYPES=[['replace','Replace','⇄','Swap one part of the rules for something else'],['add','Add','＋','Add a new rule or filter on top'],['remove','Remove','−','Take one part of the rules away']];
+let ITTYPE='add',ITF=null;
+const clean1=t=>String(t||'').replace(/\*\*/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').trim();
+const studySys=s=>(S.systems||[]).find(x=>x.id===s.sysId);
+function ruleParts(sy){const R=sy&&sysRules(sy);if(!R)return [];const out=[];
+  RULE_SECS.forEach(([k,lab])=>{const items=[];pbText(R.P[k]||'').split('\n').map(l=>l.trim()).filter(l=>l&&!/^-{3,}$/.test(l)).forEach(l=>l.split(/(?<=[.!?])\s+(?=[A-Z*])/).forEach(x=>{x=x.trim();if(x.length>2)items.push(x)}));if(items.length)out.push({k,lab,items})});
+  [['good','↑ Adds EV box'],['bad','↓ Removes EV box']].forEach(([k,lab])=>{if(R.cf[k].length)out.push({k,lab,items:R.cf[k]})});return out}
+const secLab=k=>k==='good'?'Adds EV box':k==='bad'?'Removes EV box':(RULE_SECS.find(x=>x[0]===k)||[0,k])[1];
+function itFormHTML(){const s=saGet(ITF.sid),sy=studySys(s),parts=ruleParts(sy),t=ITTYPE,its=s.iterations||[];
+  const partSel=lab=>`<label class="f">${lab}<select id="itPart" onchange="itFormSync()"><option value="">Choose…</option>${parts.map(g=>`<optgroup label="${esc(g.lab)}">${g.items.map((x,i)=>`<option value="${g.k}|${i}">${esc(clean1(x).slice(0,95))}</option>`).join('')}</optgroup>`).join('')}</select></label>`;
+  const whereSel=`<label class="f">Where it goes<select id="itPart" onchange="itFormSync()">${RULE_SECS.map(([k,l])=>`<option value="${k}|-1">${l}</option>`).join('')}<option value="good|-1">↑ Adds EV box</option><option value="bad|-1">↓ Removes EV box</option></select></label>`;
+  return `<div class="lab">New idea ${ITF.par?'· under '+esc(itShort((its.find(i=>i.id===ITF.par)||{}).q)):'on the live system'}</div>
+   <div class="ittype">${IT_TYPES.map(([k,n,ic,h])=>`<button type="button" class="${t===k?'on':''}" onclick="ITTYPE='${k}';itFormRedraw()" title="${h}"><i>${ic}</i>${n}</button>`).join('')}</div>
+   <div class="sub" style="font-size:12px;margin:-2px 0 6px">${IT_TYPES.find(x=>x[0]===t)[3]}</div>
+   ${!parts.length&&t!=='add'?'<div class="sub">No playbook page with rules for this system yet.</div>':t==='add'?whereSel:partSel(t==='replace'?'What’s being replaced':'What’s being taken away')}
+   <div id="itCur"></div>
+   ${t!=='remove'?`<label class="f">${t==='replace'?'Replace it with':'The new rule or filter'}<input id="itNewTxt" placeholder="${t==='replace'?'e.g. Stop at the other side of the range':'e.g. No entries on Mondays'}" oninput="itFormSync()"></label>`:''}
+   <label class="f">Question <span class="sub">(optional — made for you)</span><input id="itQ" oninput="dupCheck()"></label>
+   <div class="row" style="gap:8px;flex-wrap:wrap"><label class="f" style="flex:1;min-width:120px">Sample<select id="itT"><option value="50">50 trades</option><option value="100" selected>100 trades</option></select></label>
+   ${ITF.full?`<label class="f" style="flex:1;min-width:160px">Sits under<select id="itP"><option value="">The live system</option>${its.map(i=>`<option value="${i.id}" ${ITF.par===i.id?'selected':''}>${esc(itShort(i.q))}</option>`).join('')}</select></label>`:`<input type="hidden" id="itP" value="${ITF.par||''}">`}</div>
+   <div id="itDup"></div>
+   <div class="row" style="gap:8px;margin-top:10px"><button class="btn pri sm" onclick="itNew('${ITF.sid}')">${ITF.full?'Create':'Add to the web'}</button><button class="btn sm" onclick="ITF=null;SYSNEW=false;render()">Cancel</button></div>`}
+function itFormRedraw(){const b=$('#itForm');if(!b)return;const keep={q:($('#itQ')||{}).value,n:($('#itNewTxt')||{}).value};b.innerHTML=itFormHTML();if(keep.q)$('#itQ').value=keep.q;if(keep.n&&$('#itNewTxt'))$('#itNewTxt').value=keep.n;itFormSync()}
+function itPick(){const s=saGet(ITF.sid),v=($('#itPart')||{}).value||'';if(!v)return null;const[k,i]=v.split('|'),g=ruleParts(studySys(s)).find(x=>x.k===k);return{k,old:+i>=0&&g?g.items[+i]:''}}
+function itAutoQ(){const p=itPick(),n=(($('#itNewTxt')||{}).value||'').trim(),sh=t=>{t=clean1(t);return t.length>55?t.slice(0,54)+'…':t};
+  if(ITTYPE==='replace')return p&&p.old&&n?`Replace “${sh(p.old)}” with “${sh(n)}”?`:'';if(ITTYPE==='remove')return p&&p.old?`Remove “${sh(p.old)}”?`:'';return n&&p?`Add to ${secLab(p.k)}: “${sh(n)}”?`:''}
+function itFormSync(){const p=itPick(),cur=$('#itCur');if(cur)cur.innerHTML=p&&p.old&&ITTYPE!=='add'?`<div class="itcur ${ITTYPE}"><span class="lab">${secLab(p.k)} · now</span><div>${inline(p.old)}</div></div>`:'';const q=$('#itQ');if(q)q.placeholder=itAutoQ()||'What do you want to find out?';dupCheck()}
+function itTypeLine(it){if(!it.type)return '';const t=it.part||{},o=clean1(t.old),n=clean1(it.newTxt);
+  return `<div class="itchg ${it.type}"><span class="itty">${(IT_TYPES.find(x=>x[0]===it.type)||[0,''])[1]} · ${esc(secLab(t.k))}</span>${it.type==='replace'?`<div><span class="m">${esc(o)}</span><span class="ar">→</span><span class="p">${esc(n)}</span></div>`:it.type==='remove'?`<div><span class="m">${esc(o)}</span></div>`:`<div><span class="p">+ ${esc(n)}</span></div>`}</div>`}
+function itDefChange(it,v){const t=it.part||{},box=t.k==='good'||t.k==='bad';
+  if(!it.type)return{kind:v==='−EV'?'bad':'rule',section:'entry',mode:'line',text:it.variant||it.q};
+  if(v==='−EV')return{kind:'bad',mode:'line',text:it.type==='remove'?'Keep: '+clean1(t.old):'Don’t: '+clean1(it.newTxt)};
+  if(it.type==='add')return box?{kind:t.k,mode:'line',text:clean1(it.newTxt)}:{kind:'rule',section:t.k,mode:'line',text:it.newTxt};
+  return{kind:box?t.k:'rule',section:box?'':t.k,mode:it.type==='replace'?'replaceLine':'removeLine',old:t.old,text:it.type==='replace'?it.newTxt:''}}
+
 function webPop(w,ev){const card=w.svg.closest('.webcard'),old=card.querySelector('.wpop');if(old)old.remove();const s=saGet(w.sid),par=w.par&&(s.iterations||[]).find(i=>i.id===w.par);
   const pop=document.createElement('div');pop.className='wpop';const r=card.getBoundingClientRect();
   if(ev&&innerWidth>700){pop.style.left=Math.max(8,Math.min(r.width-330,ev.clientX-r.left-160))+'px';pop.style.top=Math.max(40,Math.min(r.height-260,ev.clientY-r.top+18))+'px'}else pop.classList.add('dock');
-  pop.innerHTML=`<div class="lab">New idea ${par?'· under '+esc(itShort(par.q)):'on the live system'}</div><input id="itQ" placeholder="What do you want to test? e.g. Skip Mondays" oninput="dupCheck()"><input id="itV" placeholder="The rule change (optional)" oninput="dupCheck()"><input type="hidden" id="itP" value="${w.par||''}"><select id="itT" class="mini" style="margin-top:6px"><option value="50">50 trades</option><option value="100" selected>100 trades</option></select><div id="itDup"></div>
-   <div class="row" style="gap:8px;margin-top:10px"><button class="btn pri sm" onclick="itNew('${w.sid}')">Add to the web</button><button class="btn sm" onclick="render()">Cancel</button></div>`;
-  card.appendChild(pop);setTimeout(()=>{const q=$('#itQ');if(q)q.focus()},20)}
+  ITF={sid:w.sid,par:w.par||'',full:0};pop.innerHTML=`<div id="itForm">${itFormHTML()}</div>`;
+  card.appendChild(pop);itFormSync();setTimeout(()=>{const q=$('#itNewTxt')||$('#itPart');if(q)q.focus()},20)}
 function selCard(s,it){const r=itStats(it),v=itVerdict(it),d=r.varEV!=null&&r.baseEV!=null?r.varEV-r.baseEV:null,ch=(s.changelog||[]).filter(c=>c.iterId===it.id&&!c.undone),par=(s.iterations||[]).find(p=>p.id===it.parent);
   return `<div class="selcard"><div class="row between wrap" style="gap:8px"><div><div class="lab">${esc(it.status)}${par?' · under '+esc(itShort(par.q)):''}</div><b style="font-size:15.5px">${esc(it.q||'Untitled')}</b></div><button class="x" onclick="SYSSEL=null;render()">✕</button></div>
-   ${it.variant?`<div class="sub" style="margin-top:4px">Variant: ${esc(it.variant)}</div>`:''}
+   ${it.type?itTypeLine(it):it.variant?`<div class="sub" style="margin-top:4px">Variant: ${esc(it.variant)}</div>`:''}
    <div class="selstats"><span>Sample <b class="num">${r.n}/${it.target||100}</b></span><span>Baseline <b class="num">${r.baseEV==null?'—':fmtR(r.baseEV)}</b></span><span>Variant <b class="num">${r.varEV==null?'—':fmtR(r.varEV)}</b></span><span>Verdict <b style="color:${vCol(v)}">${v}</b>${d!=null?` <b class="num" style="color:${d>=0?'var(--up)':'var(--dn)'}">${fmtR(d)}</b>`:''}</span></div>
    ${ch.length?`<div class="selcite">✓ In the live rules: ${ch.map(c=>`<b>${esc(c.kind==='good'?'Adds EV box':c.kind==='bad'?'Removes EV box':(RULE_SECS.find(x=>x[0]===c.section)||[0,c.section])[1])}</b> · ${nice(c.date,{day:'numeric',month:'short'})}`).join(', ')}</div>`:''}
    ${itStale(s,it)?`<div class="selstale">↻ The rules changed after this was tested${it.decision==='rejected'||v==='−EV'?' — it might help now':''}. <button class="btn sm" onclick="itRecheck('${s.id}','${it.id}')">Re-check on the new rules</button></div>`:''}
    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">${it.tableId?`<button class="btn sm" onclick="openTable('${it.tableId}')">Open data ▦</button>`:''}${it.pageId?`<button class="btn sm" onclick="openPage('${it.pageId}')">Open its page</button>`:''}<a class="btn sm" href="#sa/${s.id}/it">Edit in Iterations</a><button class="btn sm" onclick="ITPAR='${it.id}';SYSNEW=true;location.hash='sa/${s.id}/it'">+ Branch off this</button></div></div>`}
 /* approval: nothing changes in the rules without your yes */
-function apprCard(s,sy,it,R){const r=itStats(it),v=itVerdict(it),ch=it.change||(it.change={kind:v==='−EV'?'bad':'rule',section:'entry',mode:'line',text:it.variant||it.q}),A=`'${s.id}','${it.id}'`;
+function apprCard(s,sy,it,R){const r=itStats(it),v=itVerdict(it),ch=it.change||(it.change=itDefChange(it,v)),A=`'${s.id}','${it.id}'`,fixed=it.type&&v==='+EV';
   const cur=R&&ch.kind==='rule'?plain(R.P[ch.section]||''):'';
   return `<div class="card appr"><div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><div class="sadi" style="--sc:var(--warn)">!</div><div style="flex:1;min-width:200px"><b style="font-size:15px">Finished: ${esc(String(it.q||'').slice(0,80))}</b><div class="sub">${r.n} trades · baseline ${r.baseEV==null?'—':fmtR(r.baseEV)} → variant <span style="color:${vCol(v)}">${r.varEV==null?'—':fmtR(r.varEV)}</span> · ${v}</div></div></div>
-   <div class="apprgrid"><label class="f">Where it goes<select onchange="itChg(${A},'kind',this.value)"><option value="rule" ${ch.kind==='rule'?'selected':''}>Change a rule</option><option value="good" ${ch.kind==='good'?'selected':''}>↑ Adds EV box</option><option value="bad" ${ch.kind==='bad'?'selected':''}>↓ Removes EV box</option></select></label>
+   ${fixed?`<div class="apprwhat"><span class="lab">This changes the live rules</span>${itTypeLine({...it,newTxt:ch.text})}</div>`:''}
+   <div class="apprgrid" ${fixed?'style="display:none"':''}><label class="f">Where it goes<select onchange="itChg(${A},'kind',this.value)"><option value="rule" ${ch.kind==='rule'?'selected':''}>Change a rule</option><option value="good" ${ch.kind==='good'?'selected':''}>↑ Adds EV box</option><option value="bad" ${ch.kind==='bad'?'selected':''}>↓ Removes EV box</option></select></label>
     ${ch.kind==='rule'?`<label class="f">Rule<select onchange="itChg(${A},'section',this.value)">${RULE_SECS.map(([k,l])=>`<option value="${k}" ${ch.section===k?'selected':''}>${l}</option>`).join('')}</select></label><label class="f">How<select onchange="itChg(${A},'mode',this.value)"><option value="line" ${ch.mode!=='replace'?'selected':''}>Add as a new line</option><option value="replace" ${ch.mode==='replace'?'selected':''}>Replace the whole rule</option></select></label>`:''}</div>
-   <div class="diff">${ch.kind==='rule'&&ch.mode==='replace'&&cur?`<div><span class="sub">Now&nbsp;</span><span class="m">${esc(cur.slice(0,240))}</span></div>`:ch.kind==='rule'&&cur?`<div class="sub">${esc(cur.slice(0,240))}</div>`:''}
-    <textarea ${auto} rows="2" placeholder="The wording that goes into the playbook" oninput="itChg(${A},'text',this.value,1)">${esc(ch.text||'')}</textarea></div>
+   <div class="diff">${fixed?'':ch.kind==='rule'&&ch.mode==='replace'&&cur?`<div><span class="sub">Now&nbsp;</span><span class="m">${esc(cur.slice(0,240))}</span></div>`:ch.kind==='rule'&&cur?`<div class="sub">${esc(cur.slice(0,240))}</div>`:''}
+    ${ch.mode==='removeLine'?'<div class="sub">It will be taken out of the playbook.</div>':`<textarea ${auto} rows="2" placeholder="The wording that goes into the playbook" oninput="itChg(${A},'text',this.value,1)">${esc(ch.text||'')}</textarea>`}</div>
    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn g" onclick="itApprove(${A})">Approve → update the rules</button><button class="btn" onclick="itDecide(${A},'rejected')">Don’t add it</button><button class="btn" onclick="SYSSEL='${it.id}';render()">Show in web</button></div></div>`}
 function itChg(sid,iid,k,v,quiet){const s=saGet(sid),it=s.iterations.find(x=>x.id===iid);it.change=it.change||{};it.change[k]=v;saTouch(s);if(!quiet)render()}
 function itDecide(sid,iid,d){const s=saGet(sid),it=s.iterations.find(x=>x.id===iid);it.decision=d;it.decidedAt=today();saTouch(s);render()}
@@ -1705,11 +1753,16 @@ function pbBox(md,g,text){const key=g==='good'?/increases/i:/decreases/i,i=md.se
     if(b){const at=i+b.index+b[0].lastIndexOf('</aside>');return md.slice(0,at).replace(/\s*$/,'\n')+`- ${text}\n\n`+md.slice(at)}
     return md.slice(0,i)+rest.replace(/\n/,`\n\n<aside>\n\n${g==='good'?'↑ INCREASES PROBABILITY':'↓ DECREASES PROBABILITY'}\n\n- ${text}\n\n</aside>\n`)}
   return md.trimEnd()+`\n\n### Confluences -\n\n<aside>\n\n${g==='good'?'↑ INCREASES PROBABILITY':'↓ DECREASES PROBABILITY'}\n\n- ${text}\n\n</aside>\n`}
-function itApprove(sid,iid){const s=saGet(sid),it=s.iterations.find(x=>x.id===iid),sy=(S.systems||[]).find(x=>x.id===s.sysId),R=sy&&sysRules(sy),ch=it.change||{};const text=String(ch.text||'').trim();if(!text)return toast('Write the wording first');
+function itApprove(sid,iid){const s=saGet(sid),it=s.iterations.find(x=>x.id===iid),sy=(S.systems||[]).find(x=>x.id===s.sysId),R=sy&&sysRules(sy),ch=it.change||{};const text=String(ch.text||'').trim();if(!text&&ch.mode!=='removeLine')return toast('Write the wording first');
   if(!R)return toast('Make a Playbook page for this system first');const p=pageOf(R.x.id),old=p.md;let md=old;
-  if(ch.kind==='rule'){md=pbSec(old,ch.section,prev=>ch.mode==='replace'?text:(prev.trim()?prev.trim()+'\n\n':'')+text).md}else md=pbBox(old,ch.kind,text);
+  if(ch.mode==='replaceLine'||ch.mode==='removeLine'){const o=ch.old||'';if(!o||!old.includes(o))return toast('That part has changed in the playbook since — edit it there');
+    const ci=ch.kind==='rule'?-1:old.search(/^#{2,4}\s+confluences/im),at=old.indexOf(o,ci<0?0:ci),i2=at<0?old.indexOf(o):at;
+    if(ch.mode==='replaceLine'){const tx=/[.!?]$/.test(o.trim())&&!/[.!?]$/.test(text)?text+'.':text;md=old.slice(0,i2)+tx+old.slice(i2+o.length)}
+    else{let a=old.slice(0,i2),b=old.slice(i2+o.length);if(ch.kind!=='rule'){a=a.replace(/[ \t]*[-*]\s*$/,'');b=b.replace(/^[ \t]*\n/,'')}else{a=a.replace(/[ \t]+$/,'');b=b.replace(/^[ \t]+/,'')}md=(a+b).replace(/\n{3,}/g,'\n\n')}}
+  else if(ch.kind==='rule'){md=pbSec(old,ch.section,prev=>ch.mode==='replace'?text:(prev.trim()?prev.trim()+'\n\n':'')+text).md}else md=pbBox(old,ch.kind,text);
   setPageMd(R.x.id,md);s.rev=(s.rev||0)+1;s.changelog=s.changelog||[];
-  s.changelog.push({id:'cl'+hex32().slice(0,8),date:today(),text:(ch.kind==='good'?'Adds EV: ':ch.kind==='bad'?'Removes EV: ':(RULE_SECS.find(x=>x[0]===ch.section)||[0,''])[1]+': ')+text,iterId:iid,kind:ch.kind==='rule'?'rule':ch.kind,section:ch.kind==='rule'?ch.section:'',pid:R.x.id,prevMd:old,rev:s.rev});
+  const where=secLab(ch.kind==='rule'?ch.section:ch.kind);
+  s.changelog.push({id:'cl'+hex32().slice(0,8),date:today(),text:ch.mode==='replaceLine'?`${where}: “${clean1(ch.old)}” → “${text}”`:ch.mode==='removeLine'?`Removed from ${where}: “${clean1(ch.old)}”`:(ch.kind==='good'?'Adds EV: ':ch.kind==='bad'?'Removes EV: ':where+': ')+text,iterId:iid,kind:ch.kind==='rule'?'rule':ch.kind,section:ch.kind==='rule'?ch.section:'',pid:R.x.id,prevMd:old,rev:s.rev});
   it.decision='approved';it.decidedAt=today();saTouch(s);save();syncSoon();toast('Rules updated');SYSSEL=iid;render()}
 function clUndo(sid,cid){const s=saGet(sid),c=s.changelog.find(x=>x.id===cid);if(!c||!c.prevMd)return;const later=s.changelog.filter(x=>x.pid===c.pid&&!x.undone&&(x.rev||0)>(c.rev||0));if(later.length)return toast('Undo the newer change first');
   setPageMd(c.pid,c.prevMd);c.undone=today();const it=s.iterations.find(x=>x.id===c.iterId);if(it){it.decision=''}s.rev=(s.rev||0)+1;saTouch(s);save();syncSoon();toast('Change undone');render()}
@@ -1721,25 +1774,27 @@ function itRecheck(sid,iid){const s=saGet(sid),o=s.iterations.find(x=>x.id===iid
   const n={id:'it'+hex32().slice(0,8),q,variant:o.variant,status:'Planned',target:o.target||100,tableId:tid,result:{},verdict:'',created:today(),parent:o.id,rev:s.rev||0};s.iterations.push(n);o.rechecked=n.id;SYSSEL=n.id;saTouch(s);toast('Re-check added under the old test');render()}
 /* ---- iterations list ---- */
 function sysIters(s){const its=s.iterations||[];
-  return `<div class="row between wrap" style="gap:10px;margin-bottom:12px"><span class="sub">Test each idea against the current rules on 50–100 trades · several can run at once</span><button class="btn pri sm" onclick="SYSNEW=!SYSNEW;ITPAR='';render();setTimeout(()=>{const e=$('#itQ');if(e)e.focus()},30)">+ New idea</button></div>
-  ${SYSNEW?`<div class="card sanew"><div class="lab">New idea to test</div><div class="itform"><label class="f">Question<input id="itQ" placeholder="e.g. Does skipping Monday entries raise EV?" oninput="dupCheck()"></label><label class="f">Variant rule<input id="itV" placeholder="e.g. No entries on Mondays (London time)" oninput="dupCheck()"></label>
-    <label class="f">Sample target<select id="itT"><option value="50">50 trades (minimum)</option><option value="100" selected>100 trades (solid)</option></select></label><label class="f">Sits under<select id="itP"><option value="">The live system</option>${its.map(i=>`<option value="${i.id}" ${ITPAR===i.id?'selected':''}>${esc(itShort(i.q))}</option>`).join('')}</select></label></div>
-    <div id="itDup"></div><div class="row" style="gap:8px;margin-top:10px"><button class="btn pri" onclick="itNew('${s.id}')">Create</button><button class="btn" onclick="SYSNEW=false;render()">Cancel</button></div><div class="sub" style="margin-top:8px">Comes with its own data table: one row per trade, the R under today’s rules and the R with the change.</div></div>`:''}
+  return `<div class="row between wrap" style="gap:10px;margin-bottom:12px"><span class="sub">Test each idea against the current rules on 50–100 trades · several can run at once</span><button class="btn pri sm" onclick="SYSNEW=!SYSNEW;ITPAR='';ITF=null;render()">+ New idea</button></div>
+  ${SYSNEW?(()=>{if(!ITF||!ITF.full||ITF.sid!==s.id)ITF={sid:s.id,par:ITPAR,full:1};setTimeout(itFormSync,0);return `<div class="card sanew"><div id="itForm">${itFormHTML()}</div><div class="sub" style="margin-top:8px">Comes with its own data table: one row per trade, the R with today’s rules and the R with the change.</div></div>`})():''}
   ${its.length?its.map((it,k)=>itCard(s,it,k)).join(''):SYSNEW?'':`<div class="card"><div class="empty">No ideas yet. Each one you test on this system joins its web.</div></div>`}`}
 function itCard(s,it,k){const r=itStats(it),v=itVerdict(it),c=(IT_ST.find(x=>x[0]===it.status)||IT_ST[0])[1],tg=it.target||100,p=Math.min(100,r.n/tg*100),d=r.varEV!=null&&r.baseEV!=null?r.varEV-r.baseEV:null,A=`'${s.id}','${it.id}'`,par=(s.iterations||[]).find(x=>x.id===it.parent);
   const state=it.decision==='approved'?'<span class="sub">✓ In the live rules</span>':it.decision==='rejected'?'<span class="sub">Not added</span>':itPending(it)?`<a class="btn sm pri" href="#sa/${s.id}/web" onclick="SYSSEL='${it.id}'">Review &amp; approve →</a>`:'';
   return `<div class="card itcard" style="--sc:${c}"><div class="ithead"><span class="itn">#${k+1}</span><select class="sast" onchange="itSet(${A},'status',this.value)">${IT_ST.map(([o])=>`<option ${it.status===o?'selected':''}>${o}</option>`).join('')}</select><span class="itv" style="--vc:${vCol(v)}">${v}${it.verdict?'':' <small>auto</small>'}</span>${itStale(s,it)?'<span class="itv" style="--vc:var(--blue)">↻ rules changed since</span>':''}${par?`<span class="sub">under ${esc(itShort(par.q))}</span>`:''}<span style="flex:1"></span>
     ${it.tableId?`<button class="btn sm" onclick="openTable('${it.tableId}')">Open data ▦</button>`:''}<button class="x" title="Delete" onclick="if(this.dataset.s)itDel(${A});else{this.dataset.s=1;this.textContent='Delete?';this.classList.add('warn')}">✕</button></div>
    <textarea ${auto} rows="1" class="itq" placeholder="The question…" oninput="itSet(${A},'q',this.value,1);this.style.height='auto';this.style.height=this.scrollHeight+'px'">${esc(it.q||'')}</textarea>
-   <div class="itvar"><span class="lab">Variant rule</span><textarea ${auto} rows="1" placeholder="What changes vs the current rules" oninput="itSet(${A},'variant',this.value,1);this.style.height='auto';this.style.height=this.scrollHeight+'px'">${esc(it.variant||'')}</textarea></div>
+   ${it.type?itTypeLine(it):`<div class="itvar"><span class="lab">Variant rule</span><textarea ${auto} rows="1" placeholder="What changes vs the current rules" oninput="itSet(${A},'variant',this.value,1);this.style.height='auto';this.style.height=this.scrollHeight+'px'">${esc(it.variant||'')}</textarea></div>`}
    <div class="itprog"><div class="row between"><span class="lab">Sample</span><span class="num sub"><b style="color:var(--ink)">${r.n}</b> / ${tg} trades</span></div><div class="itbar big"><i style="width:${p}%"></i><b style="left:${50/tg*100}%" title="50 minimum"></b></div>
     <div class="row between sub" style="font-size:11.5px;margin-top:4px"><span>${r.n<50?50-r.n+' more to the 50 minimum':r.n<tg?tg-r.n+' more to target':'Target reached'}</span><span>Target <select class="mini" onchange="itSet(${A},'target',+this.value)">${[50,100].map(n=>`<option ${tg===n?'selected':''}>${n}</option>`).join('')}</select></span></div></div>
    <div class="itres"><div><span class="lab">Current rules EV</span><b class="num ${r.baseEV==null?'':cls(r.baseEV)}">${r.baseEV==null?'—':fmtR(r.baseEV)}</b></div><div class="itarrow">→</div><div><span class="lab">With the change</span><b class="num ${r.varEV==null?'':cls(r.varEV)}">${r.varEV==null?'—':fmtR(r.varEV)}</b></div><div class="itdiff" style="--vc:${d==null?'var(--mute)':d>0?'var(--up)':'var(--dn)'}"><span class="lab">Difference</span><b class="num">${d==null?'—':fmtR(d)}</b></div></div>
    <div class="itfoot"><label class="sub">Verdict <select class="mini" onchange="itSet(${A},'verdict',this.value)"><option value="" ${!it.verdict?'selected':''}>Auto</option>${['+EV','−EV','Not enough data'].map(o=>`<option ${it.verdict===o?'selected':''}>${o}</option>`).join('')}</select></label>${state}</div></div>`}
-function itNew(sid){const s=saGet(sid),q=($('#itQ').value||'').trim();if(!q)return toast('Write the question first');const v=(($('#itV')||{}).value||'').trim(),tg=+(($('#itT')||{}).value)||100,par=$('#itP')?$('#itP').value:'',now=new Date().toISOString(),tid=hex32();
-  S.tableEdits[tid]={title:'Iteration · '+q.slice(0,60),cols:['Trade','Date','Asset','Baseline R','Variant R','Notes'],meta:[{t:'title'},{t:'date'},{t:'text'},{t:'num',f:'#'},{t:'num',f:'#'},{t:'text'}],rows:[],links:[],at:now};
-  const dp=s.pages.data,p=pageOf(dp)||{title:s.name+' · data',md:''};S.pageEdits[dp]={...(S.pageEdits[dp]||{}),title:p.title,md:(p.md?p.md.trimEnd()+'\n\n':'')+`### ${q}\n[Iteration · ${q.slice(0,60)}](#t:${tid})`,at:now};
-  s.iterations=s.iterations||[];const id='it'+hex32().slice(0,8);s.iterations.push({id,q,variant:v,status:'Planned',target:tg,tableId:tid,result:{},verdict:'',created:today(),parent:par,rev:s.rev||0});SYSNEW=false;ITPAR='';SYSSEL=id;saTouch(s);render()}
+function itNew(sid){const s=saGet(sid),p=itPick(),nt=(($('#itNewTxt')||{}).value||'').trim(),t=ITTYPE;
+  if(t!=='add'&&(!p||!p.old))return toast(t==='replace'?'Pick what’s being replaced':'Pick what’s being taken away');if(t!=='remove'&&!nt)return toast(t==='replace'?'Write what replaces it':'Write the new rule');
+  const q=(($('#itQ')||{}).value||'').trim()||itAutoQ(),tg=+(($('#itT')||{}).value)||100,par=$('#itP')?$('#itP').value:'',now=new Date().toISOString(),tid=hex32();
+  const variant=t==='replace'?`Replace “${clean1(p.old)}” with “${nt}”`:t==='remove'?`Remove “${clean1(p.old)}”`:`Add to ${secLab(p.k)}: ${nt}`;
+  S.tableEdits[tid]={title:'Idea · '+q.slice(0,60),cols:['Trade','Date','Asset','Current rules R','With change R','Notes'],meta:[{t:'title'},{t:'date'},{t:'text'},{t:'num',f:'#'},{t:'num',f:'#'},{t:'text'}],rows:[],links:[],at:now};
+  const dp=s.pages.data,pg=pageOf(dp)||{title:s.name+' · data',md:''};S.pageEdits[dp]={...(S.pageEdits[dp]||{}),title:pg.title,md:(pg.md?pg.md.trimEnd()+'\n\n':'')+`### ${q}\n[Idea · ${q.slice(0,60)}](#t:${tid})`,at:now};
+  s.iterations=s.iterations||[];const id='it'+hex32().slice(0,8);s.iterations.push({id,q,variant,type:t,part:{k:p.k,old:p.old||''},newTxt:nt,status:'Planned',target:tg,tableId:tid,result:{},verdict:'',created:today(),parent:par,rev:s.rev||0});
+  SYSNEW=false;ITPAR='';ITF=null;SYSSEL=id;saTouch(s);render()}
 function itSet(sid,iid,k,v,quiet){const s=saGet(sid),it=s&&(s.iterations||[]).find(x=>x.id===iid);if(!it)return;it[k]=v;
   if(k==='status'&&v==='Testing'&&it.status!=='Done')it.rev=s.rev||0;if(k==='status'&&v==='Done'){it.result=itStats(it);it.doneAt=today()}saTouch(s);if(!quiet)render()}
 function itDel(sid,iid){const s=saGet(sid);s.iterations=(s.iterations||[]).filter(x=>x.id!==iid);(s.iterations||[]).forEach(x=>{if(x.parent===iid)x.parent=''});saTouch(s);render()}
