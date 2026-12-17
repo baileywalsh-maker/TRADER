@@ -54,3 +54,5 @@ Data lives in the browser (localStorage key `trader_data_v1`) and syncs with the
 - NYO 5min drive V3 deleted (v45): removed from S.systems, its `it-nyov3*` ideas removed, its playbook page hidden via S.pb {deleted:true} (`pbGone`).
 - Drag out from the live system (or an idea) in the web to add an idea there (`webDown`/`webPop`); short tap = select.
 - Duplicate check also checks every system's playbook Adds/Removes EV lines. Playbook confluence boxes are short do/don't lines; the old long notes sit in a collapsible "Full notes behind these" under them.
+
+- Move ideas (v46): hold an idea ~1s (ring fills) then drag; saves `it.pos` {fx,fy} as a fraction of the half-width/height from the centre. 'Reset layout' clears them. Layout nudges bubbles apart from each other, from the core and from labels (`labBox`) so nothing overlaps; child labels sit beside the bubble on the side with room.
