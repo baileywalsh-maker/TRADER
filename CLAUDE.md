@@ -51,4 +51,6 @@ Data lives in the browser (localStorage key `trader_data_v1`) and syncs with the
 - Web tab: live system in the middle, each iteration a node (parent = branch). Done +EV/−EV iterations without a `decision` show an approval card; Approve writes into the Playbook page (`pbSec` add-line/replace, or `pbBox`), logs a changelog entry with `prevMd` (Undo restores it, newest first), sets `decision:'approved'` and bumps `s.rev`.
 - `s.rev` counts rule changes; `it.rev` = rev when it started testing. Older ones get "↻ rules changed since" + a Re-check button (new child iteration).
 - Duplicate check on new ideas: word-overlap (`simScore`, Dice ≥ 0.34) vs all iterations and SA names/questions.
-- NYO 5min drive V3 (system 40a6…) merged as branch `it-nyov3` (+2 children) in the NYO study; its system status = 'Merged' (hidden from System analysis).
+- NYO 5min drive V3 deleted (v45): removed from S.systems, its `it-nyov3*` ideas removed, its playbook page hidden via S.pb {deleted:true} (`pbGone`).
+- Drag out from the live system (or an idea) in the web to add an idea there (`webDown`/`webPop`); short tap = select.
+- Duplicate check also checks every system's playbook Adds/Removes EV lines. Playbook confluence boxes are short do/don't lines; the old long notes sit in a collapsible "Full notes behind these" under them.
