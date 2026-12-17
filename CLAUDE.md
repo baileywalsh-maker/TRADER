@@ -37,3 +37,11 @@ Data lives in the browser (localStorage key `trader_data_v1`) and syncs with the
 
 ## Sizing log (v41)
 - Calculator saves a snapshot per setup in `S.calcLog` (synced; id `S.calc.pid`, new id on Clear/asset change): balance, 1R + rule, buffer, full/suggested size, cut, expected loss, fees. Trades link via `planId` (set when logged from the calculator, else matched on asset + entry ±0.4% + SL ±0.2% within 36h before open). Trade drawer shows a Sizing box: R risked = size×|entry−SL| ÷ 1R, and why.
+
+## System analysis (v43)
+- SA hub has a Scenario | System switch (device-only, localStorage `trader_samode`).
+- System studies live in `S.sas` with `kind:'system'` (missing kind = scenario). Fixed id `sys-<systems[].id>`, created on first open. Fields: system, sysId, version, iterations[] {id,q,variant,status,target,tableId,result,verdict,doneAt}, changelog[] {id,date,text,iterId,version}, conf {good[],bad[]} {id,text,src}, pages.data.
+- Iteration results come live from its table (columns containing "base" and "variant"); verdict auto = Not enough data under 50, else +EV/−EV by variant vs baseline EV. Snapshot stored in `result` when marked Done. "Adopt" adds a changelog entry and bumps the version.
+- Backtest link = S.bts with the same name (ignoring Vn). Playbook link = pbList name match.
+- Scenario Findings tab: Complete study card (all answered · takeaway · reflection) sets status Done + `completedAt`; Reopen clears it.
+- Collapsible sections in pages: `<details>\n<summary>Title</summary>\n\n…\n</details>`; editor shows `.tgl`, "/" → Collapsible section.

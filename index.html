@@ -438,6 +438,73 @@ body.fson{overflow:hidden}
 .sizing{margin-top:12px;padding:14px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,var(--blue) 8%,var(--panel)),var(--panel) 60%)}
 .szhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:6px}.szhead>div{display:flex;flex-direction:column;gap:2px}.szhead b{font-size:22px;font-weight:600}.szhead em{font-style:normal}
 .szwhy{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--panel2);font-size:13px;line-height:1.5}
+
+/* system analysis (v43) */
+.samode{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:16px;background:var(--panel);border:1px solid var(--line);margin:0 0 18px;max-width:560px}
+.samode button{all:unset;cursor:pointer;padding:10px 14px;border-radius:12px;display:flex;flex-direction:column;gap:2px;transition:.18s;border:1px solid transparent}
+.samode b{font-size:14.5px;color:var(--mute)}.samode span{font-size:11.5px;color:var(--faint)}
+.samode button:hover b{color:var(--ink)}
+.samode button.on{background:linear-gradient(160deg,color-mix(in srgb,var(--seal) 16%,var(--panel2)),var(--panel2));border-color:color-mix(in srgb,var(--seal) 35%,transparent);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.samode button.on b{color:var(--ink)}.samode button.on span{color:var(--mute)}
+.sysgrp{display:flex;align-items:baseline;gap:8px;margin:22px 2px 10px}.sysgrp .lab{font-size:12px}
+.syscard h3{margin:2px 0 0}
+.syskpi{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.syskpi>div{padding:8px 9px;border-radius:10px;background:color-mix(in srgb,var(--panel2) 80%,transparent);display:flex;flex-direction:column;gap:2px;min-width:0}
+.syskpi span{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}.syskpi b{font-size:15px;font-weight:600;white-space:nowrap}
+.sysbt{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);padding:8px 10px;border-radius:10px;border:1px dashed var(--line)}
+.sysbt b{font-size:14px;font-weight:600}.sysbt em{font-style:normal;color:var(--faint)}.sysbt i{font-style:normal;margin-left:auto;font-size:12px}.sysbt i.up{color:var(--up)}.sysbt i.dn{color:var(--dn)}
+.sysver{display:inline-flex;align-items:center;gap:6px;padding:3px 4px 3px 10px;border-radius:99px;border:1px solid var(--line);background:var(--panel2)}
+.sysver span{font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em}.sysver input{width:56px;padding:3px 8px;border-radius:99px;font:600 13px "JetBrains Mono",monospace;text-align:center;border:0;background:var(--panel)}
+.systwo{display:grid;grid-template-columns:1fr 1fr;gap:14px}.systwo>.card{margin:0}
+.cmp{margin-top:8px}.cmpr{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;align-items:baseline}
+.cmpr b{font-weight:600;text-align:right}.cmph{border-top:0;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}.cmph span:not(:first-child){text-align:right}
+.cmpnote{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:13px;background:color-mix(in srgb,var(--c) 10%,transparent);border:1px solid color-mix(in srgb,var(--c) 25%,transparent)}.cmpnote.up{--c:var(--up)}.cmpnote.dn{--c:var(--dn)}
+.sysmini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.sysmini>div{display:flex;flex-direction:column;gap:3px}.sysmini b{font-size:14px}
+.sysnow{display:grid;grid-template-columns:1fr 120px auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px}
+.itbar{position:relative;display:block;height:6px;border-radius:4px;background:var(--panel2);overflow:visible}.itbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--sc,var(--seal));transition:width .4s}
+.itbar.big{height:10px;margin-top:8px}.itbar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--faint);border-radius:2px}
+.itform{display:grid;grid-template-columns:1.3fr 1.3fr .8fr;gap:10px;margin-top:8px}
+.itcard{border-left:3px solid var(--sc);padding-top:14px}
+.ithead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.itn{font:700 12px "JetBrains Mono",monospace;color:var(--mute);padding:3px 8px;border-radius:7px;background:var(--panel2)}
+.itv{font-size:12px;font-weight:600;color:var(--vc);background:color-mix(in srgb,var(--vc) 13%,transparent);padding:4px 10px;border-radius:99px}.itv small{font-weight:400;opacity:.7}
+textarea.itq{resize:none!important;background:none!important;border:0!important;box-shadow:none!important;margin-top:10px;font:600 17px "Inter Tight",Inter,sans-serif;border:0;background:none;padding:4px 0;resize:none;min-height:0}
+.itvar{margin-top:6px;padding:10px 12px;border-radius:10px;background:var(--panel2)}.itvar textarea{resize:none!important;background:none!important;border:0!important;box-shadow:none!important;border:0;background:none;padding:2px 0 0;resize:none;min-height:0;font-size:14px}
+.itprog{margin-top:14px}
+.itres{display:grid;grid-template-columns:1fr auto 1fr 1fr;gap:10px;align-items:end;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--panel2)}
+.itres>div{display:flex;flex-direction:column;gap:3px}.itres b{font-size:20px;font-weight:600}.itarrow{color:var(--faint);font-size:18px;padding-bottom:3px}
+.itdiff{text-align:right;align-items:flex-end}.itdiff b{color:var(--vc)}
+.itfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
+select.mini{padding:3px 22px 3px 8px;font-size:12.5px;border-radius:7px;width:auto;display:inline-block;height:auto}
+.x.warn{color:var(--dn);width:auto;padding:0 6px}
+.cfform{display:grid;grid-template-columns:2fr 1fr 1.3fr auto;gap:8px}
+.cfsrc{margin-left:8px;font-size:11px;padding:2px 8px;border-radius:99px;background:var(--panel2);color:var(--faint);white-space:nowrap;text-decoration:none}.cfsrc.on{color:var(--blue)}
+.pbcfi{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.pbcfi .x{margin-left:auto}
+.tl{position:relative;padding-left:4px}
+.tli{position:relative;display:flex;gap:14px;padding:4px 0 18px}.tli:last-child{padding-bottom:2px}
+.tli::before{content:'';position:absolute;left:6px;top:18px;bottom:-4px;width:2px;background:var(--line)}.tli:last-child::before{display:none}
+.tld{flex:none;width:14px;height:14px;margin-top:3px;border-radius:50%;background:var(--panel);border:3px solid var(--seal);box-sizing:border-box}
+.tlb{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.tlt{font-size:15px;line-height:1.5}
+.sadone{display:block;padding:16px 18px;background:linear-gradient(160deg,color-mix(in srgb,var(--sc) 9%,var(--panel)),var(--panel) 65%)}
+.sadone.is{--sc:var(--up)}
+.sadh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.sadh b{display:block;font-size:15.5px}
+.sadi{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:17px;font-weight:700;color:var(--sc);background:color-mix(in srgb,var(--sc) 15%,transparent);border:1px solid color-mix(in srgb,var(--sc) 30%,transparent)}
+.sadl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sadl>div{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:99px;background:var(--panel2);font-size:13px;color:var(--mute)}
+.sadl i{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--faint);display:grid;place-items:center;font-size:11px;font-style:normal;box-sizing:border-box}
+.sadl .ok{color:var(--ink)}.sadl .ok i{background:var(--up);border-color:var(--up);color:#fff}.sadl em{font-style:normal;font-size:11.5px;color:var(--faint)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.pgdoc .tgl{margin:6px 0}
+.pgdoc .tgs{position:relative;padding:4px 0 4px 26px;font-weight:600;font-size:15.5px}
+.pgdoc .tgs::before{content:'';position:absolute;left:4px;top:50%;width:0;height:0;margin-top:-5px;border-left:7px solid var(--mute);border-top:5px solid transparent;border-bottom:5px solid transparent;transform:rotate(90deg);transition:transform .15s;cursor:pointer}
+.pgdoc .tgl.shut>.tgs::before{transform:none}
+.pgdoc .tgb{padding-left:26px;border-left:1px solid var(--line);margin-left:7px}
+.pgdoc .tgl.shut>.tgb{display:none}
+details.tgv{margin:6px 0}details.tgv>summary{cursor:pointer;font-weight:600;padding:4px 0;list-style:none;display:flex;gap:8px;align-items:center}
+details.tgv>summary::-webkit-details-marker{display:none}details.tgv>summary::before{content:'▸';color:var(--mute);transition:transform .15s}details.tgv[open]>summary::before{transform:rotate(90deg)}
+.tgvb{padding-left:18px;border-left:1px solid var(--line);margin-left:4px}
+@media(max-width:760px){.satabs a{flex:none;padding:12px 10px}.syshead .satabs small{display:none}.syshead .satabs{scrollbar-width:none}.ithead .btn.sm{margin-left:auto}.systwo{grid-template-columns:1fr}.itform,.cfform{grid-template-columns:1fr}.syskpi{grid-template-columns:repeat(2,1fr)}.samode{max-width:none}
+ .itres{grid-template-columns:1fr auto 1fr;}.itres .itdiff{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:baseline;text-align:left;border-top:1px solid var(--line);padding-top:8px}.sysnow{grid-template-columns:1fr 70px auto}}
 </style>
 </head>
 <body>
@@ -453,7 +520,7 @@ body.fson{overflow:hidden}
 <div class="moresh" id="moresh" onclick="if(event.target===this)moreOff()"><div class="moresh-in" id="moreIn"></div></div>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v42';
+const TRADER_VERSION='trader-v43';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -1081,11 +1148,14 @@ function inline(t){if(/^-?\d+\.\d{4,}$/.test(String(t).trim()))t=String(+(+t).to
   t=t.replace(/(^|[\s(])(https?:\/\/[^\s<]+)/g,(m,s,u)=>`${s}<a class="lk" href="${u}" target="_blank" rel="noopener">${u.length>48?u.slice(0,46)+'…':u}</a>`);
   t=t.replace(/\*\*\*([^*]+)\*\*\*/g,'<b><i>$1</i></b>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*{4}/g,'').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<i>$2</i>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/~~([^~]+)~~/g,'<s>$1</s>').replace(/\+\+([^+]+)\+\+/g,'<u>$1</u>');
   return t}
+function detParse(t){const m=t.match(/^\s*<details[^>]*>\s*(?:<summary>([\s\S]*?)<\/summary>)?([\s\S]*?)<\/details>\s*$/);return m?{title:(m[1]||'').trim(),body:(m[2]||'').replace(/^\n+|\n+$/g,'')}:{title:'',body:t}}
 function mdHTML(src,pid,off){let tix=off||0;
   src=(src||'').replace(/<img [^>]*>/g,'').replace(/<\/?u>/g,'').replace(/<br\s*\/?>/g,'\n').replace(/<\/?(span|div|p)[^>]*>/g,'');
   const L=src.split('\n'),o=[];let i=0;
   while(i<L.length){let l=L[i];
     if(/^\s*$/.test(l)){i++;continue}
+    if(/^<details/.test(l.trim())){const st=i;let d=0;do{const x=L[i];d+=(x.match(/<details/g)||[]).length-(x.match(/<\/details>/g)||[]).length;i++}while(i<L.length&&d>0);const dt=detParse(L.slice(st,i).join('\n'));
+      o.push(`<details class="tgv"><summary>${inline(dt.title)||'Section'}</summary><div class="tgvb">${mdHTML(dt.body,pid,tix)}</div></details>`);tix+=mdTablesRaw(dt.body).length;continue}
     if(/^<\/?aside>/.test(l.trim())){o.push(l.trim()==='<aside>'?'<div class="callout2">':'</div>');i++;continue}
     if(/^---+$/.test(l.trim())){o.push('<hr>');i++;continue}
     if(/^>/.test(l)){const q=[];while(i<L.length&&/^>/.test(L[i]))q.push(L[i++].replace(/^>\s?/,''));const tx=q.filter(x=>x.trim());if(tx.length)o.push(`<blockquote>${tx.map(inline).join('<br>')}</blockquote>`);continue}
@@ -1096,7 +1166,7 @@ function mdHTML(src,pid,off){let tix=off||0;
         if(m)items.push({d:Math.floor(m[1].length/4),n:/\d/.test(m[2]),t:m[3]});else items[items.length-1].t+=' '+L[i].trim();i++}
       o.push(items.map(it=>`<div class="li2" style="padding-left:${it.d*18+18}px"><span class="bul">${it.n?'›':'•'}</span>${inline(it.t.replace(/^\[ \]\s*/,'☐ ').replace(/^\[x\]\s*/i,'☑ '))}</div>`).join(''));continue}
     {const tm=pid&&l.trim().match(/^\[[^\]]*\]\(#t:([0-9a-f]{32})\)$/);if(tm&&tableOf(tm[1])){o.push(dbGrid(tm[1]));i++;continue}}
-    const para=[];while(i<L.length&&!/^\s*$/.test(L[i])&&!/^(#{1,4}\s|\||>|\s*([-*]|\d+\.)\s|---+$|<\/?aside>)/.test(L[i]))para.push(L[i++]);
+    const para=[];while(i<L.length&&!/^\s*$/.test(L[i])&&!/^(#{1,4}\s|\||>|\s*([-*]|\d+\.)\s|---+$|<\/?aside>|<\/?details)/.test(L[i]))para.push(L[i++]);
     if(para.length)o.push(`<p>${para.map(inline).join('<br>')}</p>`);else i++}
   return o.join('')}
 function pageOf(id){const p=NP&&NP.pages[id],e=S.pageEdits[id];if(!p&&!e)return null;return{...(p||{title:'',props:[],md:''}),...(e||{})}}
@@ -1407,10 +1477,10 @@ function saNew(name){name=(name||'').trim();if(!name)return toast('Give it a nam
   S.sas=S.sas||[];S.sas.push({id,name,status:'In progress',created:today(),tf:[],summary:'',questions:[{id:'q1',q:''}],answers:{},takeaway:'',method:'',reflection:'',pages:{data:dp},at:now});
   SANEW=false;save();syncSoon();location.hash='sa/'+id+'/brief';setTimeout(()=>{const e=document.querySelector('[data-q]');if(e)e.focus()},60)}
 function saRing(a,n,c){const p=n?a/n:0,R=17,C=2*Math.PI*R;return `<svg class="saring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="${R}" class="bg"/><circle cx="22" cy="22" r="${R}" style="stroke:${c};stroke-dasharray:${C};stroke-dashoffset:${C*(1-p)}" class="fg"/><text x="22" y="26">${a}/${n}</text></svg>`}
-function saHub(){saImport();const L=(S.sas||[]).filter(s=>!s.deleted),order={'In progress':0,'Planned':1,'Done':2};
+function saHub(){saImport();if(SAMODE==='system')return sysHub();const L=(S.sas||[]).filter(s=>!s.deleted&&!isSys(s)),order={'In progress':0,'Planned':1,'Done':2};
   const list=L.filter(s=>SAF==='all'||s.status===SAF).sort((a,b)=>(order[a.status]-order[b.status])||String(b.created).localeCompare(a.created));
   const ex=L.reduce((a,s)=>a+saExamples(s),0),cnt=k=>L.filter(s=>s.status===k).length;
-  return `<div class="hero"><div><div class="sub">Studies of how price behaves · question → data → answer</div><h1>Scenario analysis</h1></div><button class="btn pri" onclick="SANEW=!SANEW;render();setTimeout(()=>{const e=$('#saName');if(e)e.focus()},30)">+ New SA</button></div>
+  return `${saSwitch()}<div class="hero"><div><div class="sub">Studies of how price behaves · question → data → answer</div><h1>Scenario analysis</h1></div><button class="btn pri" onclick="SANEW=!SANEW;render();setTimeout(()=>{const e=$('#saName');if(e)e.focus()},30)">+ New SA</button></div>
   ${SANEW?`<div class="card sanew"><div class="lab">New study</div><div class="row wrap" style="gap:10px;margin-top:8px"><input id="saName" placeholder="What are you studying? e.g. Asia range sweeps" style="flex:1 1 320px;font-size:17px" onkeydown="if(event.key==='Enter')saNew(this.value);if(event.key==='Escape'){SANEW=false;render()}"><button class="btn pri" onclick="saNew($('#saName').value)">Create</button><button class="btn" onclick="SANEW=false;render()">Cancel</button></div><div class="sub" style="margin-top:8px">It starts with a Brief for your questions, a Data page with an examples table, and a Findings page that lists your questions ready to answer.</div></div>`:''}
   <div class="sastats"><div><b class="num">${L.length}</b><span>studies</span></div><div><b class="num" style="color:${saCol('In progress')}">${cnt('In progress')}</b><span>in progress</span></div><div><b class="num" style="color:${saCol('Done')}">${cnt('Done')}</b><span>done</span></div><div><b class="num">${ex.toLocaleString()}</b><span>examples logged</span></div>
    <div class="seg" style="margin-left:auto">${[['all','All'],...SA_ST.map(x=>[x[0],x[0]])].map(([k,n])=>`<button class="${SAF===k?'on':''}" onclick="SAF='${k}';render()">${n}</button>`).join('')}</div></div>
@@ -1419,6 +1489,114 @@ function saHub(){saImport();const L=(S.sas||[]).filter(s=>!s.deleted),order={'In
     <h3>${esc(s.name)}</h3><p>${esc((s.summary||'').split('\n')[0]||(s.questions&&s.questions[0]&&s.questions[0].q)||'No brief yet')}</p>
     <div class="satfs">${(s.tf||[]).map(t=>`<span>${t}</span>`).join('')}</div>
     <div class="safoot">${saRing(a,n,c)}<div><b class="num">${a}/${n}</b><span class="sub">answered</span></div><div><b class="num">${e.toLocaleString()}</b><span class="sub">examples</span></div><span class="saarrow">→</span></div></a>`}).join('')||'<div class="empty">No studies here yet.</div>'}</div>`}
+/* ---------- System analysis (v43): one study per system — kind:'system' in S.sas (missing kind = scenario) ---------- */
+let SAMODE=(()=>{try{return localStorage.getItem('trader_samode')||'scenario'}catch(e){return 'scenario'}})(),SYSNEW=false;
+const isSys=s=>s&&s.kind==='system';
+function saMode(m){SAMODE=m;try{localStorage.setItem('trader_samode',m)}catch(e){}render()}
+const saSwitch=()=>`<div class="samode"><button class="${SAMODE!=='system'?'on':''}" onclick="saMode('scenario')"><b>Scenario analysis</b><span>how price behaves</span></button><button class="${SAMODE==='system'?'on':''}" onclick="saMode('system')"><b>System analysis</b><span>iterate your systems</span></button></div>`;
+const SYS_ST={Active:'#46b37b',Testing:'#e0b23f',Retired:'#8d939c'},IT_ST=[['Planned','#4f8fe8'],['Testing','#e0b23f'],['Done','#46b37b']];
+const sysList=()=>(S.systems||[]).filter(x=>x.name&&!/^no system$/i.test(x.name.trim())).sort((a,b)=>(['Active','Testing','Retired'].indexOf(a.status)+1||9)-(['Active','Testing','Retired'].indexOf(b.status)+1||9));
+const normSys=n=>String(n||'').toLowerCase().replace(/\bv\d+\b/g,'').replace(/[^a-z0-9]/g,'');
+function btFor(name){const b=(S.bts||[]).filter(x=>!x.deleted).find(x=>normSys(x.name)===normSys(name));if(!b)return null;const ts=btTables(b);
+  for(const id of ts){const t=tableOf(id),col=(b.rcol||{})[id]||guessR(t),st=col?btStats(t,col):null;if(st&&st.n)return{b,st}}return{b,st:null}}
+const pbFor=name=>pbList().find(x=>x.name.trim().toLowerCase()===String(name).trim().toLowerCase());
+function sysStudy(sy,make){const id='sys-'+sy.id;let s=saGet(id);if(s||!make)return s;const dp='sd'+sy.id.slice(0,30),now=new Date().toISOString();
+  if(!S.pageEdits[dp])S.pageEdits[dp]={title:sy.name+' · data',md:'',at:now};
+  S.sas=S.sas||[];s={id,kind:'system',system:sy.name,sysId:sy.id,version:'V1',name:sy.name,status:'In progress',created:today(),iterations:[],changelog:[],conf:{good:[],bad:[]},pages:{data:dp},at:now};S.sas.push(s);save();syncSoon();return s}
+function itStats(it){const t=it.tableId&&tableOf(it.tableId);if(t){const bj=t.cols.findIndex(c=>/base/i.test(c)),vj=t.cols.findIndex(c=>/variant|new/i.test(c));
+    const B=bj<0?[]:t.rows.map(r=>numV(r[bj])).filter(v=>v!=null),V=vj<0?[]:t.rows.map(r=>numV(r[vj])).filter(v=>v!=null),avg=A=>A.length?A.reduce((a,b)=>a+b,0)/A.length:null;
+    if(V.length||B.length)return{n:Math.max(V.length,B.length),baseEV:avg(B),varEV:avg(V)}}
+  const r=it.result||{};return{n:+r.n||0,baseEV:r.baseEV??null,varEV:r.varEV??null}}
+function itVerdict(it){if(it.verdict)return it.verdict;const r=itStats(it);if(r.n<50||r.varEV==null||r.baseEV==null)return 'Not enough data';return r.varEV>r.baseEV?'+EV':'−EV'}
+const vCol=v=>v==='+EV'?'var(--up)':v==='−EV'?'var(--dn)':'var(--mute)';
+function sysHub(){const L=sysList();
+  const its=(S.sas||[]).filter(isSys).flatMap(s=>s.iterations||[]);
+  return `${saSwitch()}<div class="hero"><div><div class="sub">Live results · iterations · changelog — judged on raw R</div><h1>System analysis</h1></div></div>
+  <div class="sastats"><div><b class="num">${L.length}</b><span>systems</span></div><div><b class="num" style="color:${SYS_ST.Active}">${L.filter(x=>x.status==='Active').length}</b><span>active</span></div><div><b class="num" style="color:${SYS_ST.Testing}">${its.filter(i=>i.status==='Testing').length}</b><span>iterations testing</span></div><div><b class="num">${its.filter(i=>i.status==='Done').length}</b><span>iterations done</span></div></div>
+  ${['Active','Testing','Retired'].map(g=>{const G=L.filter(x=>(x.status||'Active')===g);if(!G.length)return '';return `<div class="sysgrp"><span class="lab">${g}</span><span class="sub">${G.length}</span></div><div class="sagrid">${G.map((sy,i)=>sysCard(sy,i)).join('')}</div>`}).join('')}
+  ${L.length?'':'<div class="empty">No systems yet — add them in Settings.</div>'}`}
+function sysCard(sy,i){const st=pbStats(sy.name),bt=btFor(sy.name),s=sysStudy(sy),c=SYS_ST[sy.status]||'#8d939c',it=(s&&s.iterations)||[],live=it.filter(x=>x.status==='Testing').length;
+  return `<a class="sacard syscard" href="#sa/sys-${sy.id}/ov" style="--sc:${c};animation-delay:${i*40}ms"><div class="row between"><span class="sachip"><i></i>${esc(sy.status||'Active')}</span><span class="sub">${s?esc(s.version||'V1'):'V1'}</span></div>
+   <h3>${esc(sy.name)}</h3>
+   <div class="syskpi">${[['Trades',st.n],['Win rate',st.n?st.wr.toFixed(0)+'%':'—'],['EV',st.n?fmtR(st.ev):'—',st.ev],['Total R',st.n?fmtR(st.tot):'—',st.tot]].map(([l,v,k])=>`<div><span>${l}</span><b class="num ${k==null||!st.n?'':cls(k)}">${v}</b></div>`).join('')}</div>
+   <div class="sysbt">${bt&&bt.st?`<span>Backtest</span><b class="num ${cls(bt.st.ev)}">${fmtR(bt.st.ev)}</b><em>EV · ${bt.st.n} trades</em>${st.n?`<i class="${st.ev>=bt.st.ev?'up':'dn'}">${st.ev>=bt.st.ev?'▲':'▼'} live ${fmtR(st.ev-bt.st.ev)}</i>`:''}`:'<span>No backtest linked</span>'}</div>
+   <div class="safoot"><div><b class="num">${it.length}</b><span class="sub">iteration${it.length===1?'':'s'}</span></div><div><b class="num" style="color:${live?SYS_ST.Testing:'inherit'}">${live}</b><span class="sub">testing</span></div><span class="saarrow">→</span></div></a>`}
+function sysPage(s,tab){const sy=(S.systems||[]).find(x=>x.id===s.sysId)||{name:s.system,status:'Active'};if(sy.name&&s.system!==sy.name){s.system=sy.name;s.name=sy.name}
+  const c=SYS_ST[sy.status]||'#8d939c',it=s.iterations||[],st=pbStats(sy.name);
+  setTimeout(()=>document.querySelectorAll('textarea.auto-h').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'}),0);
+  const T=[['ov','Overview',`${st.n} live trades`],['it','Iterations',`${it.filter(x=>x.status==='Testing').length} testing · ${it.length} total`],['data','Data','tables'],['pb','Playbook','confluences'],['log','Changelog',`${(s.changelog||[]).length} changes`]];
+  return `<a class="saback" href="#sa">← All systems</a>
+  <div class="card sahead syshead" style="--sc:${c}"><div class="row wrap" style="gap:10px;align-items:center">${sy.id?`<select class="sast" onchange="sysSt('${esc(sy.name)}',this.value)">${['Active','Testing','Retired'].map(o=>`<option ${sy.status===o?'selected':''}>${o}</option>`).join('')}</select>`:''}
+   <label class="sysver"><span>Version</span><input value="${esc(s.version||'V1')}" onchange="saSet('${s.id}','version',this.value.trim()||'V1');render()"></label><span class="sub">${st.n} live trades</span></div>
+   <h1 class="satitle" style="border:0">${esc(sy.name)}</h1>
+   <div class="satabs">${T.map(([k,nm,sub],i)=>`<a href="#sa/${s.id}/${k}" class="${tab===k?'on':''}"><span class="tn">${i+1}</span><span><b>${nm}</b><small>${sub}</small></span></a>`).join('')}</div></div>
+  <div class="sabody">${tab==='it'?sysIters(s):tab==='data'?saData(s):tab==='pb'?sysPb(s,sy):tab==='log'?sysLog(s):sysOv(s,sy)}</div>`}
+function sysOv(s,sy){const st=pbStats(sy.name),bt=btFor(sy.name),b=bt&&bt.st,x=pbFor(sy.name),P=x&&pageOf(x.id)?pbParse(pageOf(x.id).md):null,L=sysView(pbSysTrades(sy.name));
+  let cum=0;const eq=[0,...L.map(t=>cum+=t.R)];
+  const row=(l,lv,bv,lk,bk)=>`<div class="cmpr"><span>${l}</span><b class="num ${lk==null?'':cls(lk)}">${lv}</b><b class="num ${bk==null?'':cls(bk)}">${bv}</b></div>`;
+  const rule=(k,ic,lab)=>P&&P[k]&&pbText(P[k])?`<div class="pbrule"><div class="pbri">${ic}</div><div><div class="lab">${lab}</div><div class="md">${mdHTML(pbText(P[k]).split('\n').slice(0,6).join('\n'))}</div></div></div>`:'';
+  const its=s.iterations||[],lastC=[...(s.changelog||[])].sort((a,b)=>String(b.date).localeCompare(a.date))[0];
+  return `<div class="systwo"><div class="card"><div class="row between"><div class="lab">Live vs backtest</div>${b?`<a class="sub" href="#backtest/${bt.b.id}/res">Backtest →</a>`:''}</div>
+    <div class="cmp"><div class="cmpr cmph"><span></span><span>Live</span><span>Backtest</span></div>
+    ${row('Trades',st.n||'—',b?b.n:'—')}${row('Win rate',st.n?st.wr.toFixed(0)+'%':'—',b?b.wr.toFixed(0)+'%':'—')}${row('EV / trade',st.n?fmtR(st.ev):'—',b?fmtR(b.ev):'—',st.n?st.ev:null,b?b.ev:null)}${row('Total R',st.n?fmtR(st.tot):'—',b?fmtR(b.tot):'—',st.n?st.tot:null,b?b.tot:null)}${row('Profit factor',st.n&&st.pf?st.pf.toFixed(2):'—',b&&b.pf?b.pf.toFixed(2):'—')}</div>
+    ${st.n&&b?`<div class="cmpnote ${st.ev>=b.ev?'up':'dn'}">${st.ev>=b.ev?'Live is beating the backtest':'Live is behind the backtest'} by <b class="num">${Math.abs(st.ev-b.ev).toFixed(2)}R</b> per trade${st.n<50?` — only ${st.n} live trades, too few to judge yet`:''}.</div>`:`<div class="sub" style="margin-top:10px">${b?'No live trades yet.':'No backtest with this name yet — add one in Backtests.'}</div>`}</div>
+   <div class="card"><div class="lab">Live equity · R</div>${L.length>1?eqSVG(eq,st.tot>=0?'var(--up)':'var(--dn)'):'<div class="empty">No live trades yet.</div>'}
+    <div class="sysmini"><div><span class="lab">Version</span><b>${esc(s.version||'V1')}</b></div><div><span class="lab">Iterations</span><b class="num">${its.filter(i=>i.status==='Done').length}/${its.length} done</b></div><div><span class="lab">Last change</span><b>${lastC?nice(lastC.date,{day:'numeric',month:'short'}):'—'}</b></div></div></div></div>
+  <div class="card"><div class="row between" style="margin-bottom:10px"><div class="lab">Rules in short</div>${x?`<a class="sub" href="#playbook/${x.id}/doc">Full playbook →</a>`:''}</div>
+   ${P?`<div class="pbrules">${rule('entry','→','Entry')}${rule('stop','⛔','Stop')}${rule('target','◎','Target')}${rule('management','⚙','Management')}</div>`||'':'<div class="empty">No playbook page for this system yet.</div>'}</div>
+  ${its.filter(i=>i.status==='Testing').length?`<div class="card"><div class="lab" style="margin-bottom:8px">Testing now</div>${its.filter(i=>i.status==='Testing').map(i=>{const r=itStats(i);return `<a class="sysnow" href="#sa/${s.id}/it"><span>${esc(i.q||'Untitled question')}</span><span class="itbar"><i style="width:${Math.min(100,r.n/(i.target||100)*100)}%"></i></span><b class="num">${r.n}/${i.target||100}</b></a>`}).join('')}</div>`:''}`}
+function sysIters(s){const its=s.iterations||[];
+  return `<div class="row between wrap" style="gap:10px;margin-bottom:12px"><span class="sub">One card per question · test the variant against the baseline on 50–100 trades before changing a rule</span><button class="btn pri sm" onclick="SYSNEW=!SYSNEW;render();setTimeout(()=>{const e=$('#itQ');if(e)e.focus()},30)">+ New iteration</button></div>
+  ${SYSNEW?`<div class="card sanew"><div class="lab">New iteration</div><div class="itform"><label class="f">Question<input id="itQ" placeholder="e.g. Does skipping Monday trades raise EV?"></label><label class="f">Variant rule<input id="itV" placeholder="e.g. No entries on Mondays (London time)"></label>
+    <label class="f">Sample target<select id="itT"><option value="50">50 trades (minimum)</option><option value="100" selected>100 trades (solid)</option></select></label></div>
+    <div class="row" style="gap:8px;margin-top:10px"><button class="btn pri" onclick="itNew('${s.id}')">Create</button><button class="btn" onclick="SYSNEW=false;render()">Cancel</button></div><div class="sub" style="margin-top:8px">Comes with its own data table: one row per trade, with the baseline R and the variant R side by side.</div></div>`:''}
+  ${its.length?its.map((it,k)=>itCard(s,it,k)).join(''):SYSNEW?'':`<div class="card"><div class="empty">No iterations yet. Each question you test on this system gets a card here.</div></div>`}`}
+function itCard(s,it,k){const r=itStats(it),v=itVerdict(it),c=(IT_ST.find(x=>x[0]===it.status)||IT_ST[0])[1],tg=it.target||100,p=Math.min(100,r.n/tg*100),d=r.varEV!=null&&r.baseEV!=null?r.varEV-r.baseEV:null,A=`'${s.id}','${it.id}'`;
+  return `<div class="card itcard" style="--sc:${c}"><div class="ithead"><span class="itn">#${k+1}</span><select class="sast" onchange="itSet(${A},'status',this.value)">${IT_ST.map(([o])=>`<option ${it.status===o?'selected':''}>${o}</option>`).join('')}</select><span class="itv" style="--vc:${vCol(v)}">${v}${it.verdict?'':' <small>auto</small>'}</span><span style="flex:1"></span>
+    ${it.tableId?`<button class="btn sm" onclick="openTable('${it.tableId}')">Open data ▦</button>`:''}<button class="x" title="Delete iteration" onclick="if(this.dataset.s)itDel(${A});else{this.dataset.s=1;this.textContent='Delete?';this.classList.add('warn')}">✕</button></div>
+   <textarea ${auto} rows="1" class="itq" placeholder="The question…" oninput="itSet(${A},'q',this.value,1);this.style.height='auto';this.style.height=this.scrollHeight+'px'">${esc(it.q||'')}</textarea>
+   <div class="itvar"><span class="lab">Variant rule</span><textarea ${auto} rows="1" placeholder="What changes vs the current rules" oninput="itSet(${A},'variant',this.value,1);this.style.height='auto';this.style.height=this.scrollHeight+'px'">${esc(it.variant||'')}</textarea></div>
+   <div class="itprog"><div class="row between"><span class="lab">Sample</span><span class="num sub"><b style="color:var(--ink)">${r.n}</b> / ${tg} trades</span></div><div class="itbar big"><i style="width:${p}%"></i><b style="left:${50/tg*100}%" title="50 minimum"></b></div>
+    <div class="row between sub" style="font-size:11.5px;margin-top:4px"><span>${r.n<50?50-r.n+' more to the 50 minimum':r.n<tg?tg-r.n+' more to target':'Target reached'}</span><span>Target <select class="mini" onchange="itSet(${A},'target',+this.value)">${[50,100].map(n=>`<option ${tg===n?'selected':''}>${n}</option>`).join('')}</select></span></div></div>
+   <div class="itres"><div><span class="lab">Baseline EV</span><b class="num ${r.baseEV==null?'':cls(r.baseEV)}">${r.baseEV==null?'—':fmtR(r.baseEV)}</b></div><div class="itarrow">→</div><div><span class="lab">Variant EV</span><b class="num ${r.varEV==null?'':cls(r.varEV)}">${r.varEV==null?'—':fmtR(r.varEV)}</b></div><div class="itdiff" style="--vc:${d==null?'var(--mute)':d>0?'var(--up)':'var(--dn)'}"><span class="lab">Difference</span><b class="num">${d==null?'—':fmtR(d)}</b></div></div>
+   <div class="itfoot"><label class="sub">Verdict <select class="mini" onchange="itSet(${A},'verdict',this.value)"><option value="" ${!it.verdict?'selected':''}>Auto</option>${['+EV','−EV','Not enough data'].map(o=>`<option ${it.verdict===o?'selected':''}>${o}</option>`).join('')}</select></label>
+    ${v==='+EV'&&!(s.changelog||[]).some(x=>x.iterId===it.id)?`<button class="btn sm pri" onclick="itAdopt(${A})">Adopt into the rules →</button>`:(s.changelog||[]).some(x=>x.iterId===it.id)?'<span class="sub">✓ Adopted — in the changelog</span>':''}</div></div>`}
+function itNew(sid){const s=saGet(sid),q=($('#itQ').value||'').trim();if(!q)return toast('Write the question first');const v=($('#itV').value||'').trim(),tg=+$('#itT').value||100,now=new Date().toISOString(),tid=hex32();
+  S.tableEdits[tid]={title:'Iteration · '+q.slice(0,60),cols:['Trade','Date','Asset','Baseline R','Variant R','Notes'],meta:[{t:'title'},{t:'date'},{t:'text'},{t:'num',f:'#'},{t:'num',f:'#'},{t:'text'}],rows:[],links:[],at:now};
+  const dp=s.pages.data,p=pageOf(dp)||{title:s.name+' · data',md:''};S.pageEdits[dp]={...(S.pageEdits[dp]||{}),title:p.title,md:(p.md?p.md.trimEnd()+'\n\n':'')+`### ${q}\n[Iteration · ${q.slice(0,60)}](#t:${tid})`,at:now};
+  s.iterations=s.iterations||[];s.iterations.push({id:'it'+hex32().slice(0,8),q,variant:v,status:'Planned',target:tg,tableId:tid,result:{},verdict:'',created:today()});SYSNEW=false;saTouch(s);render()}
+function itSet(sid,iid,k,v,quiet){const s=saGet(sid),it=s&&(s.iterations||[]).find(x=>x.id===iid);if(!it)return;it[k]=v;
+  if(k==='status'&&v==='Done'){it.result=itStats(it);it.doneAt=today()}saTouch(s);if(!quiet)render()}
+function itDel(sid,iid){const s=saGet(sid);s.iterations=(s.iterations||[]).filter(x=>x.id!==iid);saTouch(s);render()}
+function itAdopt(sid,iid){const s=saGet(sid),it=s.iterations.find(x=>x.id===iid),m=String(s.version||'V1').match(/(\d+)/),nv=m?String(s.version).replace(m[1],+m[1]+1):'V2';
+  s.changelog=s.changelog||[];s.changelog.push({id:'cl'+hex32().slice(0,8),date:today(),text:'Adopted: '+(it.variant||it.q),iterId:iid,version:nv});s.version=nv;if(it.status!=='Done'){it.status='Done';it.result=itStats(it);it.doneAt=today()}saTouch(s);toast('Added to the changelog · now '+nv);location.hash='sa/'+sid+'/log'}
+function sysPb(s,sy){const x=pbFor(sy.name),P=x&&pageOf(x.id)?pbParse(pageOf(x.id).md):null,cf=P?pbConf(P['confluences']):{good:[],bad:[]},C=s.conf||{good:[],bad:[]};
+  const src=[...(s.iterations||[]).map((i,k)=>['it:'+i.id,'Iteration #'+(k+1)+' · '+(i.q||'').slice(0,40)]),...(S.sas||[]).filter(a=>!a.deleted&&!isSys(a)).map(a=>['sa:'+a.id,'SA · '+a.name.slice(0,40)])];
+  const srcName=k=>{if(!k)return '';const f=src.find(x=>x[0]===k);return f?f[1]:''},srcLink=k=>!k?'':k.startsWith('it:')?`#sa/${s.id}/it`:`#sa/${k.slice(3)}/find`;
+  const box=(g,title,cls2)=>`<div class="card pbcf ${cls2}"><div class="lab">${title}</div>${cf[g].map(t=>`<div class="pbcfi">${inline(t)}<span class="cfsrc">Playbook</span></div>`).join('')}
+    ${(C[g]||[]).map(f=>`<div class="pbcfi">${inline(f.text)}${f.src?`<a class="cfsrc on" href="${srcLink(f.src)}">${esc(srcName(f.src)||'Source')}</a>`:''}<button class="x" title="Remove" onclick="cfDel('${s.id}','${g}','${f.id}')">✕</button></div>`).join('')}
+    ${!cf[g].length&&!(C[g]||[]).length?'<div class="sub">Nothing yet</div>':''}</div>`;
+  return `<div class="pbtwo">${box('good','↑ Adds EV','good')}${box('bad','↓ Removes EV','bad')}</div>
+  <div class="card"><div class="lab" style="margin-bottom:8px">Add a finding</div><div class="cfform"><input id="cfT" placeholder="e.g. Entries after a red folder release lose EV"><select id="cfG"><option value="good">↑ Adds EV</option><option value="bad">↓ Removes EV</option></select><select id="cfS"><option value="">Source…</option>${src.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('')}</select><button class="btn pri" onclick="cfAdd('${s.id}')">Add</button></div>
+   ${x?`<div class="sub" style="margin-top:10px">Boxes from the Playbook page are edited in the <a href="#playbook/${x.id}/doc">full playbook</a>.</div>`:''}</div>`}
+function cfAdd(sid){const s=saGet(sid),t=($('#cfT').value||'').trim();if(!t)return toast('Write the finding first');s.conf=s.conf||{good:[],bad:[]};const g=$('#cfG').value;(s.conf[g]=s.conf[g]||[]).push({id:'cf'+hex32().slice(0,8),text:t,src:$('#cfS').value,date:today()});saTouch(s);render()}
+function cfDel(sid,g,id){const s=saGet(sid);s.conf[g]=(s.conf[g]||[]).filter(x=>x.id!==id);saTouch(s);render()}
+function sysLog(s){const L=[...(s.changelog||[])].sort((a,b)=>String(b.date).localeCompare(a.date)),its=s.iterations||[];
+  return `<div class="card"><div class="lab" style="margin-bottom:8px">Log a rule change</div><div class="cfform"><input type="date" id="clD" value="${today()}"><input id="clT" placeholder="What changed, and why"><select id="clI"><option value="">From iteration…</option>${its.map((i,k)=>`<option value="${i.id}">#${k+1} · ${esc((i.q||'').slice(0,40))}</option>`).join('')}</select><button class="btn pri" onclick="clAdd('${s.id}')">Add</button></div></div>
+  ${L.length?`<div class="card"><div class="tl">${L.map(c=>{const k=its.findIndex(i=>i.id===c.iterId);return `<div class="tli"><span class="tld"></span><div class="tlb"><div class="row between wrap" style="gap:8px"><span class="sub">${nice(c.date,{day:'numeric',month:'short',year:'numeric'})}</span>${c.version?`<span class="pill">${esc(c.version)}</span>`:''}</div><div class="tlt">${esc(c.text)}</div>${k>=0?`<a class="sub" href="#sa/${s.id}/it">↳ Iteration #${k+1}: ${esc((its[k].q||'').slice(0,60))}</a>`:''}</div><button class="x" title="Delete" onclick="if(this.dataset.s)clDel('${s.id}','${c.id}');else{this.dataset.s=1;this.textContent='Delete?';this.classList.add('warn')}">✕</button></div>`}).join('')}</div></div>`:'<div class="card"><div class="empty">No rule changes logged yet.</div></div>'}`}
+function clAdd(sid){const s=saGet(sid),t=($('#clT').value||'').trim();if(!t)return toast('Write what changed');s.changelog=s.changelog||[];s.changelog.push({id:'cl'+hex32().slice(0,8),date:$('#clD').value||today(),text:t,iterId:$('#clI').value,version:s.version||'V1'});saTouch(s);render()}
+function clDel(sid,id){const s=saGet(sid);s.changelog=(s.changelog||[]).filter(x=>x.id!==id);saTouch(s);render()}
+/* Complete study card (Findings tab) */
+function saDoneChecks(s){const qs=(s.questions||[]).filter(q=>q.q.trim()),a=saAns(s),rp=s.pages&&s.pages.refl&&pageOf(s.pages.refl);
+  return [['All questions answered',qs.length>0&&a===qs.length,`${a}/${qs.length}`],['Overall takeaway written',!!String(s.takeaway||'').trim()],['Reflection written',!!String(s.reflection||'').trim()||!!(rp&&hasWords(rp.md))]]}
+function saComplete(s){const ch=saDoneChecks(s),ok=ch.every(x=>x[1]),done=s.status==='Done';
+  return `<div class="card sadone ${done?'is':''}"><div class="sadh"><div class="sadi">${done?'✓':'◎'}</div><div><b>${done?'Study complete':'Complete this study'}</b><span class="sub">${done?(s.completedAt?'Marked done '+nice(s.completedAt,{day:'numeric',month:'long',year:'numeric'}):'Marked done'):'Tick these off, then mark it done'}</span></div>
+   <div style="margin-left:auto">${done?`<button class="btn sm" onclick="saReopen('${s.id}')">Reopen</button>`:`<button class="btn pri sm" ${ok?'':'disabled'} onclick="saFinish('${s.id}')">Mark complete</button>`}</div></div>
+   <div class="sadl">${ch.map(([n,v,x])=>`<div class="${v?'ok':''}"><i>${v?'✓':''}</i><span>${n}</span>${x?`<em class="num">${x}</em>`:''}</div>`).join('')}</div>
+   ${!done&&!ok?'<div class="sub" style="font-size:12px;margin-top:8px">The button unlocks when all three are done. <a href="javascript:void 0" onclick="saFinish(\''+s.id+'\')">Complete anyway</a></div>':''}</div>`}
+function saFinish(id){const s=saGet(id);s.status='Done';s.completedAt=today();saTouch(s);toast('Study complete');render()}
+function saReopen(id){const s=saGet(id);s.status='In progress';s.completedAt='';saTouch(s);render()}
+
 function saPageSec(pid,title){const p=pid&&pageOf(pid);if(!p)return '';return `<div class="card pgcard"><div class="lab">${title}</div>${pageBody(pid)}</div>`}
 const auto='class="auto-h"';
 addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.k==='execErr'){const y=t.value==='Yes';['#errR','#errN'].forEach(q=>{const el=$(q);if(el)el.style.display=y?'':'none'});const r=$('#drawer [data-k="sysR"]');if(y&&r&&r.value==='')r.value='-1'}});
@@ -1439,7 +1617,7 @@ function saData(s){const pid=s.pages&&s.pages.data;if(pid&&!pageOf(pid))return `
   <div class="sadata">${pageBody(s.pages.data)}</div>`}
 function saFind(s){const qs=(s.questions||[]).filter(q=>q.q.trim()),a=saAns(s),c=saCol(s.status);
   const head=s.pages&&s.pages.head&&pageOf(s.pages.head)?pageOf(s.pages.head).md.split('\n').filter(l=>!/^\s*\[[^\]]*\]\(#[pt]:[0-9a-f]{32}\)\s*$/.test(l)).join('\n').trim():'';
-  return `<div class="card sasec"><div class="row between wrap" style="gap:12px"><div><h2 style="margin:0">Answers</h2><div class="sub">Each question from your Brief, ready to answer</div></div><div class="saprog"><div class="bar"><i style="width:${qs.length?a/qs.length*100:0}%;background:${c}"></i></div><span class="num">${a}/${qs.length} answered</span></div></div></div>
+  return `${saComplete(s)}<div class="card sasec"><div class="row between wrap" style="gap:12px"><div><h2 style="margin:0">Answers</h2><div class="sub">Each question from your Brief, ready to answer</div></div><div class="saprog"><div class="bar"><i style="width:${qs.length?a/qs.length*100:0}%;background:${c}"></i></div><span class="num">${a}/${qs.length} answered</span></div></div></div>
   ${qs.map((q,i)=>{const v=(s.answers||{})[q.id]||'';return `<div class="card safq ${v.trim()?'done':''}" style="--sc:${c}"><div class="row" style="gap:12px;align-items:flex-start"><span class="saqn">Q${i+1}</span><div style="flex:1"><div class="qq">${esc(q.q)}</div>
    <textarea ${auto} placeholder="Answer it straight first, then add any detail…" oninput="saA('${s.id}','${q.id}',this.value,this);this.style.height='auto';this.style.height=this.scrollHeight+'px'">${esc(v)}</textarea></div><span class="qok">${v.trim()?'✓':''}</span></div></div>`}).join('')||`<div class="card"><div class="empty">Add questions in the Brief and they'll show up here.</div><a class="btn sm" href="#sa/${s.id}/brief">Go to Brief</a></div>`}
   <div class="card sasec"><header><h2>Overall takeaway</h2><span class="sub">what you'll do differently because of this</span></header><textarea ${auto} placeholder="The one or two things this study changes — and which system's playbook it belongs in." oninput="saSet('${s.id}','takeaway',this.value);this.style.height='auto';this.style.height=this.scrollHeight+'px'">${esc(s.takeaway||'')}</textarea></div>
@@ -1453,7 +1631,8 @@ function saQDel(id,i){const s=saGet(id);s.questions.splice(i,1);saTouch(s);rende
 function saQMove(id,i,d){const s=saGet(id),k=i+d;if(k<0||k>=s.questions.length)return;[s.questions[i],s.questions[k]]=[s.questions[k],s.questions[i]];saTouch(s);render()}
 function saA(id,qid,v,el){const s=saGet(id);s.answers=s.answers||{};s.answers[qid]=v;saTouch(s);const c=el.closest('.safq');if(c){c.classList.toggle('done',!!v.trim());c.querySelector('.qok').textContent=v.trim()?'✓':''}}
 function saDel(id){const s=saGet(id);s.deleted=true;saTouch(s);location.hash='sa';toast('SA deleted')}
-function saPage(){const[,id,tab='brief']=page().split('/');if(!id)return saHub();saImport();const s=saGet(id);if(!s||s.deleted)return saHub();
+function saPage(){const[,id,tab0]=page().split('/');if(!id)return saHub();saImport();let s=saGet(id);if(!s&&/^sys-/.test(id)){const sy=(S.systems||[]).find(x=>'sys-'+x.id===id);if(sy)s=sysStudy(sy,1)}if(!s||s.deleted)return saHub();
+  if(isSys(s))return sysPage(s,tab0||'ov');const tab=tab0||'brief';
   const c=saCol(s.status),n=(s.questions||[]).filter(q=>q.q.trim()).length,a=saAns(s),e=saExamples(s);
   setTimeout(()=>document.querySelectorAll('textarea.auto-h').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'}),0);
   return `<a class="saback" href="#sa">← All studies</a>
@@ -1468,6 +1647,7 @@ function blocksOf(md){const L=(md||'').split('\n'),B=[];let i=0;
   while(i<L.length){const l=L[i],t=l.trim();if(!t){i++;continue}const s=i;let k='p';
     if(/^\|/.test(l)){while(i<L.length&&/^\|/.test(L[i]))i++;k='table'}
     else if(/^<aside/.test(t)){let d=0;do{const x=L[i];d+=(x.match(/<aside/g)||[]).length-(x.match(/<\/aside>/g)||[]).length;i++}while(i<L.length&&d>0);k='aside'}
+    else if(/^<details/.test(t)){let d=0;do{const x=L[i];d+=(x.match(/<details/g)||[]).length-(x.match(/<\/details>/g)||[]).length;i++}while(i<L.length&&d>0);k='details'}
     else if(/^```/.test(t)){i++;while(i<L.length&&!/^```/.test(L[i].trim()))i++;i++;k='code'}
     else if(/^\[[^\]]*\]\(#t:[0-9a-f]{32}\)$/.test(t)){i++;k='db'}
     else if(/^#{1,4}\s/.test(l)){i++;k='h'}
@@ -1520,6 +1700,7 @@ function docHTML(md,pid,o,base,L0){const L=md.split('\n'),all=L0||L;let h='';
     else if(b.k==='db'){const id=(t.match(/#t:([0-9a-f]{32})/)||[])[1];h+=`<div class="isl" contenteditable="false" data-k="db" data-md="${esc(t)}"${o.hideDb?' style="display:none"':''}>${id&&tableOf(id)?dbGrid(id):`<p class="sub">${inline(t)}</p>`}</div>`}
     else if(b.k==='code')h+=`<div class="isl" contenteditable="false" data-md="${esc(t)}"><pre class="code">${esc(t.replace(/^```[^\n]*\n?/,'').replace(/\n?```$/,''))}</pre></div>`;
     else if(b.k==='hr')h+=`<hr${oa} contenteditable="false">`;
+    else if(b.k==='details'){const dt=detParse(t);h+=`<div class="tgl"${oa}><div class="tgs">${inline(docPre(dt.title))||'<br>'}</div><div class="tgb">${docHTML(dt.body,pid,o,ab+1,all)||'<p><br></p>'}</div></div>`}
     else if(b.k==='aside'){const inner=t.split('\n');inner[0]=inner[0].replace(/^\s*<aside>/,'');inner[inner.length-1]=inner[inner.length-1].replace(/<\/aside>\s*$/,'');
       h+=`<div class="callout2"${oa}>${docHTML(inner.join('\n'),pid,o,ab,all)||'<p><br></p>'}</div>`}
     else if(b.k==='h'){const m=t.match(/^(#{1,4})\s+(.*)/),n=Math.min(4,m[1].length+1);h+=`<h${n} class="mh"${oa}>${inline(docPre(m[2]))||'<br>'}</h${n}>`}
@@ -1537,7 +1718,7 @@ function docInit(doc){if(doc._ob)return;doc._ob=new MutationObserver(r=>docMark(
   doc.querySelectorAll('[data-o]').forEach(e=>{DOCO.set(e,e.getAttribute('data-o'));e.removeAttribute('data-o')});
   doc._ob.observe(doc,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});
   try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}}
-function docMark(doc,recs){recs.forEach(r=>{let n=r.target;if(n===doc){doc._chg=1;return}if(n.closest?n.closest('.isl'):n.parentElement&&n.parentElement.closest('.isl'))return;while(n&&n.parentNode!==doc)n=n.parentNode;if(n){for(let x=r.target.nodeType===1?r.target:r.target.parentNode;x&&x!==doc;x=x.parentNode)x._dirty=1;doc._chg=1}})}
+function docMark(doc,recs){recs.forEach(r=>{let n=r.target;if(r.type==='attributes'&&n.classList&&n.classList.contains('tgl'))return;if(n===doc){doc._chg=1;return}if(n.closest?n.closest('.isl'):n.parentElement&&n.parentElement.closest('.isl'))return;while(n&&n.parentNode!==doc)n=n.parentNode;if(n){for(let x=r.target.nodeType===1?r.target:r.target.parentNode;x&&x!==doc;x=x.parentNode)x._dirty=1;doc._chg=1}})}
 function docTop(doc,n){while(n&&n.parentNode!==doc)n=n.parentNode;return n}
 function serInl(n){let s='';for(const c of n.childNodes){if(c.nodeType===3){s+=c.nodeValue.replace(/\u00a0/g,' ').replace(/\u200b/g,'');continue}if(c.nodeType!==1)continue;const t=c.tagName;
     if(t==='UL'||t==='OL')continue;if(t==='BR'){s+='\n';continue}
@@ -1558,6 +1739,7 @@ function serBlock(el){if(el.nodeType===3){const t=el.nodeValue.replace(/\u00a0/g
   if(/^H[1-6]$/.test(tg))return '#'.repeat(Math.max(1,Math.min(3,+tg[1]-1)))+' '+serInl(el).replace(/\n+/g,' ').trim();
   if(tg==='HR')return '---';if(tg==='UL'||tg==='OL')return serList(el,0).join('\n');
   if(tg==='BLOCKQUOTE')return serInl(el).trim().split('\n').map(l=>'> '+l).join('\n');
+  if(el.classList.contains('tgl')){const sm=el.querySelector(':scope>.tgs'),bd=el.querySelector(':scope>.tgb');return '<details>\n<summary>'+(sm?serInl(sm).replace(/\n+/g,' ').trim():'')+'</summary>\n\n'+(bd?[...bd.childNodes].map(serBlock).filter(x=>x&&x.trim()).join('\n\n'):'')+'\n</details>'}
   if(el.classList.contains('callout2'))return '<aside>\n'+[...el.childNodes].map(serBlock).filter(x=>x&&x.trim()).join('\n\n')+'\n</aside>';
   if(tg==='PRE')return '```\n'+el.textContent+'\n```';
   if([...el.children].some(c=>/^(P|DIV|H\d|UL|OL|BLOCKQUOTE|HR|PRE)$/.test(c.tagName)&&!c.classList.contains('plink')))return [...el.childNodes].map(serBlock).filter(x=>x&&x.trim()).join('\n\n');
@@ -1578,6 +1760,8 @@ function docCmd(k){let doc=curDoc();if(!doc)return;if(!doc.contains(caretEl()))d
     if(li&&li.parentNode.tagName===want&&(k==='todo')===li.classList.contains('todo')){X(k==='ol'?'insertOrderedList':'insertUnorderedList')}
     else{if(!li){const e=caretEl(),hb=e&&e.closest('h2,h3,h4,blockquote');if(hb)X('formatBlock','p');X(k==='ol'?'insertOrderedList':'insertUnorderedList')}else if(li.parentNode.tagName!==want)X(k==='ol'?'insertOrderedList':'insertUnorderedList');
       const l2=inList();if(l2)l2.classList.toggle('todo',k==='todo')}}
+  else if(k==='toggle'){const top=docTop(doc,caretEl())||doc.lastChild,t=document.createElement('div');t.className='tgl';t.innerHTML='<div class="tgs">Section title</div><div class="tgb"><p><br></p></div>';
+    if(top&&top.tagName==='P'&&!top.textContent.trim())top.replaceWith(t);else top.after(t);const r=document.createRange();r.selectNodeContents(t.firstChild);const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}
   else if(k==='callout'||k==='hr'){const top=docTop(doc,caretEl())||doc.lastChild,np=document.createElement('p');np.innerHTML='<br>';
     if(k==='hr'){const hr=document.createElement('hr');hr.contentEditable='false';top.after(hr);hr.after(np);if(top.tagName==='P'&&!top.textContent.trim())top.remove();docCaret(np)}
     else{const c=document.createElement('div');c.className='callout2';if(top&&top.tagName==='P'&&!top.closest('.callout2')){top.replaceWith(c);c.appendChild(top);docCaret(top,1)}else{c.appendChild(np);top.after(c);docCaret(np)}}}
@@ -1594,14 +1778,14 @@ function docAuto(doc){const s=getSelection();if(!s.isCollapsed)return;const n=s.
   n.nodeValue=n.nodeValue.slice(s.anchorOffset);if(!blk.textContent)blk.innerHTML='<br>';docCaret(blk);docCmd(k)}
 /* the "/" menu: add a block or link to anything in TRADER */
 function linkTargets(){const out=[],seen=new Set(),add=(id,n,sub,ref,ic,top)=>{if(!n||seen.has(id))return;seen.add(id);out.push({n,sub,ref,ic,top})};
-  (S.sas||[]).filter(x=>!x.deleted).forEach(x=>add(x.id,x.name,'Scenario analysis','#sa/'+x.id,'◎',1));
+  (S.sas||[]).filter(x=>!x.deleted).forEach(x=>add(x.id,x.name,isSys(x)?'System analysis':'Scenario analysis','#sa/'+x.id,isSys(x)?'◆':'◎',1));
   (S.bts||[]).filter(x=>!x.deleted).forEach(x=>add(x.id,x.name,'Backtest','#backtest/'+x.id,'⟲',1));
   pbList().forEach(x=>add(x.id,x.name,'Playbook system','#playbook/'+x.id,'◆',1));
   [...LIB.map(([n,id])=>({id})),...(S.lib||[]).filter(x=>!x.deleted)].forEach(x=>{const p=pageOf(x.id);if(p)add(x.id,p.title||'Untitled','Library','#library/'+x.id,'▤',1)});
   PAGES.filter(([k])=>k!=='settings').forEach(([k,n])=>add('sec-'+k,n,'Section','#'+k,'§',0));
   const ids=new Set([...Object.keys(NP?NP.pages:{}),...Object.keys(S.pageEdits||{})]);ids.forEach(id=>{const p=pageOf(id);if(p&&p.title&&p.title!=='Untitled')add(id,p.title,'Page','#p:'+id,'↗',0)});
   return out}
-const SLB=[['p','Text','Aa'],['h2','Heading 1','H1'],['h3','Heading 2','H2'],['h4','Heading 3','H3'],['ul','Bullet list','•'],['ol','Numbered list','1.'],['todo','To-do list','☑'],['quote','Quote','❝'],['callout','Callout box','💡'],['hr','Divider','—'],['table','Table','▦'],['db','Examples table','▤'],['page','New sub-page','＋'],['web','Web link','🔗']];
+const SLB=[['p','Text','Aa'],['h2','Heading 1','H1'],['h3','Heading 2','H2'],['h4','Heading 3','H3'],['ul','Bullet list','•'],['ol','Numbered list','1.'],['todo','To-do list','☑'],['quote','Quote','❝'],['callout','Callout box','💡'],['toggle','Collapsible section','▸'],['hr','Divider','—'],['table','Table','▦'],['db','Examples table','▤'],['page','New sub-page','＋'],['web','Web link','🔗']];
 function slItems(q){q=q.toLowerCase().trim();const B=SLB.filter(x=>!q||x[1].toLowerCase().includes(q)).map(([k,n,ic])=>({g:'Add',k,n,ic}));
   const T=SL.T||(SL.T=linkTargets());let L=q?T.filter(x=>x.n.toLowerCase().includes(q)):T.filter(x=>x.top);
   L=L.sort((a,b)=>(b.n.toLowerCase().startsWith(q)-a.n.toLowerCase().startsWith(q))||(b.top-a.top)).slice(0,q?10:8).map(x=>({g:'Link to',...x}));return [...B,...L]}
@@ -1636,10 +1820,12 @@ document.addEventListener('input',e=>{const d=e.target.closest&&e.target.closest
 document.addEventListener('keydown',e=>{const d=e.target.closest&&e.target.closest('.pgdoc');
   if(SL&&d){const n=SL.items?SL.items.length:0;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(n){SL.sel=(SL.sel+(e.key==='ArrowDown'?1:n-1))%n;slDraw()}return}
     if(e.key==='Enter'||e.key==='Tab'){if(n){e.preventDefault();return slPick(SL.sel)}}if(e.key==='Escape'){e.preventDefault();return slClose()}}
+  if(d&&e.key==='Enter'&&!SL){const sm=caretEl()&&caretEl().closest('.tgs');if(sm){e.preventDefault();const tl=sm.parentElement;tl.classList.remove('shut');let f=tl.querySelector(':scope>.tgb');let p=f.firstElementChild;if(!p){p=document.createElement('p');p.innerHTML='<br>';f.appendChild(p)}docCaret(p);return}}
   if(d&&e.target===d&&e.key==='Tab'){const li=caretEl()&&caretEl().closest('li');if(li){e.preventDefault();document.execCommand(e.shiftKey?'outdent':'indent')}}
   if(e.key==='Escape'&&FS&&!SL)fsClose()});
 document.addEventListener('paste',e=>{const d=e.target.closest&&e.target.closest('.pgdoc');if(!d||e.target.closest('.isl'))return;const t=(e.clipboardData||window.clipboardData).getData('text/plain');if(t==null)return;e.preventDefault();document.execCommand('insertText',false,t)});
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-ref]');if(a){e.preventDefault();return goRef(a.dataset.ref)}
+document.addEventListener('click',e=>{const tg=e.target.closest&&e.target.closest('.pgdoc .tgs');if(tg&&e.clientX<tg.getBoundingClientRect().left+22){tg.parentElement.classList.toggle('shut');return}
+  const a=e.target.closest&&e.target.closest('[data-ref]');if(a){e.preventDefault();return goRef(a.dataset.ref)}
   const li=e.target.closest&&e.target.closest('.pgdoc li.todo');if(li&&e.clientX<li.getBoundingClientRect().left+2){const d=li.closest('.pgdoc');docInit(d);li.classList.toggle('done');docSoon()}});
 function goRef(r){docFlush();if(r.startsWith('#p:')){if(FS)fsCloseQuiet();return openPage(r.slice(3),$('#drawer').classList.contains('on')?1:0)}if(r.startsWith('#t:'))return openTable(r.slice(3));
   if(FS)fsCloseQuiet();if($('#drawer').classList.contains('on'))closeDrawer();if(location.hash===r)render();else location.hash=r.slice(1)}
