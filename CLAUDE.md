@@ -72,5 +72,5 @@ Data lives in the browser (localStorage key `trader_data_v1`) and syncs with the
 
 ## v49 (23 Dec 2026)
 - Belt requirements check themselves (`bpAuto(x)` reads the wording: "3 month", "$N risk", "account $N", "scenario analysis"); `bpDone(x)` is the truth everywhere, `x.done` only counts for ones it can't read or with `x.manual`. Nothing is written back.
-- Your day (`dayLine` + `dlDraw`): real 5m price from Hyperliquid for the chosen asset (`DCO`), refreshed every minute, session moves, trades drawn on the chart when the asset matches, `nyOpen(d)` handles the US/UK clock-change weeks.
+- Your day (`dayLine` + `dlDraw`): real 5m price from Hyperliquid for the chosen asset (`DCO`), refreshed every minute, session moves, trades are buttons in the row with MMA/EOD (never bars on the chart, Bailey v50); entry/exit dots only when the chart shows that asset, `nyOpen(d)` handles the US/UK clock-change weeks.
 - Research hub (`saHub`): ask box (`rsFind`), a drawing per study (`rsArt`, picked by name in `RK`), headline number + bars from `s.key` {v,l,b[[label,value,hi?]],u}; without `s.key`, `rsKey` pulls them from the answers. Editable at the bottom of a study's Findings tab.
