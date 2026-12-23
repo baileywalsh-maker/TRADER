@@ -813,6 +813,7 @@ textarea.satitle{resize:none;overflow:hidden;min-height:0;background:none;border
 @media(max-width:760px){.dnav{position:absolute;right:12px;top:12px}.lbf>.row{margin-left:0!important;width:100%;justify-content:space-between}}
 .dc{padding:0;min-height:0;height:236px}.dchip.tr i{width:8px;height:18px;border:0;border-radius:4px;background:var(--c)}.dchip.tr b{font-weight:600;font-variant-numeric:tabular-nums}
 @media(max-width:760px){.dc{padding:0;height:206px}}
+@media(max-width:760px){.dchips{display:grid;grid-template-columns:1fr 1fr}.dchip{padding:9px 10px;gap:8px;white-space:nowrap}.dchip.rf{grid-column:1/-1}.dchip:not(.tr):not(.ok){grid-column:1/-1}.dchip.tr b{margin-left:auto}.dchip.tr:not(.live) small{display:none}.dchip.live{grid-column:1/-1}.dchip.live small{margin-left:auto}}
 </style>
 </head>
 <body>
@@ -828,7 +829,7 @@ textarea.satitle{resize:none;overflow:hidden;min-height:0;background:none;border
 <div class="moresh" id="moresh" onclick="if(event.target===this)moreOff()"><div class="moresh-in" id="moreIn"></div></div>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v50';
+const TRADER_VERSION='trader-v51';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -2520,7 +2521,7 @@ function dayLine(){const t=today(),d=DLD||t,isT=d===t,p=m=>(m/1440*100).toFixed(
   const cs=[...new Set(['BTC','ETH','SOL',...L.map(x=>hlCoin(x.asset))])].slice(0,6);if(!cs.includes(DCO))DCO='BTC';
   const left=x=>{const m=x-now;return m<=0?'':m<60?`in ${m}m`:`in ${Math.floor(m/60)}h ${m%60?m%60+'m':''}`.trim()};
   /* trades sit in the button row with the journals, not on the chart */
-  const tchip=x=>{const o=x.open?(ld(asDate(x.open))===d?hhmm(x.open):nice(ld(asDate(x.open)),{day:'numeric',month:'short'})):'',c=x.openNow?'open now':x._d===d?hhmm(x.close):nice(x._d,{day:'numeric',month:'short'}),col=x.openNow?'var(--seal)':x.R>0?'var(--up)':x.R<0?'var(--dn)':'var(--faint)';return `<button class="dchip tr" style="--c:${col}" onclick="openTrade('${x.id}')"><i></i><span>${esc(x.asset)} ${(sideOf(x)||'').toLowerCase()}</span>${x.openNow?'':`<b class="${cls(x.R)}">${fmtR(x.R)}</b>`}<small>${[o,c].filter(Boolean).join(' to ')}</small></button>`};
+  const tchip=x=>{const o=x.open?(ld(asDate(x.open))===d?hhmm(x.open):nice(ld(asDate(x.open)),{day:'numeric',month:'short'})):'',c=x.openNow?'open now':x._d===d?hhmm(x.close):nice(x._d,{day:'numeric',month:'short'}),col=x.openNow?'var(--seal)':x.R>0?'var(--up)':x.R<0?'var(--dn)':'var(--faint)';return `<button class="dchip tr ${x.openNow?'live':''}" style="--c:${col}" onclick="openTrade('${x.id}')"><i></i><span>${esc(x.asset)} ${(sideOf(x)||'').toLowerCase()}</span>${x.openNow?'':`<b class="${cls(x.R)}">${fmtR(x.R)}</b>`}<small>${x.openNow?'open since '+o:[o,c].filter(Boolean).join(' to ')}</small></button>`};
   const chips=[...js.map(j=>{const st=status(j),[h,m]=T[j.kind].due.split(':').map(Number),k=j.done?'':isT&&st==='due'?left(h*60+m):'';return `<button class="dchip ${j.done?'ok':st==='missed'?'no':''}" style="--c:${T[j.kind].color}" onclick="openJ('${j.id}')"><i>${j.done?'✓':''}</i><span>${T[j.kind].name}</span><small>${j.done?'done':st==='missed'?'missed':`due ${T[j.kind].due}${k?', '+k:''}`}</small></button>`}),
     ...nw.map(n=>{const[h,m]=n.t.split(':').map(Number),k=isT?left(h*60+m):'';return `<button class="dchip rf" style="--c:var(--dn)" title="Tap to remove" onclick="newsDel('${n.id}')"><i></i><span>${esc(n.n)}</span><small>${n.t}${k?', '+k:''}</small></button>`}),...L.map(tchip)].join('');
   return `<div class="card wide o3 dayc"><div class="hd dhd"><div><h2>${isT?'Your day':nice(d,{weekday:'long',day:'numeric',month:'long'})}</h2><div class="dpx" id="dpx"></div></div><div class="row wrap" style="gap:6px;justify-content:flex-end"><div class="seg">${cs.map(c=>`<button class="${c===DCO?'on':''}" onclick="DCO='${c}';render()">${c}</button>`).join('')}</div><button class="btn sm" onclick="NEWSF=!NEWSF;render()">+ Red folder</button><span class="dnav"><button class="ib" aria-label="Day before" onclick="DLD='${addD(d,-1)}';render()">${I(IC.l)}</button>${isT?'':'<button class="btn sm" onclick="DLD=null;render()">Today</button>'}<button class="ib" aria-label="Day after" ${isT?'disabled':''} onclick="DLD='${addD(d,1)}'===today()?null:'${addD(d,1)}';render()">${I(IC.r)}</button></span></div></div>
