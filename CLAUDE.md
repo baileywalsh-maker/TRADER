@@ -59,8 +59,13 @@ Data lives in the browser (localStorage key `trader_data_v1`) and syncs with the
 
 - Idea types (v47): each new idea is Replace / Add / Remove (`type`, `part`{k,old}, `newTxt`). `part.k` = a rule section or good/bad box; `part.old` = the exact sentence/line from the playbook. +EV approval applies it (replaceLine / removeLine / add line); −EV approval offers a Removes EV line ("Don't: …" / "Keep: …"). Idea tables use columns "Current rules R" / "With change R".
 
-## Preview of the redesign (Dec 2026) — `preview/index.html`
-- Full redesign Bailey is trying at `/TRADER/preview/`. NOT live until he approves. Root index.html + sw.js are untouched.
-- `PREVIEW` (path has /preview/) = sandbox: `ls` writes stay in memory, `ghPut` never sends, no service worker, no page cache writes. It only reads his data.
-- To go live: copy preview/index.html over index.html, change the `../` asset paths back, restore the manifest link and title, remove the noindex tag and `#pvb`, bump both versions, run tests, then delete the preview folder. Then update the nightly check so it fills in open trades (`openNow:true`, no `pnl`) instead of adding a second copy.
-- New data (all add-only): `S.news` [{id,d,t,n}], `S.libx` [{id,pin,folder,cv,img}], trade `openNow`, `pre` {ok,n}, `S.calc.tp`. `trades()` skips `openNow` trades, so they never touch R or balance.
+## Redesign (v48, 23 Dec 2026) — live
+- Menu: Desk, Journal, Trades, Systems (= Playbook + Backtests + System analysis), Research (= scenario analysis), Reports (+ `#reports/account`), Library, Goals. All old hashes still work.
+- Code: the redesign sits in one block just before `/* ---------- boot ---------- */`; its CSS is at the end of `<style>` ("TRADER next"). `renderMain()` is the page router. Functions ending in `0` (openJ0, beltPage0, pbSystem0…) are older versions still wrapped by the new ones.
+- Desk heading (`deskHead`): never the R left (Bailey). Order: limit hit → open trade → MMA not done before 13:00 → EOD not done after 20:00 → today's lesson once EOD is done → last EOD's focus. Loss limits are their own card (`limitsCard`).
+- New data (add-only): `S.news` [{id,d,t,n}] red folder markers, `S.libx` [{id,pin,folder,cv,img}] library, trade `openNow`, `pre` {ok[],n}, `S.calc.tp`. news + libx are in the `mergeAll` list.
+- Open trades: `openNow:true`, no `pnl`. `trades()` skips them so they never touch R, balance or stats. They close by adding P&L, or by the nightly check (`tools/nightly.py` in TRADER-sync).
+- `t.session` = the session a trade CLOSED in (his log's convention). Reports findings + heatmap use the session it was OPENED in (`sesOpen`).
+- Replay candles: Hyperliquid `candleSnapshot` (public, ~5000 candles per interval), interval picked in `candles()`. Gallery uses the TradingView snapshot image, else draws candles.
+- Backtest link picks the highest "Vn" table (`btFor`).
+- `PREVIEW`: serving a copy of index.html from a `/preview/` path makes it read-only (no writes, no PUTs). Handy for trying big changes first.
