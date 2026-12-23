@@ -58,3 +58,9 @@ Data lives in the browser (localStorage key `trader_data_v1`) and syncs with the
 - Move ideas (v46): hold an idea ~1s (ring fills) then drag; saves `it.pos` {fx,fy} as a fraction of the half-width/height from the centre. 'Reset layout' clears them. Layout nudges bubbles apart from each other, from the core and from labels (`labBox`) so nothing overlaps; child labels sit beside the bubble on the side with room.
 
 - Idea types (v47): each new idea is Replace / Add / Remove (`type`, `part`{k,old}, `newTxt`). `part.k` = a rule section or good/bad box; `part.old` = the exact sentence/line from the playbook. +EV approval applies it (replaceLine / removeLine / add line); −EV approval offers a Removes EV line ("Don't: …" / "Keep: …"). Idea tables use columns "Current rules R" / "With change R".
+
+## Preview of the redesign (Dec 2026) — `preview/index.html`
+- Full redesign Bailey is trying at `/TRADER/preview/`. NOT live until he approves. Root index.html + sw.js are untouched.
+- `PREVIEW` (path has /preview/) = sandbox: `ls` writes stay in memory, `ghPut` never sends, no service worker, no page cache writes. It only reads his data.
+- To go live: copy preview/index.html over index.html, change the `../` asset paths back, restore the manifest link and title, remove the noindex tag and `#pvb`, bump both versions, run tests, then delete the preview folder. Then update the nightly check so it fills in open trades (`openNow:true`, no `pnl`) instead of adding a second copy.
+- New data (all add-only): `S.news` [{id,d,t,n}], `S.libx` [{id,pin,folder,cv,img}], trade `openNow`, `pre` {ok,n}, `S.calc.tp`. `trades()` skips `openNow` trades, so they never touch R or balance.
