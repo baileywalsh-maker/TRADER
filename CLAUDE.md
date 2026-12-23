@@ -62,10 +62,15 @@ Data lives in the browser (localStorage key `trader_data_v1`) and syncs with the
 ## Redesign (v48, 23 Dec 2026) — live
 - Menu: Desk, Journal, Trades, Systems (= Playbook + Backtests + System analysis), Research (= scenario analysis), Reports (+ `#reports/account`), Library, Goals. All old hashes still work.
 - Code: the redesign sits in one block just before `/* ---------- boot ---------- */`; its CSS is at the end of `<style>` ("TRADER next"). `renderMain()` is the page router. Functions ending in `0` (openJ0, beltPage0, pbSystem0…) are older versions still wrapped by the new ones.
-- Desk heading (`deskHead`): never the R left (Bailey). Order: limit hit → open trade → MMA not done before 13:00 → EOD not done after 20:00 → today's lesson once EOD is done → last EOD's focus. Loss limits are their own card (`limitsCard`).
+- Desk heading (`deskHead`): always his latest EOD lesson (he loves this), with that EOD's focus under it and a button when the MMA or EOD is due. Only a hit loss limit replaces it. Never the R left. Loss limits are their own card (`limitsCard`).
 - New data (add-only): `S.news` [{id,d,t,n}] red folder markers, `S.libx` [{id,pin,folder,cv,img}] library, trade `openNow`, `pre` {ok[],n}, `S.calc.tp`. news + libx are in the `mergeAll` list.
 - Open trades: `openNow:true`, no `pnl`. `trades()` skips them so they never touch R, balance or stats. They close by adding P&L, or by the nightly check (`tools/nightly.py` in TRADER-sync).
 - `t.session` = the session a trade CLOSED in (his log's convention). Reports findings + heatmap use the session it was OPENED in (`sesOpen`).
 - Replay candles: Hyperliquid `candleSnapshot` (public, ~5000 candles per interval), interval picked in `candles()`. Gallery uses the TradingView snapshot image, else draws candles.
 - Backtest link picks the highest "Vn" table (`btFor`).
 - `PREVIEW`: serving a copy of index.html from a `/preview/` path makes it read-only (no writes, no PUTs). Handy for trying big changes first.
+
+## v49 (23 Dec 2026)
+- Belt requirements check themselves (`bpAuto(x)` reads the wording: "3 month", "$N risk", "account $N", "scenario analysis"); `bpDone(x)` is the truth everywhere, `x.done` only counts for ones it can't read or with `x.manual`. Nothing is written back.
+- Your day (`dayLine` + `dlDraw`): real 5m price from Hyperliquid for the chosen asset (`DCO`), refreshed every minute, session moves, trades drawn on the chart when the asset matches, `nyOpen(d)` handles the US/UK clock-change weeks.
+- Research hub (`saHub`): ask box (`rsFind`), a drawing per study (`rsArt`, picked by name in `RK`), headline number + bars from `s.key` {v,l,b[[label,value,hi?]],u}; without `s.key`, `rsKey` pulls them from the answers. Editable at the bottom of a study's Findings tab.
