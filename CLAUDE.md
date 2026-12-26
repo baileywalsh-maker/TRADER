@@ -74,3 +74,14 @@ Data lives in the browser (localStorage key `trader_data_v1`) and syncs with the
 - Belt requirements check themselves (`bpAuto(x)` reads the wording: "3 month", "$N risk", "account $N", "scenario analysis"); `bpDone(x)` is the truth everywhere, `x.done` only counts for ones it can't read or with `x.manual`. Nothing is written back.
 - Your day (`dayLine` + `dlDraw`): real 5m price from Hyperliquid for the chosen asset (`DCO`), refreshed every minute, session moves, trades are buttons in the row with MMA/EOD (never bars on the chart, Bailey v50); entry/exit dots only when the chart shows that asset, `nyOpen(d)` handles the US/UK clock-change weeks.
 - Research hub (`saHub`): ask box (`rsFind`), a drawing per study (`rsArt`, picked by name in `RK`), headline number + bars from `s.key` {v,l,b[[label,value,hi?]],u}; without `s.key`, `rsKey` pulls them from the answers. Editable at the bottom of a study's Findings tab.
+
+## Backtest copies (v52, 26 Dec 2026)
+- "Use original backtest data" on an idea copies one of that system's backtest tables into the idea's own table (`cpPick` → `cpCols` → `cpRule` → `tgOpen`). The source is never written to. If the idea's table already has rows it warns, then uses a NEW table and keeps the old one.
+- `it.copy` = {src,srcT,at,n,hide,rule}. When it exists, `itStats()` uses `cpData()`; without it, ideas are scored by column name exactly as before.
+- Column jobs are on the copied table's `meta` (`id` stable, `role` r|dir|date|time|no|tag, `hid`), never guessed from names after copying. `colType` keeps them, `optRen` renames the option inside the rule too. The table has `cp:1`.
+- It's a filter test: pass = every used tag column passes (`rule[colId]`: option → P/F/L/S, or number {op,v}, or 0 = not used). Baseline = all tagged trades, variant = passes. n = tagged trades, never copied rows. Halves split by date.
+- `hide` null = hidden until every trade is tagged. Hiding is display only (`cpOrd`). It hides the verdict and stats too.
+- Rows and `links` are parallel arrays: always sort, add and remove them together.
+- Opening a row page from a copy first makes that row its own page, so the original's page can't be edited.
+- Sync: `mBoth()` combines when both devices changed the same copied table (cell by cell, by column id) or the same system study (idea by idea, field by field via `mFields`).
+- New column type `img`: a link, or a photo saved to TRADER-sync `img/` (`imgUp`).
