@@ -85,3 +85,10 @@ Data lives in the browser (localStorage key `trader_data_v1`) and syncs with the
 - Opening a row page from a copy first makes that row its own page, so the original's page can't be edited.
 - Sync: `mBoth()` combines when both devices changed the same copied table (cell by cell, by column id) or the same system study (idea by idea, field by field via `mFields`).
 - New column type `img`: a link, or a photo saved to TRADER-sync `img/` (`imgUp`).
+
+## Backtest replays (v53, 26 Dec 2026)
+- Every trade in a table with date, entry and stop columns gets a replay: in the tagger, and ▶ on each table row (`bvOpen`). Same player as the trade sheet (`replayHTML`, `drawTrade`). Nothing is saved.
+- Backtests log no exit time. `btTry` works it out from candles: entry = the candle that closed on the logged price; losers = first touch of the stop; others = after the logged best price, the candle closing on the exit, else first touch. If it can't be worked out, no exit is marked and it says so. Never guess.
+- Feeds: BTC NYO, 4H LIQ, key-level = Bybit futures. NYO ETH/SOL and 4H Trend Sweep = Binance futures. `btSolve` uses whichever closes exactly on the entry, then falls back.
+- Scan timeframe comes from the trades' times (all on the hour = 1H, else 5m), never from names: an idea called "1H trend…" broke that once.
+- Results hidden (`btBlind`): only candles up to the entry reach the chart, no exit, R or chart link, and the timeframe is his pick (`trader_bttf`), so nothing hints at how the trade went.
