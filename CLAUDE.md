@@ -92,3 +92,11 @@ Data lives in the browser (localStorage key `trader_data_v1`) and syncs with the
 - Feeds: BTC NYO, 4H LIQ, key-level = Bybit futures. NYO ETH/SOL and 4H Trend Sweep = Binance futures. `btSolve` uses whichever closes exactly on the entry, then falls back.
 - Scan timeframe comes from the trades' times (all on the hour = 1H, else 5m), never from names: an idea called "1H trend…" broke that once.
 - Results hidden (`btBlind`): only candles up to the entry reach the chart, no exit, R or chart link, and the timeframe is his pick (`trader_bttf`), so nothing hints at how the trade went.
+
+## Missed trades (v54, 27 Dec 2026)
+- `S.missed` (synced, in `mergeAll`), page `#missed`, opened from the Missed trades button on Trades. Never in `S.trades`, so it can't touch balance, R, limits, belt or system stats. Keep it that way.
+- Fields: id, asset, side, open (UTC like trades, or only a date when the time isn't known), system, why (Hesitation / Fear, Not Focused, Execution Error, Valid), notes, entry, sl, tp, exit, rr (typed R, only used without prices), out (Win/Loss/Breakeven when that's all he noted), scEntry = setup, scExit = result, auto (exit worked out from price), draft.
+- R = (exit − entry) ÷ (entry − sl). With entry, stop and target but no exit, `msAuto` checks candles: target or stop first (both in one candle = stop).
+- `draft:true` = misses found in his journal notes, shown in "from your journal that never made the log" until he adds or clears them. Not counted.
+- `ms-n01…14` = his Notion log. Prices came off his own chart screenshots and were checked against Bybit. VVV was logged 10 Oct, really 16 Oct.
+- EOD "Missed setups" has a button that opens the form with that day and note, then returns to the EOD.
