@@ -872,7 +872,7 @@ textarea.satitle{resize:none;overflow:hidden;min-height:0;background:none;border
 <div class="moresh" id="moresh" onclick="if(event.target===this)moreOff()"><div class="moresh-in" id="moreIn"></div></div>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v55';
+const TRADER_VERSION='trader-v56';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -1776,7 +1776,7 @@ function sysWeb(s,sy){const its=s.iterations||[],R=sysRules(sy),st=pbStats(sy.na
   const pendChip=k=>pend.filter(i=>(i.change||{}).section===k).map(i=>`<button class="cite w" onclick="SYSSEL='${i.id}';render()">↳ ${esc(itShort(i.q))} · waiting</button>`).join('');
   const rules=R?`<div class="rules">${RULE_SECS.map(([k,lab])=>{const t=plain(R.P[k]||'');if(!t)return '';const hl=selC.some(c=>c.section===k)||(sel&&(sel.change||{}).section===k&&itPending(sel));
       return `<div class="rl ${hl?'hl':''}" onclick="if(!event.target.closest('button'))this.classList.toggle('open')" style="cursor:pointer"><span class="k">${lab}</span><div>${esc(t.split('\n').slice(0,4).join(' ')).slice(0,260)}${citeOf(k).map(chip).join('')}${pendChip(k)}</div></div>`}).join('')}
-    <div class="ev2">${[['good','↑ Adds EV','g'],['bad','↓ Removes EV','b']].map(([g,lab,cl])=>`<div class="evb ${cl}"><div class="lab">${lab}</div>${[...R.cf[g],...((s.conf||{})[g]||[]).map(f=>f.text)].map(t=>{t=t.replace(/\s*\[[^\]]*\]\([^)]*\)\s*$/,'');const c=cites.find(c=>c.kind===g&&t.includes(String(c.text).slice(0,40)));const hl=c&&sel&&c.iterId===sel.id;return `<div class="${hl?'hl':''}" onclick="this.classList.toggle('open')"><span class="clp">${inline(t)}</span>${c?chip(c):''}</div>`}).join('')||'<div class="sub">Nothing yet</div>'}</div>`).join('')}</div>
+    <div class="ev2">${[['good','↑ Adds EV','g'],['bad','↓ Removes EV','b']].map(([g,lab,cl])=>`<div class="evb ${cl}"><div class="lab">${lab}</div>${[...R.cf[g],...((s.conf||{})[g]||[]).map(f=>f.text)].map(t=>{t=t.replace(/\s*\[[^\]]*\]\([^)]*\)\s*$/,'');const c=cites.find(c=>c.kind===g&&t.includes(String(c.text).slice(0,40)));if(g==='bad')t=badDot(t);const hl=c&&sel&&c.iterId===sel.id;return `<div class="${hl?'hl':''}" onclick="this.classList.toggle('open')"><span class="clp">${inline(t)}</span>${c?chip(c):''}</div>`}).join('')||'<div class="sub">Nothing yet</div>'}</div>`).join('')}</div>
     <div class="row between" style="margin-top:10px"><a class="sub" href="#playbook/${R.x.id}/doc">Edit the full playbook →</a><button class="btn sm" onclick="SYSADD=!SYSADD;render()">+ Add finding</button></div>
     ${SYSADD?`<div class="cfform" style="margin-top:8px;grid-template-columns:1fr"><input id="cfT" placeholder="e.g. Entries after a red folder release lose EV"><div class="row" style="gap:8px"><select id="cfG" style="flex:1"><option value="good">↑ Adds EV</option><option value="bad">↓ Removes EV</option></select><button class="btn pri" onclick="cfAddPb('${s.id}')">Add to playbook</button></div></div>`:''}</div>`
     :`<div class="empty">No playbook page named “${esc(sy.name)}” yet — make one in Playbook and its rules show here.</div>`;
@@ -2256,6 +2256,7 @@ function pbParse(md){const out={},order=[];let cur='_top';out[cur]='';
   for(const k in out)out[k]=pbClean1(out[k]);out._order=order;return out}
 function pbPairs(t){ /* "> **Daily\nrole**" style blocks → [label,value] */
   return String(t||'').replace(/^>\s?/gm,'').replace(/\*\*/g,'').split(/\n\s*\n/).map(g=>g.split('\n').map(x=>x.replace(/^[-•]\s*/,'').trim()).filter(Boolean)).filter(g=>g.length).map(g=>[g[0],g.slice(1).join(' ')])}
+const badDot=t=>String(t).replace(/^((?:\*\*|\s)*)🟢/u,'$1🔴');/* a strong "don't" is red, never green (Bailey, 29 Dec 2026) */
 function pbConf(t){const r={good:[],bad:[]};String(t||'').split(/<\/aside>/).forEach(b=>{const k=/increases/i.test(b)?'good':/decreases/i.test(b)?'bad':'';if(!k)return;
   b.split('\n').forEach(l=>{const x=l.replace(/<[^>]+>/g,'').replace(/^\s*[-*•]\s*/,'').trim();if(x&&!/probability/i.test(x)&&!/^[↑↓]/.test(x))r[k].push(x)})});return r}
 function pbCond(t){const r=[];String(t||'').split('\n').forEach(l=>{const m=l.match(/^\*\*([^*]+)\*\*\s*-\s*(.*)$/);if(m&&m[2].trim())r.push([m[1].trim(),m[2].trim()])});return r}
@@ -2287,7 +2288,7 @@ function pbOverview(x){const p=pageOf(x.id);if(!p)return '<div class="card"><div
   ${cond.length?`<div class="pbconds">${cond.map(([k,v])=>`<div class="pbcond ${/avoid/i.test(k)?'bad':/best window/i.test(k)?'win':'good'}"><span class="lab">${esc(k)}</span><div>${inline(v)}</div></div>`).join('')}</div>`:''}
   <div class="pbtwo">${tfs.length?`<div class="card"><div class="lab" style="margin-bottom:10px">Timeframes</div><div class="pbtf">${tfs.map(([k,v])=>`<div class="pbtfr"><span class="pbtfk">${esc(k.replace(/^4h$/i,'4H'))}</span><span>${inline(v)}</span></div>`).join('')}</div></div>`:''}
    ${ap.length?`<div class="card"><div class="lab" style="margin-bottom:10px">Approach</div><div class="pbap">${ap.map(([k,v])=>`<div><span class="sub">${esc(k)}</span><b>${inline(v)}</b></div>`).join('')}</div></div>`:''}</div>
-  ${cf.good.length||cf.bad.length?`<div class="pbtwo"><div class="card pbcf good"><div class="lab">↑ Adds EV</div>${cf.good.map(x=>`<div class="pbcfi">${inline(x)}</div>`).join('')||'<div class="sub">Nothing yet</div>'}</div><div class="card pbcf bad"><div class="lab">↓ Removes EV</div>${cf.bad.map(x=>`<div class="pbcfi">${inline(x)}</div>`).join('')||'<div class="sub">Nothing yet</div>'}</div></div>`:''}
+  ${cf.good.length||cf.bad.length?`<div class="pbtwo"><div class="card pbcf good"><div class="lab">↑ Adds EV</div>${cf.good.map(x=>`<div class="pbcfi">${inline(x)}</div>`).join('')||'<div class="sub">Nothing yet</div>'}</div><div class="card pbcf bad"><div class="lab">↓ Removes EV</div>${cf.bad.map(x=>`<div class="pbcfi">${inline(badDot(x))}</div>`).join('')||'<div class="sub">Nothing yet</div>'}</div></div>`:''}
   ${imgs('winners')||imgs('losers')?`<div class="card"><div class="lab" style="margin-bottom:10px">Examples</div>${imgs('winners')?`<div class="sub" style="margin-bottom:6px">Winners</div><div class="pbgal">${mdHTML(imgs('winners'))}</div>`:''}${imgs('losers')?`<div class="sub" style="margin:12px 0 6px">Losers</div><div class="pbgal">${mdHTML(imgs('losers'))}</div>`:''}</div>`:''}
   ${notes?`<div class="card"><div class="lab" style="margin-bottom:6px">Notes & observations</div><div class="md">${mdHTML(notes)}</div></div>`:''}
   ${rec.length?`<div class="card"><div class="lab" style="margin-bottom:6px">Session recordings</div><div class="md">${mdHTML(rec.join('\n'))}</div></div>`:''}

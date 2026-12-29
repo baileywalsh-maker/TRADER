@@ -108,3 +108,6 @@ Data lives in the browser (localStorage key `trader_data_v1`) and syncs with the
 - 1,500 4H candles are enough for the same state as the full history (0 misses in 1,245 checks).
 - Settings: `S.tsl` [{id:'BTC'|'ETH'|'SOL',on,at},{id:'bal',v,at}], synced. Missing = shown, $513. Read-only: no orders, no keys. `TS_RENEW` = when his TradingView alerts expire; update it when he renews.
 - Backtest figure by hand: `systems[].bt` {ev,n,note} replaces "Backtest, per trade" in the system header and on the Systems page (`btRef`, `btHand`). The log and its own stats never change.
+
+## Removes EV dots (v56)
+- In any playbook's ↓ DECREASES box, strong lines use 🔴, never 🟢 (lean stays 🟡). `badDot` also shows an old 🟢 there as 🔴. Write new ones with 🔴.
