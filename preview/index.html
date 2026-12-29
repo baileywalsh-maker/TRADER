@@ -3273,7 +3273,7 @@ async function msAuto(id){const m=(S.missed||[]).find(x=>x.id===id);if(!m||PREVI
   const n=(S.missed||[]).find(x=>x.id===id);if(n!==m||has(m.exit)||key()!==k0||!a||!b||a.off||b.off||a.src!==b.src)return;const t=a.c,s=b.c;if(!t&&!s)return;const win=t&&(!s||t<s);m.exit=win?+m.tp:+m.sl;m.auto=1;m.at=new Date().toISOString();const op=$('#drawer').classList.contains('on')&&$('#drawer').dataset.ms===id;commit(`${m.asset} would have hit your ${win?'target':'stop'}`);if(op&&!$('#drawer').contains(document.activeElement))openMissed(id)}
 
 /* ---------- 4H Trend Sweep live status (v55) ----------
-   Line-by-line port of Bailey's Pine script "4H Trend Sweep Alerts" (29 Dec 2026). Don't change a rule here without changing it there.
+   Line-by-line port of Bailey's Pine script "4H Trend Sweep Alerts" (29 Dec 2026, sweep closes 12/16/20 UTC only). Don't change a rule here without changing it there.
    Candles are {t,o,h,l,c}, closed ones only, oldest first. a[i] = this candle, a[i-1] = Pine's [1]. Missing history is NaN, so every check on it is false, as in Pine */
 const TS4=144e5,TSW=6048e5;
 /* structure swing on candle i: colour change, bodies either side sitting away from the level. d 1 = swing low, -1 = swing high */
@@ -3291,7 +3291,7 @@ function tsRun(H,W,from,each){const wk=tsWeekly(W),e50=tsEma(H,50),e200=tsEma(H,
         if(lvl!=null&&pos*k.c<pos*lvl){sum+=pos*(k.c-entry)/risk;n++;pos=0}
         else{if(i-2>eb&&tsSwing(H,i,pos))sw.push(H[i-2].c);
           if(pos*k.c>pos*best){best=k.c;if(sw.length){const v=pos>0?Math.min(...sw):Math.max(...sw);if(pos*(v-entry)/risk>=1)lvl=v;sw=[]}}}}}
-    const inH=new Date(k.t+TS4).getUTCHours()>=8,p=H[i-1],L=inH&&weekly===1&&cand(i-1,1)&&k.l<p.l&&k.c>k.o&&k.c-k.l>=k.c*.002,Z=inH&&weekly===-1&&cand(i-1,-1)&&k.h>p.h&&k.c<k.o&&k.h-k.c>=k.c*.002;
+    const inH=new Date(k.t+TS4).getUTCHours()>8,p=H[i-1],L=inH&&weekly===1&&cand(i-1,1)&&k.l<p.l&&k.c>k.o&&k.c-k.l>=k.c*.002,Z=inH&&weekly===-1&&cand(i-1,-1)&&k.h>p.h&&k.c<k.o&&k.h-k.c>=k.c*.002;
     if((L||Z)&&!pos){pos=L?1:-1;entry=k.c;stop=L?k.l:k.h;risk=Math.abs(entry-stop);be=false;best=k.c;lvl=null;eb=i;sw=[];at=k.t+TS4}
     if(each)each(i,{pos,entry,stop:be?entry:stop,lvl,weekly})}
   const c=H[H.length-1].c;return{weekly,pos,entry,stop,risk,be,lvl,at,r:pos?pos*(c-entry)/risk:null,close:c,n,avg:n?sum/n:0}}
@@ -3304,38 +3304,42 @@ const tsOf=id=>(S.tsl||[]).find(x=>x.id===id),tsOn=c=>(tsOf(c)||{}).on!==false,t
 function tsSet(id,p){if(!Array.isArray(S.tsl))S.tsl=[];const x=tsOf(id),at=new Date().toISOString();if(x)Object.assign(x,p,{at});else S.tsl.push({id,...p,at});commit()}
 function tsCoin(c){tsSet(c,{on:!tsOn(c)});if(tsOn(c)&&!LV.d[c]){LV.next=0;lvTick()}}
 function tsBalSet(el){const v=+el.value;if(!(v>0)){el.value=tsBal();return toast('Add a balance above 0')}if(v!==tsBal())tsSet('bal',{v})}
-let LV={st:'load',d:{},src:'',at:0,next:0,off:0,busy:false,bar:0},LVT=null,LVH={},LVB=0;
+let LV={st:'load',d:{},src:'',at:0,next:0,off:0,busy:false,bar:0},LVT=null,LVH={};
 const lvNow=()=>Date.now()+LV.off;
-async function lvGet(u){const a=new AbortController(),t=setTimeout(()=>a.abort(),9000);try{const r=await fetch(u,{signal:a.signal,cache:'no-store'});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+async function lvGet(u,b){const a=new AbortController(),t=setTimeout(()=>a.abort(),7000);try{const r=await fetch(u,{signal:a.signal,cache:'no-store',...(b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{})});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+/* Hyperliquid first: it's what the TradingView alerts read and where the orders fill. Its own weekly candles start on Thursday, TradingView's on Monday, so weeks are built from its daily candles */
+const lvHL=b=>lvGet('https://api.hyperliquid.xyz/info',b),lvHLc=async(c,iv,ms,n)=>{const e=Math.round(lvNow());return(await lvHL({type:'candleSnapshot',req:{coin:c,interval:iv,startTime:e-n*ms,endTime:e+6e4}})).map(x=>({t:x.t,o:+x.o,h:+x.h,l:+x.l,c:+x.c}))};
+function lvWeeks(D){const o=[];for(const k of D){const t=Math.floor((k.t-3456e5)/TSW)*TSW+3456e5,w=o[o.length-1];if(w&&w.t===t){w.h=Math.max(w.h,k.h);w.l=Math.min(w.l,k.l);w.c=k.c;w.n++}else o.push({t,o:k.o,h:k.h,l:k.l,c:k.c,n:1})}while(o.length&&o[0].n<7)o.shift();return o.map(({n,...w})=>w)}
 const LVS={
-  binance:{n:'Binance futures',time:async()=>(await lvGet('https://fapi.binance.com/fapi/v1/time')).serverTime,full:1500,get:async(c,w,n)=>(await lvGet(`https://fapi.binance.com/fapi/v1/klines?symbol=${c}USDT&interval=${w?'1w':'4h'}&limit=${n}`)).map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]}))},
-  bybit:{n:'Bybit futures',time:async()=>{const j=await lvGet('https://api.bybit.com/v5/market/time');return +j.time},full:2000,get:async(c,w,n)=>{const p=async(m,e)=>{const j=await lvGet(`https://api.bybit.com/v5/market/kline?category=linear&symbol=${c}USDT&interval=${w?'W':'240'}&limit=${m}${e?'&end='+e:''}`);if(j.retCode!==0)throw new Error(j.retMsg);return j.result.list.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]})).reverse()};const a=await p(Math.min(n,1000));if(n<=1000)return a;return[...await p(n-1000,a[0].t-1),...a]}}};
+  hyperliquid:{n:'Hyperliquid',dp:{BTC:0,ETH:1,SOL:3},full:1500,wk:140,time:async()=>+(await lvHL({type:'exchangeStatus'})).time,get:async(c,w,n)=>w?lvWeeks(await lvHLc(c,'1d',864e5,n*7+7)):lvHLc(c,'4h',TS4,n)},
+  binance:{n:'Binance',time:async()=>(await lvGet('https://fapi.binance.com/fapi/v1/time')).serverTime,full:1500,get:async(c,w,n)=>(await lvGet(`https://fapi.binance.com/fapi/v1/klines?symbol=${c}USDT&interval=${w?'1w':'4h'}&limit=${n}`)).map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]}))},
+  bybit:{n:'Bybit',time:async()=>{const j=await lvGet('https://api.bybit.com/v5/market/time');return +j.time},full:2000,get:async(c,w,n)=>{const p=async(m,e)=>{const j=await lvGet(`https://api.bybit.com/v5/market/kline?category=linear&symbol=${c}USDT&interval=${w?'W':'240'}&limit=${m}${e?'&end='+e:''}`);if(j.retCode!==0)throw new Error(j.retMsg);return j.result.list.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]})).reverse()};const a=await p(Math.min(n,1000));if(n<=1000)return a;return[...await p(n-1000,a[0].t-1),...a]}}};
 /* closed candles for one coin, up to date to the last close or it throws */
 async function lvCandles(k,c,now){const s=LVS[k],hk=k+c,old=LVH[hk],one=async(w,full)=>{const ms=w?TSW:TS4,o=w?3456e5:0,end=Math.floor((now-o)/ms)*ms+o,have=old&&old[w?'W':'H'],lastOf=a=>a.length?a[a.length-1].t+ms:0;if(w&&have&&lastOf(have)===end)return have;
     let a=null;if(have){const add=(await s.get(c,w,6)).filter(x=>x.t+ms<=end),f=add.length?add[0].t:0;if(add.length&&lastOf(have)>=f)a=[...have.filter(x=>x.t<f),...add].slice(-full)}
     if(!a)a=(await s.get(c,w,full)).filter(x=>x.t+ms<=end);if(lastOf(a)!==end||a.length<(w?10:300)||a.some(x=>!(x.c>0&&x.h>0&&x.l>0&&x.o>0)))throw new Error('candles not up to date');return a};
-  const[H,W]=await Promise.all([one(0,s.full),one(1,500)]);LVH[hk]={H,W};return LVH[hk]}
+  const[H,W]=await Promise.all([one(0,s.full),one(1,s.wk||500)]);LVH[hk]={H,W};return LVH[hk]}
 async function lvLoad(){if(LV.busy)return;const me=LV;me.busy=true;const cs=TSC.filter(tsOn);let ok=false;
-  for(const k of Date.now()<LVB?['bybit','binance']:['binance','bybit']){try{const off=await LVS[k].time()-Date.now(),now=Date.now()+off;if(!isFinite(off))throw new Error('time');
-      const d={};await Promise.all(cs.map(async c=>{const{H,W}=await lvCandles(k,c,now);d[c]=tsRun(H,W,1)}));if(LV!==me)return;Object.assign(me,{st:'ok',d,src:k,off,at:Date.now(),bar:Math.floor(now/TS4),next:Date.now()+6e4});if(TSC.some(c=>tsOn(c)&&!d[c]))me.next=0;LVB=k==='bybit'?(Date.now()<LVB?LVB:Date.now()+6e5):0;ok=true;break}catch(e){}}
+  for(const k of ['hyperliquid','hyperliquid','binance','bybit']){try{const off=await LVS[k].time()-Date.now(),now=Date.now()+off;if(!isFinite(off))throw new Error('time');
+      const d={};await Promise.all(cs.map(async c=>{const{H,W}=await lvCandles(k,c,now);d[c]=tsRun(H,W,1)}));if(LV!==me)return;Object.assign(me,{st:'ok',d,src:k,off,at:Date.now(),bar:Math.floor(now/TS4),next:Date.now()+6e4});if(TSC.some(c=>tsOn(c)&&!d[c]))me.next=0;ok=true;break}catch(e){}}
   if(LV!==me)return;me.busy=false;if(!ok)Object.assign(me,{st:'fail',d:{},src:'',at:0,next:Date.now()+3e4});lvPaint()}
 function lvStart(){if(!$('#lv')){if(LVT)lvStop();return}if(!LVT)LVT=setInterval(lvTick,1000);lvTick();lvPaint()}
 function lvStop(){clearInterval(LVT);LVT=null;LV={st:'load',d:{},src:'',at:0,next:0,off:LV.off,busy:false,bar:0}}
 function lvTick(){if(!$('#lv'))return lvStop();if(document.hidden)return;const n=lvNow(),b=Math.floor(n/TS4);if(LV.st==='ok'&&(LV.bar!==b||Date.now()-LV.at>95e3)){const nb=LV.bar!==b;LV.st=nb?'new':'load';LV.d={};LV.next=0;lvPaint()}
   if(!LV.busy&&Date.now()>=LV.next&&n%TS4>=4000)lvLoad();const e=$('#lvN');if(e){const m=Math.ceil((TS4-n%TS4)/6e4);e.textContent=(m>=60?Math.floor(m/60)+'h ':'')+m%60+'m'}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LVT)lvTick()});
-const lvP=(c,v)=>(+v).toLocaleString('en-GB',{minimumFractionDigits:c==='BTC'?1:2,maximumFractionDigits:c==='BTC'?1:2});
+const lvP=(c,v)=>{const d=((LVS[LV.src]||{}).dp||{BTC:1,ETH:2,SOL:2})[c];return(+v).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d})};
 function lvTile(c){const r=LV.d[c],bad=LV.st==='fail';if(!r)return `<div class="lvt"><div class="lvh"><b>${c}</b></div><div class="lvm ${bad?'bad':''}">${bad?"Can't load prices":LV.st==='new'?'New 4H candle, checking':'Loading prices'}</div></div>`;
   const wk=r.weekly>0?['Longs only','g']:r.weekly<0?['Shorts only','r']:['Weekly unclear',''],q=tsRisk()/(r.risk+r.entry*TS_FEE/100),row=(a,b,k)=>`<div><span>${a}</span><b class="${k||''}">${b}</b></div>`;
   return `<div class="lvt ${r.pos>0?'l':r.pos<0?'s':''}"><div class="lvh"><b>${c}</b><span class="pill ${wk[1]}">${wk[0]}</span></div>
    <div class="lvm">${r.pos?`In a ${r.pos>0?'long':'short'} <b class="${cls(r.r)}">${fmtR(r.r)}</b>`:'No trade'}</div>
    ${r.pos?`<div class="lvr">${row('Entry',lvP(c,r.entry))}${row('Stop',r.be?'At entry':lvP(c,r.stop))}${row('Exit level',r.lvl==null?'Not set yet':lvP(c,r.lvl))}${row('Size',+q.toFixed(5)+' '+c)}</div><div class="sub">Opened ${nice(ld(r.at),{day:'numeric',month:'short'})}, ${lt(r.at)}</div>`:`<div class="sub">Nothing being followed. Entry, stop and exit level show here when a trade opens.</div>`}</div>`}
 function lvPaint(){const b=$('#lvB');if(!b)return;const cs=TSC.filter(tsOn);b.style.setProperty('--n',cs.length||1);b.innerHTML=cs.length?cs.map(lvTile).join(''):'<div class="sub">All coins are hidden. Turn one on below.</div>';
-  const u=$('#lvU');if(u)u.innerHTML=LV.st==='ok'?`Updated ${new Date(LV.at).toLocaleTimeString('en-GB',{timeZone:TZ,hourCycle:'h23'})}`:LV.st==='fail'?'<span class="dn">Can\'t load prices. Trying again.</span>':'Checking prices';const s=$('#lvS');if(s)s.innerHTML=LV.src==='bybit'?'<span class="lvw">Using Bybit prices, Binance can\'t be reached</span>':'Binance futures prices'}
+  const u=$('#lvU');if(u)u.innerHTML=LV.st==='ok'?`Updated ${new Date(LV.at).toLocaleTimeString('en-GB',{timeZone:TZ,hourCycle:'h23'})}`:LV.st==='fail'?'<span class="dn">Can\'t load prices. Trying again.</span>':'Checking prices';const s=$('#lvS');if(s)s.innerHTML=LV.st==='fail'?'No exchange can be reached right now':LV.src&&LV.src!=='hyperliquid'?`<span class="lvw">Using ${LVS[LV.src].n} prices, Hyperliquid can't be reached. Levels can differ slightly from your alerts</span>`:'Hyperliquid prices, same as your alerts'}
 function lvCard(){const left=Math.round((new Date(TS_RENEW)-new Date(today()))/864e5),b=tsBal();return `<section class="card lv" id="lv"><div class="lvtop"><div><h2>Live status</h2><div class="sub"><span id="lvU">Checking prices</span></div></div><div class="lvn"><span>Next 4H close</span><b id="lvN">—</b></div></div>
   <div class="lvg" id="lvB"></div>
   <div class="lvc"><div class="lvk" role="group" aria-label="Coins to show">${TSC.map(c=>`<button class="${tsOn(c)?'on':''}" aria-pressed="${tsOn(c)}" onclick="tsCoin('${c}')">${c}</button>`).join('')}</div><label class="lvb"><span>Account balance $</span><input id="lvBal" type="number" inputmode="decimal" min="1" step="any" value="${b}" onchange="tsBalSet(this)"></label><span class="sub">1R is <b>$${tsRisk().toFixed(2)}</b> ${b>=500?'(1%)':'(fixed under $500)'}</span></div>
-  <div class="lvf"><p><span id="lvS">Binance futures prices</span>, closed 4H candles only. R is from the last 4H close, so a stop hit mid-candle shows after it closes.</p><p>These settings don't change your TradingView alerts. <a href="${TS_URL}" target="_blank" rel="noopener">Open the alerts chart</a> <span class="${left<=14?'lvw':''}">${left<0?`Alerts ran out on 27 Feb 2027. Renew them now.`:`Renew the alerts by 27 Feb 2027${left<=14?`, ${left} day${left===1?'':'s'} left`:''}.`}</span></p></div></section>`}
+  <div class="lvf"><p><span id="lvS">Hyperliquid prices, same as your alerts</span>. Closed 4H candles only, so R is from the last 4H close, and a stop hit mid-candle shows after it closes.</p><p>These settings don't change your TradingView alerts. <a href="${TS_URL}" target="_blank" rel="noopener">Open the alerts chart</a> <span class="${left<=14?'lvw':''}">${left<0?`Alerts ran out on 27 Feb 2027. Renew them now.`:`Renew the alerts by 27 Feb 2027${left<=14?`, ${left} day${left===1?'':'s'} left`:''}.`}</span></p></div></section>`}
 
 /* ---------- boot ---------- */
 /* keep the cursor where it was across redraws (Bailey kept losing his typing, Nov 2026) */
