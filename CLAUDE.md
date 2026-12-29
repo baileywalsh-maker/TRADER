@@ -100,3 +100,11 @@ Data lives in the browser (localStorage key `trader_data_v1`) and syncs with the
 - `draft:true` = misses found in his journal notes, shown in "from your journal that never made the log" until he adds or clears them. Not counted.
 - `ms-n01…14` = his Notion log. Prices came off his own chart screenshots and were checked against Bybit. VVV was logged 10 Oct, really 16 Oct.
 - EOD "Missed setups" has a button that opens the form with that day and note, then returns to the EOD.
+
+## Trend Sweep live status (v55, 29 Dec 2026)
+- Card at the top of the 4H Trend Sweep Overview (`lvCard`, `isTS`). `tsRun` is a line-by-line port of his Pine script "4H Trend Sweep Alerts" with `useWeekly = false` and sweep closes at 12/16/20 UTC only (`hour > 8`). **Any rule change must be made in both.** Checked against the real Pine code in PineTS: same entry, stop and exit level on 35,280 candles. `tsEma` starts like Pine (nothing until n candles, then their average).
+- The weekly trend is a label only. Hyperliquid's own 1w candles start on Thursday, TradingView's on Monday, so `lvWeeks` builds Monday weeks from its daily candles. Don't use its 1w interval.
+- Prices: Hyperliquid (same as his alerts), then Binance futures, then Bybit, with a yellow line when it falls back. Closed candles only. Loads only while the card is on screen, every minute. Anything older than 95s, late or failed is wiped and shows "Can't load prices". Prices are never saved. No all-time R on the card (Bailey): the playbook has the official numbers.
+- 1,500 4H candles are enough for the same state as the full history (0 misses in 1,245 checks).
+- Settings: `S.tsl` [{id:'BTC'|'ETH'|'SOL',on,at},{id:'bal',v,at}], synced. Missing = shown, $513. Read-only: no orders, no keys. `TS_RENEW` = when his TradingView alerts expire; update it when he renews.
+- Backtest figure by hand: `systems[].bt` {ev,n,note} replaces "Backtest, per trade" in the system header and on the Systems page (`btRef`, `btHand`). The log and its own stats never change.

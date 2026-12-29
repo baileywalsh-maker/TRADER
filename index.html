@@ -847,6 +847,15 @@ textarea.satitle{resize:none;overflow:hidden;min-height:0;background:none;border
 .msdr{margin-bottom:16px}.msdr summary{display:flex;justify-content:space-between;gap:4px 14px;flex-wrap:wrap;cursor:pointer;list-style:none}.msdr summary::-webkit-details-marker{display:none}.msdr summary b{font-weight:600}.msd{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line)}.msdr summary+.msd{margin-top:14px}.msd b{font-weight:600}.msd p{margin:4px 0 0;color:var(--mute);font-size:14px;line-height:1.5;max-width:75ch}.msd .btn{white-space:nowrap}
 .mswy{display:block;width:100%;text-align:left;padding:16px 0;border-top:1px solid var(--line)}.mswy:first-child{border:0;padding-top:4px}.mswy b{font-weight:600}
 @media(max-width:760px){.msd{flex-direction:column;align-items:stretch;gap:10px}.msd .btn{flex:1}.tr1.ms .R .sub{font-size:14px}}
+/* 4H Trend Sweep live status */
+.bth button{color:var(--mute);padding:6px;margin:-6px -4px;vertical-align:-1px}.bth button:hover{color:var(--ink)}.bth small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+.lv{margin-bottom:16px}.lvtop{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}.lvtop h2{margin:0 0 3px;font-size:20px}.lvn{text-align:right}.lvn span{display:block;font-size:13px;color:var(--mute)}.lvn b{font:600 22px "Inter Tight",Inter;font-variant-numeric:tabular-nums}
+.lvg{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:12px}.lvt{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px 18px}.lvt.l{border-color:color-mix(in srgb,var(--up) 50%,var(--line))}.lvt.s{border-color:color-mix(in srgb,var(--dn) 50%,var(--line))}
+.lvh{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:26px}.lvh>b{font-size:16px;font-weight:600}.lvm{font:600 22px "Inter Tight",Inter;letter-spacing:-.01em;margin:12px 0 10px}.lvm.bad{color:var(--dn)}.lvm b{font-weight:600;margin-left:4px}.lvt .sub{font-size:13px;line-height:1.5}
+.lvr{margin-bottom:10px}.lvr>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}.lvr span{color:var(--mute)}.lvr b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.lvc{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap;margin-top:16px}.lvk{display:flex;gap:6px}.lvk button{padding:8px 14px;border-radius:10px;border:1px solid var(--line);color:var(--faint);font-weight:600;font-size:14px}.lvk button.on{color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent);border-color:color-mix(in srgb,var(--ink) 28%,transparent)}.lvb{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}.lvb input{width:110px}.lvc .sub b{color:var(--ink);font-weight:600}
+.lvf{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.55;color:var(--mute)}.lvf p{margin:0}.lvf p+p{margin-top:6px}.lvf a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;margin-right:6px}.lvw{color:var(--warn)}
+@media(max-width:760px){.lvg{grid-template-columns:1fr}.lvk{width:100%}.lvk button{flex:1;padding:11px 0}.lvb{width:100%;justify-content:space-between}.lvb input{width:130px}.lvt{padding:14px 16px}}
 .cpck.on span:last-child{text-decoration:none!important;color:var(--ink)!important}.cpb .row.between>.sub:last-child{white-space:nowrap}
 </style>
 </head>
@@ -863,7 +872,7 @@ textarea.satitle{resize:none;overflow:hidden;min-height:0;background:none;border
 <div class="moresh" id="moresh" onclick="if(event.target===this)moreOff()"><div class="moresh-in" id="moreIn"></div></div>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v54';
+const TRADER_VERSION='trader-v55';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -2577,7 +2586,7 @@ function merge3(b,l,r){const B=new Map((b||[]).map(x=>[x.id,x])),L=new Map((l||[
   return out}
 const toArr=o=>Object.entries(o||{}).map(([id,v])=>({id,...v})),toObj=a=>Object.fromEntries(a.map(({id,...v})=>[id,v]));
 function mergeAll(b,l,r){const o={...r,...l};
-  ['accounts','capital','systems','trades','journal','gc','belts','beltPath','sas','bts','lib','pb','riskSteps','checkList','calcLog','news','libx','missed'].forEach(k=>o[k]=merge3(b&&b[k],l[k]||[],r[k]||[]));
+  ['accounts','capital','systems','trades','journal','gc','belts','beltPath','sas','bts','lib','pb','riskSteps','checkList','calcLog','news','libx','missed','tsl'].forEach(k=>o[k]=merge3(b&&b[k],l[k]||[],r[k]||[]));
   o.pageEdits=toObj(merge3(toArr(b&&b.pageEdits),toArr(l.pageEdits),toArr(r.pageEdits)));
   o.tableEdits=toObj(merge3(toArr(b&&b.tableEdits),toArr(l.tableEdits),toArr(r.tableEdits)));
   o.check=toObj(merge3(toArr(b&&b.check),toArr(l.check),toArr(r.check)));
@@ -3051,12 +3060,12 @@ const btSys=b=>sysList().find(sy=>{const x=btFor(sy.name);return x&&x.b.id===b.i
 function sysHead(sy,tab){const st=pbStats(sy.name),L=sysView(pbSysTrades(sy.name)),x=pbFor(sy.name),bt=btFor(sy.name),s=sysStudy(sy)||{},it=s.iterations||[],pend=it.filter(itPending).length,c=SYS_ST[sy.status]||'#8d939c',sa='#sa/sys-'+sy.id+'/';
   const T=[['ov','Overview',x?'#playbook/'+x.id+'/ov':sa+'ov'],['live','Live trades',x?'#playbook/'+x.id+'/perf':sa+'ov',st.n||''],['web','Web of ideas',sa+'web',pend?pend+' waiting':it.length||'',pend],['it','Tests',sa+'it'],...(bt?[['bt','Backtest','#backtest/'+bt.b.id+'/results']]:[]),['log','Changes',sa+'log']];
   return `<div class="shh" style="--sc:${c}"><a class="saback" href="#playbook">← Systems</a><div class="tp"><div style="flex:1 1 380px"><h1>${esc(sy.name)}</h1></div>
-   <div class="sts"><div><span>Live, per trade</span><b class="${st.n?cls(st.ev):''}">${st.n?fmtR(st.ev):'—'}</b></div><div><span>Live total</span><b class="${st.n?cls(st.tot):''}">${st.n?fmtR(st.tot):'—'}</b></div><div><span>Win rate</span><b>${st.n?st.wr.toFixed(0)+'%':'—'}</b></div>${bt&&bt.st?`<div><span>Backtest, per trade</span><b class="${cls(bt.st.ev)}">${fmtR(bt.st.ev)}</b></div>`:''}</div></div>
+   <div class="sts"><div><span>Live, per trade</span><b class="${st.n?cls(st.ev):''}">${st.n?fmtR(st.ev):'—'}</b></div><div><span>Live total</span><b class="${st.n?cls(st.tot):''}">${st.n?fmtR(st.tot):'—'}</b></div><div><span>Win rate</span><b>${st.n?st.wr.toFixed(0)+'%':'—'}</b></div>${(r=>r?`<div class="bth"><span>Backtest, per trade <button aria-label="Set the backtest figure" title="Set by hand" onclick="btHand('${sy.id}')">${I(IC.edit,13)}</button></span><b class="${cls(r.ev)}">${fmtR(r.ev)}</b>${r.sub?`<small>${esc(r.sub)}</small>`:''}</div>`:'')(btRef(sy,bt))}</div></div>
    <div class="row wrap" style="gap:10px;margin-top:14px"><select class="sast" style="--sc:${c}" aria-label="Status" onchange="sysSt('${esc(sy.name)}',this.value)">${['Active','Testing','Retired'].map(o=>`<option value="${o}" ${sy.status===o?'selected':''}>${o==='Active'?'Live':o}</option>`).join('')}</select><span class="sub">${st.n<50?`${st.n} live trade${st.n===1?'':'s'}. Too few to judge until 50 or more.`:st.n<100?`${st.n} live trades. Getting there, solid at 100.`:`${st.n} live trades. A solid sample.`}</span>${x?`<a class="btn sm" style="margin-left:auto" href="#playbook/${x.id}/doc">${I(IC.edit,14)} Edit rules</a>`:''}</div>
    <div class="sht">${T.map(([k,n,h,b,w])=>`<a href="${h}" class="${tab===k?'on':''}">${n}${b?`<i class="${w?'w':''}">${b}</i>`:''}</a>`).join('')}</div></div>`}
 function pbSystem(pid,tab){const x=pbList().find(o=>o.id===pid);if(!x)return fullPage('playbook',pid,'Systems');const sy=sysOf(x.name);if(!sy)return pbSystem0(pid,tab);const L=pbSysTrades(x.name),LS=sysView(L);
   if(tab==='trades')tab='perf';const er=L.filter(isErr).length;
-  return sysHead(sy,tab==='perf'?'live':tab==='doc'?'':'ov')+`<div class="sabody">${tab==='perf'?`${er?`<div class="sub" style="margin-bottom:12px">Counts ${er} trading error${er>1?'s':''} at the R the rules would have made. The real R stays in your account totals.</div>`:''}${L.length?`<div class="card" style="margin-bottom:16px"><div class="hd"><h2>R curve</h2></div>${rCurve(LS,{h:230})}</div>`:''}${pbPerf(LS).replace(/^<div class="card"><div class="row between wrap"><div class="lab">Equity[\s\S]*?<\/svg><\/div>/,'')}${L.length?`<div class="tl-m"><b>Every trade</b><span>${L.length}</span></div>${table([...L].reverse())}`:''}`:tab==='doc'?`<div class="card pgcard">${pgHead(pid,pageOf(pid)||{title:x.name})}${pageBody(pid,{hideDb:1})}</div>`:pbOverview(x)}</div>`}
+  return sysHead(sy,tab==='perf'?'live':tab==='doc'?'':'ov')+`<div class="sabody">${isTS(x)&&tab!=='perf'&&tab!=='doc'?lvCard():''}${tab==='perf'?`${er?`<div class="sub" style="margin-bottom:12px">Counts ${er} trading error${er>1?'s':''} at the R the rules would have made. The real R stays in your account totals.</div>`:''}${L.length?`<div class="card" style="margin-bottom:16px"><div class="hd"><h2>R curve</h2></div>${rCurve(LS,{h:230})}</div>`:''}${pbPerf(LS).replace(/^<div class="card"><div class="row between wrap"><div class="lab">Equity[\s\S]*?<\/svg><\/div>/,'')}${L.length?`<div class="tl-m"><b>Every trade</b><span>${L.length}</span></div>${table([...L].reverse())}`:''}`:tab==='doc'?`<div class="card pgcard">${pgHead(pid,pageOf(pid)||{title:x.name})}${pageBody(pid,{hideDb:1})}</div>`:pbOverview(x)}</div>`}
 function sysPage(s,tab){const sy=(S.systems||[]).find(x=>x.id===s.sysId)||{name:s.system,status:'Active'};if(sy.name&&s.system!==sy.name){s.system=sy.name;s.name=sy.name}if(tab==='pb')tab='web';
   setTimeout(()=>document.querySelectorAll('textarea.auto-h').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'}),0);
   const sub=tab==='it'||tab==='data'?`<div class="seg" style="margin-bottom:16px">${[['it','Tests'],['data','Data tables']].map(([k,n])=>`<button class="${tab===k?'on':''}" onclick="location.hash='sa/${s.id}/${k}'">${n}</button>`).join('')}</div>`:'';
@@ -3069,7 +3078,7 @@ function playbookPage(){const[p0,pid,tab='ov']=page().split('/');pbClean();if(pi
   const L=sysList(),live=L.filter(s=>s.status!=='Retired'),ret=L.filter(s=>s.status==='Retired'),its=(S.sas||[]).filter(s=>isSys(s)&&!s.deleted).flatMap(s=>s.iterations||[]),pend=its.filter(itPending).length;
   const card=sy=>{const st=pbStats(sy.name),LL=sysView(pbSysTrades(sy.name)),x=pbFor(sy.name),bt=btFor(sy.name),it=((sysStudy(sy)||{}).iterations)||[],pd=it.filter(itPending).length,ts=it.filter(i=>i.status==='Testing').length;
     return `<a class="syc ${sy.status==='Retired'?'rt':''}" href="${x?'#playbook/'+x.id:'#sa/sys-'+sy.id+'/web'}"><div class="row between"><span class="pill ${sy.status==='Active'?'g':''}">${sy.status==='Active'?'Live':esc(sy.status)}</span>${pd?`<span class="pill s">${pd} waiting for you</span>`:ts?`<span class="nt">${ts} testing</span>`:''}</div><h3>${esc(sy.name)}</h3><div class="nt">${st.n} live trade${st.n===1?'':'s'}${st.n&&st.n<50?', too few to judge':''}</div>
-     <div class="kp"><div><span>Per trade</span><b class="${st.n?cls(st.ev):''}">${st.n?fmtR(st.ev):'—'}</b></div><div><span>Total</span><b class="${st.n?cls(st.tot):''}">${st.n?fmtR(st.tot):'—'}</b></div>${bt&&bt.st?`<div><span>Backtest</span><b class="${cls(bt.st.ev)}">${fmtR(bt.st.ev)}</b></div>`:''}</div>${bgCurve(LL)}</a>`};
+     <div class="kp"><div><span>Per trade</span><b class="${st.n?cls(st.ev):''}">${st.n?fmtR(st.ev):'—'}</b></div><div><span>Total</span><b class="${st.n?cls(st.tot):''}">${st.n?fmtR(st.tot):'—'}</b></div>${(r=>r?`<div><span>Backtest</span><b class="${cls(r.ev)}">${fmtR(r.ev)}</b></div>`:'')(btRef(sy,bt))}</div>${bgCurve(LL)}</a>`};
   const lk=new Set(L.map(s=>(btFor(s.name)||{b:{}}).b.id)),B=(S.bts||[]).filter(b=>!b.deleted&&!lk.has(b.id)).sort((a,b)=>(a.status==='Testing'?0:1)-(b.status==='Testing'?0:1));
   return `<div class="hero"><h1>${live.length} live system${live.length===1?'':'s'}${pend?`,<br>${pend} idea${pend>1?'s':''} waiting for you`:''}</h1><button class="btn pri" onclick="pbNew()">New system</button></div>
   <div class="syg">${live.map(card).join('')}</div>
@@ -3200,7 +3209,7 @@ function beltMoment(n,p,d){const B=bInfo(n),o=document.createElement('div');o.id
 (()=>{const g=$('#navgear'),b=document.createElement('button');b.className='kbtn';b.id='kbtn';b.setAttribute('aria-label','Search');b.innerHTML=`${I(IC.search,16)}<span class="kt">Search</span><kbd>${/Mac|iPhone|iPad/.test(navigator.platform||'')?'⌘':'Ctrl'} K</kbd>`;b.onclick=palOpen;g.parentNode.insertBefore(b,g);const l=document.createElement('button');l.className='btn pri';l.textContent='Log trade';l.onclick=()=>openTrade();g.parentNode.insertBefore(l,g);
   const s=document.createElement('div');s.id='sky';document.body.insertBefore(s,document.body.firstChild);const f=()=>$('.top').classList.toggle('stuck',scrollY>12);addEventListener('scroll',f,{passive:true});sesPaint()})();
 function renderMain(){const tp=$('.top');if(tp)document.documentElement.style.setProperty('--toph',(getComputedStyle(tp).position==='sticky'?tp.offsetHeight+6:6)+'px');autoJournal();nav();const p=page(),a=p.split('/')[0],R={dash,journal:journalPage,log:logPage,missed:missedPage,accounts:reportsPage,reports:reportsPage,settings:settingsPage,library:libraryPage,playbook:playbookPage,backtest:backtestPage,goals:goalsPage,sa:saPage};
-  $('#main').innerHTML=(PREVIEW&&!S.trades.length&&p!=='settings'?pvWelcome():(R[a]||dash)());hydrateImgs($('#main'));tick();szDraw();galWatch();dlDraw();if(ENTER)enter()}
+  $('#main').innerHTML=(PREVIEW&&!S.trades.length&&p!=='settings'?pvWelcome():(R[a]||dash)());hydrateImgs($('#main'));tick();szDraw();galWatch();dlDraw();lvStart();if(ENTER)enter()}
 /* ---------- preview only: read your data, never write it ---------- */
 function pvWelcome(){return `<div class="hero"><h1>Load your data<br>into the preview</h1></div><div class="card" style="max-width:560px"><p style="margin-top:0">This browser hasn't got your TRADER data yet. Paste your TRADER-sync token and it loads a copy. Nothing you do here is saved or sent back.</p><div class="row wrap"><input type="password" id="tok" placeholder="Paste your TRADER-sync token" autocomplete="off" style="flex:1 1 240px"><button class="btn lite" onclick="const v=$('#tok').value.trim();if(v){try{sessionStorage.setItem('trader_pv_token',v)}catch(e){}ls.set(SY.TK,v);syncNow().then(()=>{ENTER=true;render()})}">Load my data</button></div></div>`}
 
@@ -3263,6 +3272,85 @@ async function msLoad(m){const me=RP={t:{},p:0,on:false},x=msX(m);let q;if(x.bad
 /* target or stop first? Fills the exit in when it is blank. Both in one candle counts as the stop */
 async function msAuto(id){const m=(S.missed||[]).find(x=>x.id===id);if(!m||PREVIEW||has(m.exit)||has(m.rr)||!has(m.tp))return;const key=()=>[m.entry,m.sl,m.tp,m.open,m.asset].join(),k0=key(),x=msX(m);if(x.bad)return;let a,b;try{[a,b]=await Promise.all([btSolve({...x,X:+m.tp}),btSolve({...x,X:+m.sl})])}catch(e){return}
   const n=(S.missed||[]).find(x=>x.id===id);if(n!==m||has(m.exit)||key()!==k0||!a||!b||a.off||b.off||a.src!==b.src)return;const t=a.c,s=b.c;if(!t&&!s)return;const win=t&&(!s||t<s);m.exit=win?+m.tp:+m.sl;m.auto=1;m.at=new Date().toISOString();const op=$('#drawer').classList.contains('on')&&$('#drawer').dataset.ms===id;commit(`${m.asset} would have hit your ${win?'target':'stop'}`);if(op&&!$('#drawer').contains(document.activeElement))openMissed(id)}
+
+/* ---------- 4H Trend Sweep live status (v55) ----------
+   Line-by-line port of Bailey's Pine script "4H Trend Sweep Alerts" (29 Dec 2026, sweep closes 12/16/20 UTC only, useWeekly = false so the weekly trend is only a label). Don't change a rule here without changing it there.
+   Candles are {t,o,h,l,c}, closed ones only, oldest first. a[i] = this candle, a[i-1] = Pine's [1]. Missing history is NaN, so every check on it is false, as in Pine */
+const TS4=144e5,TSW=6048e5;
+/* structure swing on candle i: colour change, bodies either side sitting away from the level. d 1 = swing low, -1 = swing high */
+function tsSwing(a,i,d){if(i<3)return false;const p=a[i],q=a[i-1],k=a[i-2],r=a[i-3];
+  return d>0?k.c<k.o&&q.c>q.o&&Math.min(r.o,r.c)>k.c&&Math.min(p.o,p.c)>=k.c:k.c>k.o&&q.c<q.o&&Math.max(r.o,r.c)<k.c&&Math.max(p.o,p.c)<=k.c}
+/* weekly direction known once each week has closed: {end, dir}. A 4H candle uses the last week that closed before its own week began */
+function tsWeekly(W){let dir=0,lo=NaN,hi=NaN;return W.map((w,i)=>{if(tsSwing(W,i,1))lo=W[i-2].c;if(tsSwing(W,i,-1))hi=W[i-2].c;if(w.c<lo)dir=-1;else if(w.c>hi)dir=1;return{end:w.t+TSW,dir}})}
+function tsEma(a,n){const k=2/(n+1);let e=NaN,s=0;/* like Pine: nothing until n candles, then starts from their average */return a.map((x,i)=>{if(i<n){s+=x.c;return e=i===n-1?s/n:NaN}return e=k*x.c+(1-k)*e})}
+function tsRun(H,W,from,each){const wk=tsWeekly(W),e50=tsEma(H,50),e200=tsEma(H,200);let w=-1,weekly=0,pos=0,entry=NaN,stop=NaN,risk=NaN,be=false,best=NaN,lvl=null,eb=0,sw=[],n=0,sum=0,at=0;
+  const cand=(i,d)=>{const k=H[i];return (d>0?k.c>k.o:k.c<k.o)&&k.h>Math.max(k.o,k.c)&&k.l<Math.min(k.o,k.c)&&(d>0?k.c>e50[i]&&k.c>e200[i]:k.c<e50[i]&&k.c<e200[i])};
+  for(let i=0;i<H.length;i++){const k=H[i];while(w+1<wk.length&&wk[w+1].end<=k.t)w++;weekly=w<0?0:wk[w].dir;if(i<(from||1)){if(each)each(i,{pos:0});continue}
+    if(pos){const s=be?entry:stop,hitStop=pos>0?k.l<=s:k.h>=s,hitBE=!be&&pos*((pos>0?k.h:k.l)-entry)>=1.5*risk;
+      if(hitStop){sum+=be?0:-1;n++;pos=0}
+      else{if(hitBE)be=true;
+        if(lvl!=null&&pos*k.c<pos*lvl){sum+=pos*(k.c-entry)/risk;n++;pos=0}
+        else{if(i-2>eb&&tsSwing(H,i,pos))sw.push(H[i-2].c);
+          if(pos*k.c>pos*best){best=k.c;if(sw.length){const v=pos>0?Math.min(...sw):Math.max(...sw);if(pos*(v-entry)/risk>=1)lvl=v;sw=[]}}}}}
+    const inH=new Date(k.t+TS4).getUTCHours()>8,p=H[i-1],L=inH&&cand(i-1,1)&&k.l<p.l&&k.c>k.o&&k.c-k.l>=k.c*.002,Z=inH&&cand(i-1,-1)&&k.h>p.h&&k.c<k.o&&k.h-k.c>=k.c*.002;
+    if((L||Z)&&!pos){pos=L?1:-1;entry=k.c;stop=L?k.l:k.h;risk=Math.abs(entry-stop);be=false;best=k.c;lvl=null;eb=i;sw=[];at=k.t+TS4}
+    if(each)each(i,{pos,entry,stop:be?entry:stop,lvl,weekly})}
+  const c=H[H.length-1].c;return{weekly,pos,entry,stop,risk,be,lvl,at,r:pos?pos*(c-entry)/risk:null,close:c,n,avg:n?sum/n:0}}
+/* ---- the card ----
+   Settings: S.tsl [{id:'BTC'|'ETH'|'SOL', on, at}, {id:'bal', v, at}] (synced). Missing = shown, $513 (same as the alerts).
+   Prices live in LV only while the card is on screen, never saved. Older than 95s or a failed check = wiped, so old numbers can't show. */
+const TSC=['BTC','ETH','SOL'],TS_ID='403660525745810eb1a1fb91d68d1f92',TS_FEE=.12,TS_RENEW='2027-02-27',TS_URL='https://www.tradingview.com/chart/0Zl3OoqX/';
+const isTS=x=>!!x&&(x.id===TS_ID||/^4H Trend Sweep$/i.test(String(x.name||'').trim()));
+const tsOf=id=>(S.tsl||[]).find(x=>x.id===id),tsOn=c=>(tsOf(c)||{}).on!==false,tsBal=()=>{const x=tsOf('bal');return x&&x.v>0?+x.v:513},tsRisk=()=>{const b=tsBal();return b>=500?b*.01:5};
+function tsSet(id,p){if(!Array.isArray(S.tsl))S.tsl=[];const x=tsOf(id),at=new Date().toISOString();if(x)Object.assign(x,p,{at});else S.tsl.push({id,...p,at});commit()}
+function tsCoin(c){tsSet(c,{on:!tsOn(c)});if(tsOn(c)&&!LV.d[c]){LV.next=0;lvTick()}}
+function tsBalSet(el){const v=+el.value;if(!(v>0)){el.value=tsBal();return toast('Add a balance above 0')}if(v!==tsBal())tsSet('bal',{v})}
+let LV={st:'load',d:{},src:'',at:0,next:0,off:0,busy:false,bar:0},LVT=null,LVH={};
+const lvNow=()=>Date.now()+LV.off;
+async function lvGet(u,b){const a=new AbortController(),t=setTimeout(()=>a.abort(),7000);try{const r=await fetch(u,{signal:a.signal,cache:'no-store',...(b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{})});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+/* Hyperliquid first: it's what the TradingView alerts read and where the orders fill. Its own weekly candles start on Thursday, TradingView's on Monday, so weeks are built from its daily candles */
+const lvHL=b=>lvGet('https://api.hyperliquid.xyz/info',b),lvHLc=async(c,iv,ms,n)=>{const e=Math.round(lvNow());return(await lvHL({type:'candleSnapshot',req:{coin:c,interval:iv,startTime:e-n*ms,endTime:e+6e4}})).map(x=>({t:x.t,o:+x.o,h:+x.h,l:+x.l,c:+x.c}))};
+function lvWeeks(D){const o=[];for(const k of D){const t=Math.floor((k.t-3456e5)/TSW)*TSW+3456e5,w=o[o.length-1];if(w&&w.t===t){w.h=Math.max(w.h,k.h);w.l=Math.min(w.l,k.l);w.c=k.c;w.n++}else o.push({t,o:k.o,h:k.h,l:k.l,c:k.c,n:1})}while(o.length&&o[0].n<7)o.shift();return o.map(({n,...w})=>w)}
+const LVS={
+  hyperliquid:{n:'Hyperliquid',dp:{BTC:0,ETH:1,SOL:3},full:1500,wk:140,time:async()=>+(await lvHL({type:'exchangeStatus'})).time,get:async(c,w,n)=>w?lvWeeks(await lvHLc(c,'1d',864e5,n*7+7)):lvHLc(c,'4h',TS4,n)},
+  binance:{n:'Binance',time:async()=>(await lvGet('https://fapi.binance.com/fapi/v1/time')).serverTime,full:1500,get:async(c,w,n)=>(await lvGet(`https://fapi.binance.com/fapi/v1/klines?symbol=${c}USDT&interval=${w?'1w':'4h'}&limit=${n}`)).map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]}))},
+  bybit:{n:'Bybit',time:async()=>{const j=await lvGet('https://api.bybit.com/v5/market/time');return +j.time},full:2000,get:async(c,w,n)=>{const p=async(m,e)=>{const j=await lvGet(`https://api.bybit.com/v5/market/kline?category=linear&symbol=${c}USDT&interval=${w?'W':'240'}&limit=${m}${e?'&end='+e:''}`);if(j.retCode!==0)throw new Error(j.retMsg);return j.result.list.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]})).reverse()};const a=await p(Math.min(n,1000));if(n<=1000)return a;return[...await p(n-1000,a[0].t-1),...a]}}};
+/* closed candles for one coin, up to date to the last close or it throws */
+async function lvCandles(k,c,now){const s=LVS[k],hk=k+c,old=LVH[hk],one=async(w,full)=>{const ms=w?TSW:TS4,o=w?3456e5:0,end=Math.floor((now-o)/ms)*ms+o,have=old&&old[w?'W':'H'],lastOf=a=>a.length?a[a.length-1].t+ms:0;if(w&&have&&lastOf(have)===end)return have;
+    let a=null;if(have){const add=(await s.get(c,w,6)).filter(x=>x.t+ms<=end),f=add.length?add[0].t:0;if(add.length&&lastOf(have)>=f)a=[...have.filter(x=>x.t<f),...add].slice(-full)}
+    if(!a)a=(await s.get(c,w,full)).filter(x=>x.t+ms<=end);if(lastOf(a)!==end||a.length<(w?10:300)||a.some(x=>!(x.c>0&&x.h>0&&x.l>0&&x.o>0)))throw new Error('candles not up to date');return a};
+  const[H,W]=await Promise.all([one(0,s.full),one(1,s.wk||500)]);LVH[hk]={H,W};return LVH[hk]}
+async function lvLoad(){if(LV.busy)return;const me=LV;me.busy=true;const cs=TSC.filter(tsOn);let ok=false;
+  for(const k of ['hyperliquid','hyperliquid','binance','bybit']){try{const off=await LVS[k].time()-Date.now(),now=Date.now()+off;if(!isFinite(off))throw new Error('time');
+      const d={};await Promise.all(cs.map(async c=>{const{H,W}=await lvCandles(k,c,now);d[c]=tsRun(H,W,1)}));if(LV!==me)return;Object.assign(me,{st:'ok',d,src:k,off,at:Date.now(),bar:Math.floor(now/TS4),next:Date.now()+6e4});if(TSC.some(c=>tsOn(c)&&!d[c]))me.next=0;ok=true;break}catch(e){}}
+  if(LV!==me)return;me.busy=false;if(!ok)Object.assign(me,{st:'fail',d:{},src:'',at:0,next:Date.now()+3e4});lvPaint()}
+function lvStart(){if(!$('#lv')){if(LVT)lvStop();return}if(!LVT)LVT=setInterval(lvTick,1000);lvTick();lvPaint()}
+function lvStop(){clearInterval(LVT);LVT=null;LV={st:'load',d:{},src:'',at:0,next:0,off:LV.off,busy:false,bar:0}}
+function lvTick(){if(!$('#lv'))return lvStop();if(document.hidden)return;const n=lvNow(),b=Math.floor(n/TS4);if(LV.st==='ok'&&(LV.bar!==b||Date.now()-LV.at>95e3)){const nb=LV.bar!==b;LV.st=nb?'new':'load';LV.d={};LV.next=0;lvPaint()}
+  if(!LV.busy&&Date.now()>=LV.next&&n%TS4>=4000)lvLoad();const e=$('#lvN');if(e){const m=Math.ceil((TS4-n%TS4)/6e4);e.textContent=(m>=60?Math.floor(m/60)+'h ':'')+m%60+'m'}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LVT)lvTick()});
+const lvP=(c,v)=>{const d=((LVS[LV.src]||{}).dp||{BTC:1,ETH:2,SOL:2})[c];return(+v).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d})};
+function lvTile(c){const r=LV.d[c],bad=LV.st==='fail';if(!r)return `<div class="lvt"><div class="lvh"><b>${c}</b></div><div class="lvm ${bad?'bad':''}">${bad?"Can't load prices":LV.st==='new'?'New 4H candle, checking':'Loading prices'}</div></div>`;
+  const wk=r.weekly>0?'Up, favours longs':r.weekly<0?'Down, favours shorts':'Unclear',q=tsRisk()/(r.risk+r.entry*TS_FEE/100),row=(a,b,k)=>`<div><span>${a}</span><b class="${k||''}">${b}</b></div>`;
+  return `<div class="lvt ${r.pos>0?'l':r.pos<0?'s':''}"><div class="lvh"><b>${c}</b></div>
+   <div class="lvm">${r.pos?`In a ${r.pos>0?'long':'short'} <b class="${cls(r.r)}">${fmtR(r.r)}</b>`:'No trade'}</div>
+   <div class="lvr">${row('Weekly trend',wk)}${r.pos?row('Entry',lvP(c,r.entry))+row('Stop',r.be?'At entry':lvP(c,r.stop))+row('Exit level',r.lvl==null?'Not set yet':lvP(c,r.lvl))+row('Size',+q.toFixed(5)+' '+c):''}</div><div class="sub">${r.pos?`Opened ${nice(ld(r.at),{day:'numeric',month:'short'})}, ${lt(r.at)}`:'Nothing being followed. Entry, stop and exit level show here when a trade opens.'}</div></div>`}
+function lvPaint(){const b=$('#lvB');if(!b)return;const cs=TSC.filter(tsOn);b.style.setProperty('--n',cs.length||1);b.innerHTML=cs.length?cs.map(lvTile).join(''):'<div class="sub">All coins are hidden. Turn one on below.</div>';
+  const u=$('#lvU');if(u)u.innerHTML=LV.st==='ok'?`Updated ${new Date(LV.at).toLocaleTimeString('en-GB',{timeZone:TZ,hourCycle:'h23'})}`:LV.st==='fail'?'<span class="dn">Can\'t load prices. Trying again.</span>':'Checking prices';const s=$('#lvS');if(s)s.innerHTML=LV.st==='fail'?'No exchange can be reached right now':LV.src&&LV.src!=='hyperliquid'?`<span class="lvw">Using ${LVS[LV.src].n} prices, Hyperliquid can't be reached. Levels can differ slightly from your alerts</span>`:'Hyperliquid prices, same as your alerts'}
+function lvCard(){const left=Math.round((new Date(TS_RENEW)-new Date(today()))/864e5),b=tsBal();return `<section class="card lv" id="lv"><div class="lvtop"><div><h2>Live status</h2><div class="sub"><span id="lvU">Checking prices</span></div></div><div class="lvn"><span>Next 4H close</span><b id="lvN">—</b></div></div>
+  <div class="lvg" id="lvB"></div>
+  <div class="lvc"><div class="lvk" role="group" aria-label="Coins to show">${TSC.map(c=>`<button class="${tsOn(c)?'on':''}" aria-pressed="${tsOn(c)}" onclick="tsCoin('${c}')">${c}</button>`).join('')}</div><label class="lvb"><span>Account balance $</span><input id="lvBal" type="number" inputmode="decimal" min="1" step="any" value="${b}" onchange="tsBalSet(this)"></label><span class="sub">1R is <b>$${tsRisk().toFixed(2)}</b> ${b>=500?'(1%)':'(fixed under $500)'}</span></div>
+  <div class="lvf"><p><span id="lvS">Hyperliquid prices, same as your alerts</span>. Closed 4H candles only, so R is from the last 4H close, and a stop hit mid-candle shows after it closes. The weekly trend is a guide, not a filter.</p><p>These settings don't change your TradingView alerts. <a href="${TS_URL}" target="_blank" rel="noopener">Open the alerts chart</a> <span class="${left<=14?'lvw':''}">${left<0?`Alerts ran out on 27 Feb 2027. Renew them now.`:`Renew the alerts by 27 Feb 2027${left<=14?`, ${left} day${left===1?'':'s'} left`:''}.`}</span></p></div></section>`}
+
+/* ---------- backtest figure set by hand (v55) ----------
+   systems[].bt {ev,n,note}: replaces the "Backtest, per trade" number in the system header and on the Systems page. The log and its own stats are never touched. No bt = worked out from the log as before */
+const btRef=(sy,bt)=>sy.bt&&sy.bt.ev!=null?{ev:+sy.bt.ev,sub:[sy.bt.n?(+sy.bt.n).toLocaleString('en-GB')+' trades':'',sy.bt.note].filter(Boolean).join(', ')}:bt&&bt.st?{ev:bt.st.ev,sub:''}:null;
+function btHand(id){const sy=S.systems.find(x=>x.id===id);if(!sy)return;const b=sy.bt||{},log=btFor(sy.name),d=$('#drawer');RP=null;STACK=[];d.dataset.tid='';d.dataset.ms='';d.oninput=null;d.className='drawer';
+  d.innerHTML=`<div class="row between" style="margin-bottom:6px"><h2 style="font-size:24px">Backtest figure</h2><button class="ib" aria-label="Close" onclick="closeDrawer()">${I(IC.x)}</button></div><p class="sub" style="margin:0 0 18px;font-size:14px">Shown at the top of ${esc(sy.name)}. Your backtest log isn't changed.</p>
+   <div class="fg"><label class="f">R per trade<input id="bhE" type="number" step="any" value="${b.ev??''}" placeholder="e.g. 0.55"></label><label class="f">Trades<input id="bhN" type="number" inputmode="numeric" min="1" step="1" value="${b.n??''}"></label></div><label class="f" style="margin-top:14px">Note<input id="bhT" type="text" value="${esc(b.note||'')}" placeholder="e.g. since 2021"></label>
+   <div class="th-s"><button class="btn lite" style="flex:1" onclick="btHandSave('${id}')">Save</button>${sy.bt?`<button class="btn" onclick="btHandSave('${id}',1)">Use the log${log&&log.st?` (${fmtR(log.st.ev)})`:''}</button>`:''}</div>`;
+  d.classList.add('on');$('#dim').classList.add('on');d.scrollTop=0}
+function btHandSave(id,clr){const sy=S.systems.find(x=>x.id===id);if(!sy)return;if(clr)delete sy.bt;else{const e=$('#bhE').value.trim(),n=$('#bhN').value.trim();if(e===''||!isFinite(+e))return toast('Add the R per trade');if(n!==''&&!(+n>0))return toast('Trades should be above 0');sy.bt={ev:+e,n:n===''?null:Math.round(+n),note:$('#bhT').value.trim()}}closeDrawer();commit('Backtest figure saved')}
 
 /* ---------- boot ---------- */
 /* keep the cursor where it was across redraws (Bailey kept losing his typing, Nov 2026) */
