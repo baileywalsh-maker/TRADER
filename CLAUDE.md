@@ -112,3 +112,12 @@ Data lives in the browser (localStorage key `trader_data_v1`) and syncs with the
 
 ## Removes EV dots (v56)
 - In any playbook's ↓ DECREASES box, strong lines use 🔴, never 🟢 (lean stays 🟡). `badDot` also shows an old 🟢 there as 🔴. Write new ones with 🔴.
+
+## Playbook check on the size calculator (v58, 30 Dec 2026)
+- Desk → Size a trade: he picks a system, its playbook "### Checklist" lines are read live (`gkRules`), and the size stays covered (`gkDraw`, `.gk`) until every line passes. Each slat of the cover is one rule. The size must never be in the page, the log form or "How this is worked out" while covered: use `gkOpen()`.
+- `GKC` = lines the app checks itself, matched on their wording with numbers read from the wording. A line it doesn't recognise, or one whose prices can't load, becomes his Yes / No. `GKN` = facts shown to help with his own calls (London move, 12/21 bands), never a verdict. If he rewords a playbook line, check it still matches.
+- Entry and stop lines are added from the playbook's Entry and Stop sections. "Written for a short" checklists are mirrored for longs (`gkMir`).
+- "if not: wait/mark" = Wait, anything else = Not valid. He can flip any automatic result; a flip only lasts for those exact prices. His answers last 4h for that system, coin and side.
+- `S.calc.sys/ck/raw` are device-only. Saved on `S.calcLog`: `sys` + `chk` {v, at, r:[[rule, result, app|me, what it saw]]}, shown on the linked trade's Rules (`gkSum`). No system = size only after "Show the size anyway".
+- Prices: Hyperliquid, then Binance, then Bybit, rechecked every 20s while the card is up, so Valid turns off by itself when time runs out.
+- Checked: same answer as `tsRun` on 10,180 real 4H closes (BTC, ETH, SOL); NYO and 4H LIQ against his backtest logs. `gkCheck({name,a,e,s,tp,now,live:false})` runs any past moment.

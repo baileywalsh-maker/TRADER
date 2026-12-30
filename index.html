@@ -858,6 +858,22 @@ textarea.satitle{resize:none;overflow:hidden;min-height:0;background:none;border
 .lvf{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.55;color:var(--mute)}.lvf p{margin:0}.lvf p+p{margin-top:6px}.lvf a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;margin-right:6px}.lvw{color:var(--warn)}
 @media(max-width:760px){.lvg{grid-template-columns:1fr}.lvk{width:100%}.lvk button{flex:1;padding:11px 0}.lvb{width:100%;justify-content:space-between}.lvb input{width:130px}.lvt{padding:14px 16px}}
 .cpck.on span:last-child{text-decoration:none!important;color:var(--ink)!important}.cpb .row.between>.sub:last-child{white-space:nowrap}
+/* playbook check on the size calculator */
+.gk-p{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.gk-p button{flex:1 1 auto;min-height:40px;padding:0 8px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);color:var(--mute);font-size:13px;font-weight:500;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}.gk-p button:hover{color:var(--ink)}.gk-p button.on{background:color-mix(in srgb,var(--ink) 12%,var(--panel2));color:var(--ink);border-color:color-mix(in srgb,var(--ink) 34%,transparent)}
+.gk{--t:var(--faint);position:relative;isolation:isolate;overflow:hidden;border-radius:16px;min-height:212px;display:grid;background:#08090c}
+.gk.no{--t:var(--dn)}.gk.wait,.gk.need{--t:var(--warn)}.gk.ask,.gk.open,.gk.q{--t:var(--up)}
+.gk>*{grid-area:1/1}.gk-s{position:absolute;inset:0;z-index:-1;display:flex;gap:2px}
+.gk-s i{position:relative;flex:1;background:linear-gradient(180deg,#1b1f26,#14171c 70%,#101317);transform:translateY(0);transition:transform .55s var(--ease) calc(var(--i)*45ms)}
+.gk-s i::after{content:'';position:absolute;inset:auto 0 -7px;height:7px;background:linear-gradient(180deg,color-mix(in srgb,var(--up) 55%,#08090c),var(--up));opacity:0;transition:opacity .4s}.gk-s i.ok::after{opacity:1}.gk-s i.ok{transform:translateY(-6px)}.gk-s i.no{background:linear-gradient(180deg,#1b1f26,#17161b 45%,color-mix(in srgb,var(--dn) 26%,#121419))}.gk-s i.wait,.gk-s i.need{background:linear-gradient(180deg,#1b1f26,#17171a 45%,color-mix(in srgb,var(--warn) 18%,#121419))}
+.gk.load .gk-s i{animation:gkw 1.3s calc(var(--i)*90ms) ease-in-out infinite alternate}@keyframes gkw{to{transform:translateY(-10px)}}
+.gk.open{background:none;min-height:0;overflow:visible}.gk.open .gk-s{display:none}.gk .sz-o b:not(.dn){color:var(--ink)}
+.gk.lift{overflow:hidden;min-height:212px}.gk.lift .gk-s{display:flex;z-index:1;pointer-events:none}.gk.lift .gk-s i{animation:gkup .75s calc(var(--i)*55ms) var(--ease) both}@keyframes gkup{from{transform:translateY(-7px)}to{transform:translateY(-102%)}}.gk.lift .gk-o{animation:gkin .6s .25s var(--ease) both}@keyframes gkin{from{opacity:0;transform:translateY(8px)}}
+.gk-f{padding:22px 22px 26px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.gk-f h3{font-size:25px;font-weight:600;letter-spacing:-.02em;line-height:1.15}.gk-f p{margin:8px 0 0;color:var(--mute);font-size:14.5px;line-height:1.5}.gk-f p b{color:var(--ink);font-weight:500}.gk-f p b.up{color:var(--up)}.gk-f p b.dn{color:var(--dn)}.gk.no h3{color:var(--dn)}.gk.wait h3{color:var(--warn)}.gk-b{margin-top:16px;width:100%}.gk-b .btn{min-height:44px}.gk-b .btn{width:100%}.gk-b .btn:not(.lite){background:#20252d}
+.gk-q{padding:16px 22px 24px;display:flex;flex-direction:column}.gk-n{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute)}.gk-q h3{font-size:21px;font-weight:600;letter-spacing:-.015em;line-height:1.25;margin:10px 0 0;outline:0;text-wrap:balance}.gk-q p{margin:7px 0 0;color:var(--mute);font-size:14px;line-height:1.45}.gk-yn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;padding-top:18px}
+.gk-yn button{min-height:52px;border-radius:13px;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:#20252d;color:var(--ink);transition:background .15s,transform .1s}.gk-yn button:active{transform:scale(.98)}.gk-yn .y svg{color:var(--up)}.gk-yn .n svg{color:var(--dn)}.gk-yn .y:hover{background:color-mix(in srgb,var(--up) 26%,#20252d)}.gk-yn .n:hover{background:color-mix(in srgb,var(--dn) 24%,#20252d)}
+.gk-t{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px;color:var(--mute);margin-bottom:16px}.gk-t b{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:600}
+.gk-l{margin-top:14px}.gk-l ul{list-style:none;margin:8px 0 0;padding:0}.gk-l li{display:grid;grid-template-columns:18px 1fr auto;gap:10px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}.gk-l li:first-child{border-top:0}.gk-l li>svg{margin-top:2px;color:var(--faint)}.gk-l li.ok>svg{color:var(--up)}.gk-l li.no>svg{color:var(--dn)}.gk-l li.wait>svg,.gk-l li.need>svg{color:var(--warn)}.gk-l li.ask>svg{color:var(--ink)}.gk-l li b{display:block;font-weight:500;font-size:14px;line-height:1.4;color:var(--ink)}.gk-l li span{display:block;font-size:13px;color:var(--mute);margin-top:2px;line-height:1.4}.gk-a{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.gk-a .lnk{color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px;font-size:13px;white-space:nowrap;padding:3px 0}.gk-m{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);margin-top:4px}.gk-m b{font-weight:600}
+@media(max-width:760px){.gk-p button{min-height:44px;flex:1 1 40%}.gk-f{padding:20px 18px 26px}.gk-q{padding:14px 18px 22px}.gk-a .lnk{padding:8px 0}}
 </style>
 </head>
 <body>
@@ -873,7 +889,7 @@ textarea.satitle{resize:none;overflow:hidden;min-height:0;background:none;border
 <div class="moresh" id="moresh" onclick="if(event.target===this)moreOff()"><div class="moresh-in" id="moreIn"></div></div>
 <div id="toastBox"></div>
 <script>
-const TRADER_VERSION='trader-v57';
+const TRADER_VERSION='trader-v58';
 const KEY='trader_data_v1';
 const TZ='Europe/London';
 
@@ -1170,7 +1186,7 @@ function calcHTML(){const c=S.calc,r=calc();
   <div id="calcout" style="margin-top:12px">${calcOut(r)}</div>
   <label class="f" style="margin-top:10px">Size I actually entered (optional)<input type="number" step="any" inputmode="decimal" value="${c.qty}" oninput="S.calc.qty=this.value?+this.value:'';save();upCalc()"></label>
   <button class="btn" style="width:100%;margin-top:10px" onclick="clearCalc()">Clear calculator</button>`}
-function clearCalc(){S.calc.entry='';S.calc.sl='';S.calc.qty='';S.calc.pid='';save();render()}
+function clearCalc(){S.calc.sys='';S.calc.ck=null;S.calc.raw='';GKQ=null;GKO=false;S.calc.entry='';S.calc.sl='';S.calc.qty='';S.calc.pid='';save();render()}
 function calcOut(r){return `<div class="fg"><div class="out"><div class="lab">Suggested size</div><div class="num" style="color:var(--seal)">${r.sug?+r.sug.toPrecision(4):'—'}</div><div class="sub">${r.sug?Math.round(r.cut*100)+'% under the full '+fmt$(r.risk)+' size (fee buffer)':'fee buffer = stop + 0.12% of entry'}</div></div>
 <div class="out"><div class="lab">Expected loss</div><div class="num dn">${fmt$(-r.exp)}</div><div class="sub">${r.dir} · 1R = ${fmt$(r.risk)}${r.sug?' · + ~'+fmt$(r.fee)+' fees':''}</div></div></div>
 ${r.act!=null?`<div class="out" style="margin-top:10px"><div class="row between"><span class="lab">Actual risk</span><span class="num ${r.act>r.risk?'dn':''}">${fmt$(r.act)} · ${(r.act/r.risk).toFixed(2)}R</span></div></div>`:''}
@@ -1183,9 +1199,9 @@ ${r.sug?`<details class="how"><summary>How this is worked out</summary><ol class
 const fmtP=v=>v>=100?'$'+(+v.toFixed(1)).toLocaleString():v>=1?'$'+v.toFixed(2):'$'+(+v.toPrecision(3));
 /* calculator log: one record per setup you size up (synced), so a trade can show the plan it was sized from */
 let CSNAP=null;
-function calcSnap(){clearTimeout(CSNAP);CSNAP=setTimeout(()=>{const r=calc(),c=S.calc;if(!r.sug||!r.dist)return;if(!c.pid){c.pid='cl'+Date.now().toString(36)}
+function calcSnap(now){clearTimeout(CSNAP);const go=()=>{const r=calc(),c=S.calc;if(!r.sug||!r.dist)return;if(!c.pid){c.pid='cl'+Date.now().toString(36)}
   S.calcLog??=[];let x=S.calcLog.find(y=>y.id===c.pid);if(!x){x={id:c.pid};S.calcLog.push(x)}
-  Object.assign(x,{at:new Date().toISOString(),asset:c.asset,entry:+c.entry,sl:+c.sl,bal:+r.bal.toFixed(2),oneR:+r.risk.toFixed(4),rule:r.rule,buf:CALC_BUF,full:+r.full.toPrecision(6),sug:+r.sug.toPrecision(6),cut:+r.cut.toFixed(4),exp:+r.exp.toFixed(4),fee:+r.fee.toFixed(4),qty:c.qty===''?null:+c.qty});save();syncSoon()},1500)}
+  Object.assign(x,{at:new Date().toISOString(),asset:c.asset,entry:+c.entry,sl:+c.sl,bal:+r.bal.toFixed(2),oneR:+r.risk.toFixed(4),rule:r.rule,buf:CALC_BUF,full:+r.full.toPrecision(6),sug:+r.sug.toPrecision(6),cut:+r.cut.toFixed(4),exp:+r.exp.toFixed(4),fee:+r.fee.toFixed(4),qty:c.qty===''?null:+c.qty,...gkSnap()});save();syncSoon()};if(now)go();else CSNAP=setTimeout(go,1500)}
 function wlPie(st){return `<div class="row" style="gap:14px;margin-top:6px"><div style="position:relative">${donut([{v:st.w,c:'#46b37b',l:'Win '+st.w},{v:st.be,c:'#8d939c',l:'Breakeven '+st.be},{v:st.l,c:'#e5534b',l:'Loss '+st.l}],76,11)}<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.05"><span><b class="num" style="font-size:14px">${st.wr.toFixed(0)}%</b><br><span class="faint" style="font-size:9px">with BE</span></span></div></div>
 <div class="col" style="gap:3px;font-size:13px"><span class="sub" style="font-size:12px">Without BE <b class="num" style="color:var(--ink);font-size:15px">${st.w+st.l?(st.w/(st.w+st.l)*100).toFixed(1):0}%</b></span><span><span class="up">●</span> Win <b class="num">${st.w}</b> <span class="faint">${st.n?(st.w/st.n*100).toFixed(0):0}%</span></span><span><span class="sub">●</span> BE <b class="num">${st.be}</b> <span class="faint">${st.n?(st.be/st.n*100).toFixed(0):0}%</span></span><span><span class="dn">●</span> Loss <b class="num">${st.l}</b> <span class="faint">${st.n?(st.l/st.n*100).toFixed(0):0}%</span></span></div></div>`}
 function statStrip(list){const st=stats(list),pf=perf(list);
@@ -2741,14 +2757,13 @@ function newsDel(id){const x=(S.news||[]).find(n=>n.id===id);if(x){x.deleted=tru
 
 /* ---------- size a trade ---------- */
 const ASSETS=['BTC','ETH','SOL','XRP','HYPE','GOLD','XMR','ZEC'];
-function sizer(){const c=S.calc,r=calc();return `<div class="card o2"><div class="hd"><h2>Size a trade</h2><button class="btn sm" onclick="S.calc.tp='';clearCalc()">Clear</button></div>
+function sizer(){const c=S.calc,num=(id,lab,k)=>`<label><span ${id==='szX'?'id="szT"':''}>${lab}</span><input id="${id}" type="number" step="any" inputmode="decimal" value="${c[k]||''}" oninput="S.calc.${k}=this.value;save();upCalc()"></label>`;return `<div class="card o2"><div class="hd"><h2>Size a trade</h2><button class="btn sm" onclick="S.calc.tp='';clearCalc()">Clear</button></div>
+  <div class="gk-p" role="group" aria-label="System">${gkList().map(s=>`<button data-n="${esc(s.name)}" class="${s.name===c.sys?'on':''}" aria-pressed="${s.name===c.sys}" onclick="gkSys(this.dataset.n)">${esc(s.name)}</button>`).join('')}</div>
   <div class="sz-in" style="grid-template-columns:1fr 1fr"><label>Asset<select onchange="S.calc.asset=this.value;S.calc.pid='';save();upCalc()">${ASSETS.map(a=>`<option ${a===c.asset?'selected':''}>${a}</option>`).join('')}</select></label>
-  <label>Entry<input id="szE" type="number" step="any" inputmode="decimal" value="${c.entry||''}" oninput="S.calc.entry=this.value;save();upCalc()"></label>
-  <label>Stop<input type="number" step="any" inputmode="decimal" value="${c.sl||''}" oninput="S.calc.sl=this.value;save();upCalc()"></label>
-  <label>Target (optional)<input type="number" step="any" inputmode="decimal" value="${c.tp||''}" oninput="S.calc.tp=this.value;save();upCalc()"></label></div>
+  ${num('szE','Entry','entry')}${num('szS','Stop','sl')}${num('szX','Target (optional)','tp')}</div>
   <div class="lad" id="lad"></div>
-  <div id="szO"></div>
-  <details class="how" id="szHow" style="margin-top:12px"><summary>How this is worked out</summary><div id="szH" style="margin-top:10px"></div><label class="f" style="margin-top:10px">Size I actually entered (optional)<input type="number" step="any" inputmode="decimal" value="${c.qty??''}" oninput="S.calc.qty=this.value?+this.value:'';save();upCalc()"></label></details></div>`}
+  <div id="szO" aria-live="polite"></div>
+  <details class="how" id="szHow" style="margin-top:12px" hidden><summary>How this is worked out</summary><div id="szH" style="margin-top:10px"></div><label class="f" style="margin-top:10px">Size I actually entered (optional)<input type="number" step="any" inputmode="decimal" value="${c.qty??''}" oninput="S.calc.qty=this.value?+this.value:'';save();upCalc()"></label></details></div>`}
 function szDraw(){const L=$('#lad');if(!L)return;const c=S.calc,r=calc(),e=+c.entry,s=+c.sl,ok=e>0&&s>0&&e!==s,tp=+c.tp,sg=ok?Math.sign(e-s):1,D=Math.abs(e-s),trr=ok&&tp&&(tp-e)*sg>0?(tp-e)*sg/D:null;
   if(!ok){L.innerHTML='<div class="em">Type your entry and stop<br>to see the trade drawn here</div>'}
   else{const top=trr?Math.max(1.2,Math.min(trr,12)):3,H=L.clientHeight||190,pt=26,pb=26,Y=v=>{const f=(top-v)/(top+1);return sg>0?pt+f*(H-pt-pb):H-pb-f*(H-pt-pb)};
@@ -2759,14 +2774,9 @@ function szDraw(){const L=$('#lad');if(!L)return;const c=S.calc,r=calc(),e=+c.en
     const px=v=>fmtP(e+sg*v*D);
     ln('e',0,'var(--ink)','Entry '+fmtP(e),r.dir);ln('s',-1,'var(--dn)','Stop '+fmtP(s),(r.pct*100).toFixed(2)+'% away');
     if(trr){ln('t',Math.min(trr,12),'var(--up)','Target '+fmtP(tp),'+'+trr.toFixed(2)+'R');ln('a',null);ln('b',null)}else{ln('t',3,'color-mix(in srgb,var(--up) 80%,transparent)','3R at '+px(3),'',1);ln('a',2,'color-mix(in srgb,var(--up) 60%,transparent)','2R at '+px(2),'',1);ln('b',1,'color-mix(in srgb,var(--up) 45%,transparent)','1R at '+px(1),'',1)}}
-  const rm=roomLeft().room,tight=ok&&rm<1;
-  $('#szO').innerHTML=`<div class="sz-o"><div><span>Size to enter</span><b>${r.sug?+r.sug.toPrecision(4):'—'}</b></div><div style="text-align:right"><span>If stopped out</span><b style="font-size:21px" class="${r.sug?'dn':''}">${r.sug?fmt$(-(r.exp+r.fee)):'—'}</b></div></div>
-  ${tight?`<div class="sub" style="color:var(--dn);margin-top:10px">You have ${rm.toFixed(2)}R left ${roomLeft().by==='today'?'today':'this '+roomLeft().by}. A full loss would break the limit.</div>`:''}
-  ${r.act!=null&&r.dist?`<div class="sub" style="margin-top:8px">Your size risks <b class="${r.act>r.risk?'dn':''}">${(r.act/r.risk).toFixed(2)}R</b></div>`:''}
-  <button class="btn lite" style="width:100%;margin-top:14px" ${r.sug?'':'disabled'} onclick="copyLog()">Copy size and log the trade</button>`;
-  const h=$('#szH');if(h)h.innerHTML=(calcOut(r).match(/<ol class="howl">[\s\S]*?<\/ol>/)||['<div class="sub">1R ÷ (stop distance + 0.12% of entry). The extra covers fees and slippage.</div>'])[0]}
+  gkDraw();if(GK.key!==gkKey())gkKick()}
 function upCalc(){szDraw();calcSnap()}
-async function copyLog(){const r=calc();if(!r.sug)return;const z=String(+r.sug.toPrecision(4));let ok=1;try{await navigator.clipboard.writeText(z)}catch(e){ok=0}openTrade();toast(ok?`Size ${z} copied`:`Size to enter: ${z}`)}
+async function copyLog(){const r=calc();if(!r.sug||!gkOpen())return;calcSnap(1);const z=String(+r.sug.toPrecision(4));let ok=1;try{await navigator.clipboard.writeText(z)}catch(e){ok=0}openTrade();toast(ok?`Size ${z} copied`:`Size to enter: ${z}`)}
 
 /* ---------- desk ---------- */
 /* loss limits: their own card, never the headline */
@@ -2964,12 +2974,12 @@ const clean1n=s=>String(s||'').replace(/\*\*/g,'').replace(/^[\s•\-–]+/,'').
 function preItems(name){const sy=S.systems.find(s=>s.name===name),R=sy&&sysRules(sy);if(!R)return [];const out=[],add=(k,x)=>{x=clean1n(x);if(x.length>3&&!out.some(o=>o.x===x))out.push({k,x})};
   [['entry','Entry'],['stop','Stop']].forEach(([k,l])=>plain(R.P[k]||'').split('\n').filter(x=>x.trim()).forEach(x=>add(l,x)));pbCond(R.P['conditions']||'').filter(([k])=>/avoid/i.test(k)).forEach(([k,v])=>add(k,v));return out.slice(0,9)}
 function preHTML(name){const L=preItems(name);if(!L.length)return '';const n=L.filter(o=>PRE[o.x]).length;return `<div class="pre"><div class="row between"><b style="font-weight:600">Before you enter</b><span class="sub">${n} of ${L.length} checked</span></div><div class="prb"><i style="width:${n/L.length*100}%"></i></div>${L.map((o,i)=>`<div class="chk ${PRE[o.x]?'on':''}" onclick="preTick(${i})"><span class="box ${PRE[o.x]?'on':''}"></span><span>${/avoid/i.test(o.k)?'<b class="dn">Avoid:</b> ':''}${esc(o.x)}</span></div>`).join('')}</div>`}
-function preDraw(name){const b=$('#preBox');if(b){b.innerHTML=preHTML(name)||'<div class="sub">No written rules for this system yet. Add them in Systems and they show up here.</div>'}}
+function preDraw(name){const b=$('#preBox'),pi=$('#drawer [data-k="planId"]'),pl=pi&&pi.value&&(S.calcLog||[]).find(x=>x.id===pi.value),ck=pl&&pl.sys===name&&gkSum(pl);if(b&&ck){b.innerHTML=ck;return}if(b){b.innerHTML=preHTML(name)||'<div class="sub">No written rules for this system yet. Add them in Systems and they show up here.</div>'}}
 function preTick(i){const n=$('#drawer [data-k="system"]').value,o=preItems(n)[i];if(!o)return;if(PRE[o.x])delete PRE[o.x];else PRE[o.x]=1;preDraw(n)}
 function openTrade(id){trades();RP=null;const c=calc(),L=S.calcLog||[];
-  const t=id?S.trades.find(x=>x.id===id):{id:uid('t'),asset:S.calc.asset,entry:S.calc.entry||null,sl:S.calc.sl||null,tp:S.calc.tp||null,size:c.act&&S.calc.qty?S.calc.qty:c.sug?+c.sug.toPrecision(4):null,system:'',order:'Limit',news:[],open:new Date().toISOString()};if(!t)return;
+  const t=id?S.trades.find(x=>x.id===id):{id:uid('t'),asset:S.calc.asset,entry:S.calc.entry||null,sl:S.calc.sl||null,tp:S.calc.tp||null,size:c.act&&S.calc.qty?S.calc.qty:c.sug&&gkOpen()?+c.sug.toPrecision(4):null,system:S.calc.sys||'',order:'Limit',news:[],open:new Date().toISOString()};if(!t)return;
   PRE={};((t.pre||{}).ok||[]).forEach(x=>PRE[x]=1);const d=$('#drawer');d.dataset.tid=t.id;d.oninput=null;
-  id?tradeSheet(t):quickLog(t);const bo=id&&t._bo&&!t.openNow?t._bo:balanceNow();d.oninput=()=>tradeR(bo);tradeR(bo);d.classList.add('on');$('#dim').classList.add('on');d.scrollTop=0;hydrateImgs(d);if(id)rpLoad(t)}
+  id?tradeSheet(t):quickLog(t);if(!id&&t.system)preDraw(t.system);const bo=id&&t._bo&&!t.openNow?t._bo:balanceNow();d.oninput=()=>tradeR(bo);tradeR(bo);d.classList.add('on');$('#dim').classList.add('on');d.scrollTop=0;hydrateImgs(d);if(id)rpLoad(t)}
 function quickLog(t){const d=$('#drawer');d.className='drawer';d.innerHTML=`<div class="row between" style="margin-bottom:6px"><h2 style="font-size:24px">Log a trade</h2><button class="ib" aria-label="Close" onclick="closeDrawer()">${I(IC.x)}</button></div>
   <p class="sub" style="margin:0 0 18px;font-size:14px">Just the basics now. Scores and notes come after it closes. <button class="lnk" onclick="openMissed()">Missed it? Log it here</button></p>
   <div class="fg">${fSys(t)}<label class="f">Asset<input data-k="asset" type="text" list="asL" value="${esc(t.asset||'')}"><datalist id="asL">${ASSETS.map(a=>`<option>${a}</option>`).join('')}</datalist></label>${fIn(t,'entry','Entry')}${fIn(t,'sl','Stop')}${fIn(t,'tp','Target')}${fIn(t,'size','Size')}${fIn(t,'open','Opened (London)','datetime-local')}${fSel(t,'order','Order type')}</div>
@@ -3007,7 +3017,7 @@ function saveTrade(id,mode){let t=S.trades.find(x=>x.id===id),isNew=!t;const v={
   if(!t)t={id,news:[]};const oldPnl=t.pnl;if(mode===1&&!$('#qClose:not([hidden])'))['close','exit','pnl','exitType','result','session'].forEach(k=>delete v[k]);Object.assign(t,v);
   {const e=$('#eiWrap');if(e&&e.style.display==='none')t.eiSaved=''}{const e=$('#devWrap');if(e&&e.style.display==='none'){t.devReason='';t.devNote=''}}
   {const L=preItems(t.system);if(L.length&&Object.keys(PRE).length)t.pre={ok:L.filter(o=>PRE[o.x]).map(o=>o.x),n:L.length}}
-  if(isNew){S.calc.entry='';S.calc.sl='';S.calc.tp='';S.calc.qty='';S.calc.pid=''}
+  if(isNew){S.calc.sys='';S.calc.ck=null;S.calc.raw='';S.calc.entry='';S.calc.sl='';S.calc.tp='';S.calc.qty='';S.calc.pid=''}
   if(mode===1||(mode===2&&t.pnl==null)){t.openNow=true;t.close='';delete t.pnl;if(isNew)S.trades.push(t);t.at=new Date().toISOString();closeDrawer();return commit(isNew?'Open trade saved':'Saved')}
   delete t.openNow;
   if(!t.close)t.close=new Date().toISOString().slice(0,16).replace('T',' ')+':00Z';if(t.cumBal!=null&&t.pnl!==oldPnl)t.cumBal=null;
@@ -3361,6 +3371,127 @@ function btHand(id){const sy=S.systems.find(x=>x.id===id);if(!sy)return;const b=
    <div class="th-s"><button class="btn lite" style="flex:1" onclick="btHandSave('${id}')">Save</button>${sy.bt?`<button class="btn" onclick="btHandSave('${id}',1)">Use the log${log&&log.st?` (${fmtR(log.st.ev)})`:''}</button>`:''}</div>`;
   d.classList.add('on');$('#dim').classList.add('on');d.scrollTop=0}
 function btHandSave(id,clr){const sy=S.systems.find(x=>x.id===id);if(!sy)return;if(clr)delete sy.bt;else{const e=$('#bhE').value.trim(),n=$('#bhN').value.trim();if(e===''||!isFinite(+e))return toast('Add the R per trade');if(n!==''&&!(+n>0))return toast('Trades should be above 0');sy.bt={ev:+e,n:n===''?null:Math.round(+n),note:$('#bhT').value.trim()}}closeDrawer();commit('Backtest figure saved')}
+
+/* ---------- playbook check on the size calculator (v58) ----------
+   Pick a system and its playbook "Checklist" is read live, line by line. A line the app understands (GKC, matched on its wording, numbers taken from the wording) is checked against the prices;
+   anything else is his to answer. The size stays covered until every line passes. S.calc.sys = system, S.calc.ck = {k, at, a:{rule:1|0} his answers, x:{rule:{v,e}} his corrections}, S.calc.raw = "size it anyway" for No system.
+   Saved per setup on S.calcLog as sys + chk {v, at, r:[[rule, result, 'app'|'me', what it saw]]}. Never saved: prices. */
+const GKI={'5m':3e5,'1h':36e5,'4h':144e5,'1d':864e5},GKH={},gkCoin=a=>{const c=hlCoin(a);return c==='GOLD'?'xyz:GOLD':c};
+const GKF=[
+  async(c,iv,n,now)=>(await lvHL({type:'candleSnapshot',req:{coin:gkCoin(c),interval:iv,startTime:now-n*GKI[iv],endTime:now}})).map(x=>({t:x.t,o:+x.o,h:+x.h,l:+x.l,c:+x.c})),
+  async(c,iv,n,now)=>(await lvGet(`https://fapi.binance.com/fapi/v1/klines?symbol=${hlCoin(c)}USDT&interval=${iv}&limit=${Math.min(n,1500)}&endTime=${now}`)).map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]})),
+  async(c,iv,n,now)=>{const j=await lvGet(`https://api.bybit.com/v5/market/kline?category=linear&symbol=${hlCoin(c)}USDT&interval=${{'5m':5,'1h':60,'4h':240,'1d':'D'}[iv]}&limit=${Math.min(n,1000)}&end=${now}`);if(j.retCode!==0)throw new Error(j.retMsg);return j.result.list.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]})).reverse()}];
+/* {H: closed candles, F: the one still forming, src}. Full history once per candle, then only the last few every 20s. Older than 90s is never used */
+async function gkK(c,iv,n,now,live){const ms=GKI[iv],bar=Math.floor(now/ms),k=c+iv,old=live&&GKH[k];if(old&&old.bar===bar&&Date.now()-old.at<2e4)return old;
+  for(let i=0;i<GKF.length;i++){try{const quick=old&&old.i===i&&old.H.length&&old.bar-bar>-3;let L=await GKF[i](c,iv,quick?5:n,now);if(quick)L=[...old.H.filter(x=>x.t<L[0].t),...L];
+      const H=L.filter(x=>x.t+ms<=now),F=L.find(x=>x.t===bar*ms)||null;if(!H.length||H[H.length-1].t!==(bar-1)*ms||L.some(x=>!(x.o>0&&x.h>0&&x.l>0&&x.c>0)))throw new Error('late');
+      const r={H,F,i,bar,at:Date.now()};if(live)GKH[k]=r;return r}catch(e){}}
+  if(old&&old.bar===bar&&Date.now()-old.at<9e4)return old;throw new Error('no prices')}
+const gkLeft=ms=>{const m=Math.max(1,Math.ceil(ms/6e4));return m>=60?Math.floor(m/60)+'h '+(m%60?m%60+'m':''):m+' min'},gkCol=k=>k.c>k.o?'green':k.c<k.o?'red':'flat',gkNear=(a,b,p)=>Math.abs(a-b)<=b*p/100;
+/* 4H Trend Sweep: which two candles are the setup and the sweep. Normally the last two closed; if the last closed one is itself a setup and he isn't entering at its close, the sweep is the candle still forming */
+async function gkPair(x){return x._p??=(async()=>{const K=await gkK(x.a,'4h',1500,x.now,x.live),H=K.H,n=H.length,d=x.d,[p1,p2]=x.ema||[50,200],e1=tsEma(H,p1),e2=tsEma(H,p2);
+    const wick=k=>k.h>Math.max(k.o,k.c)&&k.l<Math.min(k.o,k.c),okc=i=>d*(H[i].c-H[i].o)>0&&wick(H[i])&&d*(H[i].c-e1[i])>0&&d*(H[i].c-e2[i])>0,swp=(p,k)=>d>0?k.l<p.l:k.h>p.h;
+    const past=swp(H[n-2],H[n-1])&&(gkNear(x.e,H[n-1].c,.15)||okc(n-2)&&d*(H[n-1].c-H[n-1].o)>0),fwd=!past&&K.F&&okc(n-1),i=fwd?n-1:n-2,p=H[i],k=fwd?K.F:H[n-1];
+    return{p,k,fwd,e1:e1[i],e2:e2[i],p1,p2,wick:wick(p),swept:swp(p,k),shut:d*(k.c-k.o)>0,end:k.t+TS4}})()}
+const gkGood=async x=>{const q=await gkPair(x);return !q.fwd&&q.swept&&q.shut?q:null};
+/* NYO 5min drive: the 15m range and the first 5m close out of it in the trade's direction */
+async function gkNy(x){return x._n??=(async()=>{const m=x.md.match(/NY open\s*=\s*(\d\d?):(\d\d)\s*UTC/i),w=x.md.match(/within (\d+) ?min/i),o=Math.floor(x.now/864e5)*864e5+(m?+m[1]*60+ +m[2]:780)*6e4,end=o+(w?+w[1]:90)*6e4,r={o,end,rs:o+9e5};
+    if(x.now<o)return r;const K=await gkK(x.a,'5m',200,x.now,x.live),D=K.H.filter(k=>k.t>=o);r.K=K;if(x.now<r.rs)return r;const R=D.filter(k=>k.t<r.rs);if(R.length<3)throw new Error('no range');r.hi=Math.max(...R.map(k=>k.h));r.lo=Math.min(...R.map(k=>k.l));
+    r.b=D.find(k=>k.t>=r.rs&&k.t+3e5<=end&&(x.d>0?k.c>r.hi:k.c<r.lo))||null;return r})()}
+/* the lines the app can check itself: [wording, check(x, match) → {st: ok|no|wait|need, ev, fix?}] */
+const GKC=[
+  [/^It['’]s ((?:[A-Z0-9]{2,6})(?:(?:, | or | and )[A-Z0-9]{2,6})*)$/,(x,m)=>{const L=m[1].split(/, | or | and /),ok=L.includes(hlCoin(x.a));return{st:ok?'ok':'no',ev:ok?`${x.a} selected`:`You picked ${x.a}`}}],
+  [/no other trade on this system is open/i,x=>{const o=S.trades.filter(t=>t.openNow&&t.system===x.name);return{st:o.length?'no':'ok',ev:o.length?`${o.map(t=>t.asset).join(', ')} is still open in your log`:'None open in your log'}}],
+  [/^no .*trade taken yet today/i,x=>{const d=ld(x.now),o=S.trades.filter(t=>t.system===x.name&&t.open&&ld(asDate(t.open))===d);return{st:o.length?'no':'ok',ev:o.length?`${o[0].asset} taken at ${lt(asDate(o[0].open))}`:'None in your log today'}}],
+  [/at least ([\d.]+)R away/i,(x,m)=>{if(!x.tp)return{st:'need',ev:'Type your target above'};const r=x.d*(x.tp-x.e)/Math.abs(x.e-x.s);return r<=0?{st:'no',ev:'Your target is on the wrong side of your entry'}:{st:r>=+m[1]-.005?'ok':'no',ev:`Your target is ${r.toFixed(2)}R away`}}],
+  [/stop is at least ([\d.]+)% of price away/i,(x,m)=>{const p=Math.abs(x.e-x.s)/x.e*100;return{st:p>=+m[1]?'ok':'no',ev:`Your stop is ${p.toFixed(2)}% away`}}],
+  [/weekly 12\/21 bands are (red|green)/i,async(x,m)=>{const B=(await lvBands(x.now)).B.filter(w=>w.end<=x.now),v=B[B.length-1].dir;return{st:v===(m[1].toLowerCase()==='green'?1:-1)?'ok':'no',ev:v>0?'Green on the last closed week, longs only':v<0?'Red on the last closed week, shorts only':'Level on the last closed week'}}],
+  [/setup candle closed (?:above|below) the (\d+) and (\d+) EMA/i,async x=>{const q=await gkPair(x),a=x.d*(q.p.c-q.e1)>0,b=x.d*(q.p.c-q.e2)>0,w=x.d>0?'above':'below',nw=x.d>0?'below':'above',T=`The ${lt(q.p.t)} candle closed`;return{st:a&&b?'ok':'no',ev:a&&b?`${T} ${w} both`:!a&&!b?`${T} ${nw} both`:`${T} ${nw} the ${a?q.p2:q.p1}`}}],
+  [/setup candle is (red|green) with a wick on both sides/i,async(x,m)=>{const q=await gkPair(x),c=gkCol(q.p),ok=c===m[1].toLowerCase();return{st:ok&&q.wick?'ok':'no',ev:`The ${lt(q.p.t)} candle is ${c}${q.wick?' with both wicks':', missing a wick'}`}}],
+  [/^next 4H candle goes (?:above|below) the setup candle['’]s (high|low), then closes (red|green)/i,async(x,m)=>{const q=await gkPair(x),lv=fmtP(x.d>0?q.p.l:q.p.h),w=x.d>0?'below':'above';if(q.fwd)return{st:'wait',ev:`${q.swept?'Swept '+lv+'.':'Not '+w+' '+lv+' yet.'} Closes in ${gkLeft(q.end-x.now)}`};return{st:q.swept&&q.shut?'ok':'no',ev:q.swept?`Went ${w} ${lv}, closed ${gkCol(q.k)}`:`The ${lt(q.k.t)} candle never went ${w} ${lv}`}}],
+  [/closes at ([\d]{1,2}(?:(?:, | or | and )\d{1,2})*) UTC/i,async(x,m)=>{const q=await gkPair(x),h=new Date(q.end).getUTCHours(),ok=m[1].split(/, | or | and /).map(Number).includes(h);return{st:ok?'ok':'no',ev:`It close${q.fwd?'s':'d'} at ${h}:00 UTC${lt(q.end)===String(h).padStart(2,'0')+':00'?'':`, ${lt(q.end)} London`}`}}],
+  [/first 15m candle of the NY open has closed/i,async x=>{const q=await gkNy(x);return x.now<q.rs?{st:'wait',ev:x.now<q.o?`NY opens at ${lt(q.o)}, in ${gkLeft(q.o-x.now)}`:`Closes in ${gkLeft(q.rs-x.now)}`}:{st:'ok',ev:`${fmtP(q.lo)} to ${fmtP(q.hi)}`}}],
+  [/5m candle closed outside the range/i,async x=>{const q=await gkNy(x),w=x.d>0?'above':'below';if(x.now<q.rs)return{st:'wait',ev:'The range isn\'t set yet'};if(q.b)return{st:'ok',ev:`${lt(q.b.t+3e5)} close ${w} it, at ${fmtP(q.b.c)}`};return{st:x.now>q.end?'no':'wait',ev:`No 5m close ${w} ${fmtP(x.d>0?q.hi:q.lo)}${x.now>q.end?' in time':' yet'}`}}],
+  [/within \d+ ?min of the NY open/i,async x=>{const m=x.md.match(/NY open\s*=\s*(\d\d?):(\d\d)\s*UTC/i),w=x.md.match(/within (\d+) ?min/i),o=Math.floor(x.now/864e5)*864e5+(m?+m[1]*60+ +m[2]:780)*6e4,e=o+ +w[1]*6e4;return x.now<o?{st:'wait',ev:`NY opens in ${gkLeft(o-x.now)}`}:x.now<=e?{st:'ok',ev:`${gkLeft(e-x.now)} left`}:{st:'no',ev:`Entries ended at ${lt(e)}`}}],
+  [/1H candle then closed in the trade direction/i,async x=>{const K=await gkK(x.a,'1h',60,x.now,x.live),k=K.H[K.H.length-1],ok=x.d*(k.c-k.o)>0;return{st:ok?'ok':'no',ev:`The ${lt(k.t)} candle closed ${gkCol(k)}${ok?'':`. Next close in ${gkLeft(k.t+72e5-x.now)}`}`}}],
+  /* price lines, from the playbook's Entry and Stop sections */
+  [/^entry is the sweep candle's close$/i,async x=>{const q=await gkGood(x);return q?gkPx(x.e,q.k.c,.15,'entry'):{st:'na',ev:'Needs a finished sweep candle'}}],
+  [/^stop is the tip of its wick$/i,async x=>{const q=await gkGood(x);if(!q)return{st:'na',ev:'Needs a finished sweep candle'};const v=x.d>0?q.k.l:q.k.h;return gkPx(x.s,v,Math.max(.05,Math.abs(q.k.c-v)/v*10),'sl')}],
+  [/^entry is the first 5m close outside the range$/i,async x=>{const q=await gkNy(x);return q.b?gkPx(x.e,q.b.c,.15,'entry'):{st:'na',ev:'Needs a 5m close outside the range'}}],
+  [/^stop is inside the 15m range$/i,async x=>{const q=await gkNy(x);if(!q.hi)return{st:'na',ev:'Needs the range first'};const far=x.d>0?q.lo:q.hi,ok=x.d>0?x.s>=far*.999&&x.s<=q.hi:x.s<=far*1.001&&x.s>=q.lo;return ok?{st:'ok',ev:`${fmtP(x.s)} sits in the range`}:{st:'no',ev:(x.d>0?x.s>q.hi:x.s<q.lo)?'It hasn\'t got back inside the range':`It's past the other side, ${fmtP(far)}`,fix:{k:'sl',v:far}}}],
+  [/^entry is the 1H candle's close$/i,async x=>{const K=await gkK(x.a,'1h',60,x.now,x.live);return gkPx(x.e,K.H[K.H.length-1].c,.25,'entry')}]];
+const gkPx=(a,b,p,k)=>gkNear(a,b,p)?{st:'ok',ev:`${fmtP(b)} on the chart`}:{st:'no',ev:`It was ${fmtP(b)}, you typed ${fmtP(a)}`,fix:{k,v:b}};
+/* facts to help with a line only he can judge. Never a verdict */
+const GKN=[
+  [/^london clearly trended/i,async x=>{const q=await gkNy(x),K=await gkK(x.a,'5m',200,x.now,x.live),d=ld(x.now),s=K.H.filter(k=>k.t<q.o&&ld(k.t)===d&&lt(k.t)>='08:00');if(s.length<6)return'';const a=s[0].o,b=s[s.length-1].c,h=Math.max(...s.map(k=>k.h)),l=Math.min(...s.map(k=>k.l)),p=(b/a-1)*100;return `London ${x.now<q.o?'is':'finished'} ${p>=0?'up':'down'} ${Math.abs(p).toFixed(2)}%, ${Math.round((b-l)/(h-l)*100)}% of the way up its range`}],
+  [/4H, daily and weekly trend/i,async x=>{const H=(await gkK(x.a,'4h',1500,x.now,x.live)).H,D=(await gkK(x.a,'1d',1000,x.now,x.live)).H,f=a=>{const p=tsEma(a,12),q=tsEma(a,21),i=a.length-1;return p[i]>q[i]?'green':p[i]<q[i]?'red':''},W=lvWeeks(D).filter(w=>w.t+TSW<=x.now),o=[['4H',f(H)],['daily',f(D)],['weekly',f(W)]].filter(v=>v[1]);return o.length?`12/21 bands: ${o.map(v=>v.join(' ')).join(', ')}`:''}]];
+const gkClean=s=>String(s||'').replace(/\*\*/g,'').replace(/\s+/g,' ').trim();
+/* the playbook's lines, mirrored when they're written for the other direction */
+function gkMir(t){const M={below:'above',above:'below',red:'green',green:'red',high:'low',low:'high',shorts:'longs',longs:'shorts',short:'long',long:'short'};return t.replace(/\b(below|above|red|green|high|low|shorts?|longs?)\b/gi,w=>{const v=M[w.toLowerCase()];return w[0]===w[0].toUpperCase()?v[0].toUpperCase()+v.slice(1):v})}
+function gkRules(name,d){const x=pbFor(name),p=x&&pageOf(x.id);if(!p)return{L:[],md:'',load:!NP};const md=String(p.md||''),m=md.match(/^#{2,4}\s*Checklist[^\n]*\n([\s\S]*?)(?=^#{2,4}\s|(?![\s\S]))/im),sec=m?m[1]:'',flip=/written for a short/i.test(sec)&&d>0||/written for a long/i.test(sec)&&d<0,f=t=>flip?gkMir(t):t,L=[];
+  sec.split('\n').forEach(l=>{const q=l.match(/^\s*[-*]\s*\[[ xX]\]\s*(.+)$/);if(!q)return;const[a,b]=q[1].split(/\s*·\s*if not:\s*/i),bold=(a.match(/\*\*(.+?)\*\*/)||[])[1],id=gkClean(bold||a);if(id&&!L.some(o=>o.id===id))L.push({id,t:f(id),no:f(gkClean(b))})});
+  if(!L.length)preItems(name).forEach(o=>L.push({id:o.x,t:o.x,no:''}));
+  else{const P=pbParse(md),en=gkClean(P.entry),st=gkClean(P.stop),ad=(id,no)=>L.push({id,t:id,no});if(/close of the sweep candle/i.test(en))ad("Entry is the sweep candle's close",'fix your entry');if(/close of the first 5m candle/i.test(en))ad('Entry is the first 5m close outside the range','fix your entry');if(/close of a 1H candle/i.test(en))ad("Entry is the 1H candle's close",'fix your entry');
+    if(/tip of the sweep candle/i.test(st))ad('Stop is the tip of its wick','fix your stop');if(/inside the 15m range/i.test(st))ad('Stop is inside the 15m range','fix your stop')}
+  L.forEach(r=>{if(/^london clearly trended$/i.test(r.t))r.t+=d>0?' up':' down'});return{L,md}}
+/* run every line for one setup. now + live:false = any moment in the past (used by the tests) */
+async function gkCheck(o){const d=Math.sign(o.e-o.s),R=gkRules(o.name,d),x={...o,d,md:R.md},em=R.L.map(r=>r.t.match(/the (\d+) and (\d+) EMA/i)).find(Boolean);if(em)x.ema=[+em[1],+em[2]];
+  return Promise.all(R.L.map(async r=>{const c=GKC.find(q=>q[0].test(r.t));if(c){try{const v=await c[1](x,r.t.match(c[0]));if(v.st==='no'&&/^(wait|mark)/i.test(r.no))v.st='wait';return{...r,auto:1,...v}}catch(e){return{...r,st:'ask',ev:'Can\'t load prices for this one. Check it on your chart',lost:1}}}
+    const h=GKN.find(q=>q[0].test(r.t));let ev='';if(h)try{ev=await h[1](x)}catch(e){}return{...r,st:'ask',ev}}))}
+
+/* ---- the cover ---- */
+let GK={key:'',L:null},GKS=0,GKT=null,GKD=null,GKQ=null,GKO=false,GKP='';
+const gkList=()=>[...S.systems.filter(s=>s.name!=='No system'&&(s.status||'Active')==='Active'),...S.systems.filter(s=>s.name==='No system')];
+const gkIn=()=>{const c=S.calc,e=+c.entry,s=+c.sl;return{name:c.sys||'',a:c.asset,e,s,tp:+c.tp||0,ok:e>0&&s>0&&e!==s&&Math.abs(e-s)/e<.35}};
+const gkKey=()=>{const i=gkIn();return[i.name,i.a,i.e,i.s,i.tp].join('|')},gkPrices=()=>{const i=gkIn();return[i.e,i.s,i.tp].join('|')};
+/* his answers belong to one system, coin and direction, for 4 hours. His corrections also belong to the exact prices */
+function gkCk(){const i=gkIn(),k=[i.name,i.a,Math.sign(i.e-i.s)].join('|'),c=S.calc.ck;if(!c||c.k!==k||Date.now()-c.at>144e5)S.calc.ck={k,at:Date.now(),a:{},x:{}};return S.calc.ck}
+/* final result per line: his answer or correction on top of what the app saw */
+function gkFinal(){if(!GK.L||GK.key!==gkKey())return null;const c=gkCk(),pr=gkPrices();return GK.L.map(r=>{const x=c.x[r.id];if(r.auto){if(x&&x.e===pr&&x.w===r.st)return{...r,st:x.v?'ok':'no',me:1,was:r.st};return r}const a=c.a[r.id];return a==null?r:{...r,st:a?'ok':/^(wait|mark)/i.test(r.no)?'wait':'no',me:1}})}
+function gkState(){const i=gkIn();if(!i.name)return{v:'pick'};if(!i.ok)return{v:'type',far:i.e>0&&i.s>0&&i.e!==i.s};if(i.name==='No system')return{v:S.calc.raw===gkKey()?'open':'none',raw:1};const L=gkFinal();if(!L)return{v:'load'};if(!L.length)return{v:'empty'};
+  const no=L.filter(r=>r.st==='no'),w=L.filter(r=>r.st==='wait'),nd=L.filter(r=>r.st==='need'),as=L.filter(r=>r.st==='ask'),ok=L.filter(r=>r.st==='ok').length;return{L,ok,no,w,nd,as,v:no.length?'no':w.length?'wait':nd.length?'need':as.length?'ask':ok===L.length?'open':'wait'}}
+const gkOpen=()=>gkState().v==='open';
+const GKV={open:'Valid',no:'Not valid',wait:'Wait',need:'Not finished',ask:'Not finished',none:'No system'};
+const gkSnap=()=>{const q=gkState(),n=S.calc.sys||'';if(q.raw)return{sys:n,chk:{v:q.v==='open'?'No system':'Not finished',at:new Date().toISOString(),r:[]}};return q.L?{sys:n,chk:{v:GKV[q.v],at:new Date().toISOString(),r:q.L.map(r=>[r.t,r.st,r.me?'me':'app',r.ev||''])}}:{}};
+function gkKick(now){clearTimeout(GKD);GKD=setTimeout(gkRun,now?0:450);if(!GKT)GKT=setInterval(()=>{if(!$('#szO')){clearInterval(GKT);GKT=null;return}if(!document.hidden&&GK.key===gkKey())gkRun()},2e4)}
+async function gkRun(){const i=gkIn(),k=gkKey(),n=++GKS;if(!i.name||!i.ok||i.name==='No system')return gkDraw();const L=await gkCheck({...i,now:Date.now()+LV.off,live:true});if(n!==GKS||k!==gkKey())return;const was=gkSig();GK={key:k,L};if(gkSig()!==was)calcSnap();gkDraw()}
+const gkSig=()=>{const L=gkFinal();return L?L.map(r=>r.st).join():''};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&GKT&&GK.key===gkKey())gkRun()});
+function gkSys(n){S.calc.sys=S.calc.sys===n?'':n;S.calc.raw='';GKQ=null;GKO=false;save();document.querySelectorAll('.gk-p button').forEach(b=>{const on=b.dataset.n===S.calc.sys;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});gkDraw();gkKick(1);calcSnap()}
+const gkAt=id=>(gkFinal()||[]).find(r=>r.id===id),gkTouch=()=>{save();gkDraw();calcSnap()};
+function gkGo(id){GKQ=id||((gkFinal()||[]).find(r=>r.st==='ask')||{}).id||null;gkDraw();const b=$('.gk-q h3');if(b)b.focus({preventScroll:true})}
+function gkAns(v){const c=gkCk(),id=GKQ;if(!id)return;c.a[id]=v?1:0;c.at=Date.now();const L=gkFinal()||[],i=L.findIndex(r=>r.id===id),nx=v&&[...L.slice(i+1),...L.slice(0,i)].find(r=>r.st==='ask');GKQ=nx?nx.id:null;gkTouch()}
+function gkFlip(n){const r=(gkFinal()||[])[n];if(!r)return;const c=gkCk();if(!r.auto)delete c.a[r.id];else if(r.me)delete c.x[r.id];else c.x[r.id]={v:r.st==='ok'?0:1,w:r.st,e:gkPrices()};GKQ=null;gkTouch()}
+function gkFix(n){const r=(gkFinal()||[])[n];if(!r||!r.fix)return;S.calc[r.fix.k]=String(r.fix.v);const e=$(r.fix.k==='entry'?'#szE':'#szS');if(e)e.value=r.fix.v;save();upCalc()}
+const GKIC={ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',no:'<path d="M7 7l10 10M17 7L7 17"/>',wait:'<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8.5"/>',ask:'<path d="M9.3 9.2a2.8 2.8 0 115.2 1.5c-.7 1-2.4 1.4-2.4 3M12.1 17v.1"/>',need:'<path d="M12 6v7M12 17v.1"/>',na:'<path d="M8 12h8"/>'};
+function gkRow(r,n){const b=r.fix&&r.st==='no'?`<button class="lnk" onclick="gkFix(${n})">Use ${fmtP(r.fix.v)}</button>`:'';const f=r.auto?r.st==='na'||r.st==='need'?'':`<button class="lnk" onclick="gkFlip(${n})">${r.me?'Undo':r.st==='ok'?'Mark as broken':'Mark as passed'}</button>`:r.me?`<button class="lnk" onclick="gkFlip(${n})">Change</button>`:`<button class="lnk" onclick="gkGo(decodeURIComponent('${encodeURIComponent(r.id).replace(/'/g,'%27')}'))">Answer</button>`;
+  return `<li class="${r.st}">${I(GKIC[r.st],16)}<div><b>${esc(r.t)}</b><span>${r.me?r.auto?`Changed by you. The app saw: ${esc(r.ev)}`:'Your call'+(r.ev?`. ${esc(r.ev)}`:''):esc(r.ev||'Only you can judge this one')}</span></div><div class="gk-a">${b}${f}</div></li>`}
+const cap1=t=>t?t[0].toUpperCase()+t.slice(1):'';
+function gkFace(q){const btn=(t,f,c)=>`<button class="btn ${c??'lite'}" onclick="${f}">${t}</button>`,f=(h,p,b)=>`<div class="gk-f"><h3>${h}</h3>${p?`<p>${p}</p>`:''}${b?`<div class="gk-b">${b}</div>`:''}</div>`;
+  if(q.v==='pick')return f('Pick a system','Your size shows once the trade passes its playbook.');
+  if(q.v==='type')return f(q.far?'Check your prices':'Add your entry and stop',q.far?'The stop is too far from the entry to be right.':`Then ${esc(S.calc.sys)} gets checked.`);
+  if(q.v==='load')return f('Checking the playbook','');
+  if(q.v==='empty')return f('No checklist to check','Add a Checklist to this system\'s playbook and it shows up here.',`<a class="btn lite" href="#playbook">Open playbooks</a>`);
+  if(q.v==='none'){const st=stats(trades().filter(isMistake));return f('No playbook to pass',st.n?`Your ${st.n} trade${st.n===1?'':'s'} without a system: <b class="${cls(st.tot)}">${fmtR(st.tot)}</b> in total.`:'These get logged as mistakes.',btn('Show the size anyway',"S.calc.raw=gkKey();gkTouch()",''))}
+  const one=l=>{const r=l[0];return `<b>${esc(r.t)}</b><br>${esc(r.me&&!r.auto?'You said no':r.ev)}${r.no&&!/^wait$/i.test(r.no)?`. ${esc(cap1(r.no))}.`:'.'}${l.length>1?` <span>+${l.length-1} more</span>`:''}`},see=btn(GKO?'Hide the rules':'See the rules','GKO=!GKO;gkDraw()','');
+  if(q.v==='no')return f('Not valid',one(q.no),see);if(q.v==='wait')return f('Wait',one(q.w.length?q.w:q.L.filter(r=>r.st!=='ok')),see);
+  if(q.v==='need')return f('Add your target',`${esc(q.nd[0].t)}.`);
+  return f(`${q.as.length} rule${q.as.length>1?'s':''} for you to check`,q.ok?`The app has passed the other ${q.ok}.`:'',btn(q.L.some(r=>r.me&&!r.auto)?'Carry on':'Go through the checklist','gkGo()'))}
+function gkDraw(){const O=$('#szO');if(!O)return;const q=gkState(),r=calc(),ok=gkIn().ok,open=q.v==='open',rl=roomLeft(),tight=ok&&rl.room<1;let L=q.L||[];if(open||!L.some(x=>x.id===GKQ))GKQ=null;
+  const cur=GKQ&&L.find(x=>x.id===GKQ),nA=L.filter(x=>!x.auto),h=[];
+  if(cur)h.push(`<div class="gk-q"><div class="gk-n">${nA.length>1?`<span>${nA.indexOf(cur)+1} of ${nA.length}</span>`:'<span></span>'}<button class="lnk" onclick="GKQ=null;gkDraw()">Back</button></div><h3 tabindex="-1">${esc(cur.t)}</h3>${cur.ev?`<p>${esc(cur.ev)}</p>`:''}<div class="gk-yn"><button class="y" onclick="gkAns(1)">${I(GKIC.ok,20)}Yes</button><button class="n" onclick="gkAns(0)">${I(GKIC.no,20)}No</button></div></div>`);
+  else if(open)h.push(`<div class="gk-o"><div class="gk-t">${q.raw?'<b class="sub">No system</b><span>Logs as a mistake</span>':`<b class="up">${I(GKIC.ok,17)}Valid</b><span>${L.length} of ${L.length} passed${L.some(x=>x.me&&x.auto)?', '+L.filter(x=>x.me&&x.auto).length+' changed by you':''}</span>`}</div><div class="sz-o"><div><span>Size to enter</span><b>${+r.sug.toPrecision(4)}</b></div><div style="text-align:right"><span>If stopped out</span><b style="font-size:21px" class="dn">${fmt$(-(r.exp+r.fee))}</b></div></div>
+    <button class="btn lite" style="width:100%;margin-top:16px" onclick="copyLog()">Copy size and log the trade</button></div>`);
+  else h.push(gkFace(q));
+  const bars=L.length?L:Array.from({length:7},()=>({st:'x'})),tone=cur?'q':q.v,html=`<div class="gk ${tone}"><div class="gk-s" aria-hidden="true">${bars.map((x,i)=>`<i class="${x.st}" style="--i:${i}"></i>`).join('')}</div>${h[0]}</div>
+   ${L.length?`<details class="how gk-l" ${GKO?'open':''} ontoggle="GKO=this.open;const b=$('.gk.no .btn,.gk.wait .btn');if(b)b.textContent=GKO?'Hide the rules':'See the rules'"><summary>All ${L.length} rules</summary><ul>${L.map(gkRow).join('')}</ul></details>`:''}
+   ${tight?`<div class="sub" style="color:var(--dn);margin-top:12px">You have ${rl.room.toFixed(2)}R left ${rl.by==='today'?'today':'this '+rl.by}. A full loss would break the limit.</div>`:''}
+   ${open&&r.act!=null&&r.dist?`<div class="sub" style="margin-top:10px">Your size risks <b class="${r.act>r.risk?'dn':''}">${(r.act/r.risk).toFixed(2)}R</b></div>`:''}`;
+  if(O._h!==html){O._h=html;O.innerHTML=html;if(open&&GKP&&GKP!=='open'){const g=$('.gk');g.classList.add('lift');setTimeout(()=>g.classList.remove('lift'),1500)}}GKP=q.v;
+  const w=$('#szHow');if(w){w.hidden=!open;if(open)$('#szH').innerHTML=(calcOut(r).match(/<ol class="howl">[\s\S]*?<\/ol>/)||[''])[0]}
+  const tl=$('#szT');if(tl)tl.textContent=L.some(x=>/R away/.test(x.t))?'Target':'Target (optional)'}
+/* what the check said, on a trade that came from the calculator */
+function gkSum(p){if(!p||!p.chk||!(p.chk.r||[]).length)return '';const c=p.chk,g=c.r.filter(r=>r[1]==='ok').length;return `<div class="gk-m"><div class="row between"><b class="${c.v==='Valid'?'up':c.v==='Not valid'?'dn':''}">${c.v==='Valid'?'Valid':esc(c.v)} when you sized it</b><span class="sub">${g} of ${c.r.length} passed</span></div><details class="how gk-l"><summary>${esc(p.sys)} rules</summary><ul>${c.r.map(r=>`<li class="${GKIC[r[1]]?r[1]:'na'}">${I(GKIC[r[1]]||GKIC.na,16)}<div><b>${esc(r[0])}</b><span>${r[2]==='me'?'Your call. ':''}${esc(r[3])}</span></div></li>`).join('')}</ul></details></div>`}
 
 /* ---------- boot ---------- */
 /* keep the cursor where it was across redraws (Bailey kept losing his typing, Nov 2026) */
